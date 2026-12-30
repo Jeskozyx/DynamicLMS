@@ -10,6 +10,11 @@
     $deltaText = $ovr === null
         ? 'Baru'
         : ($ovrDelta > 0 ? '+'.$ovrDelta : ($ovrDelta < 0 ? (string) $ovrDelta : 'Tetap'));
+    $deltaTitle = $ovr === null
+        ? 'Belum ada riwayat latihan'
+        : ($ovrDelta > 0
+            ? 'Naik '.$ovrDelta.' poin dibanding latihan sebelumnya'
+            : ($ovrDelta < 0 ? 'Turun '.abs($ovrDelta).' poin dibanding latihan sebelumnya' : 'Tetap dibanding latihan sebelumnya'));
     $deltaTone = $ovr === null
         ? 'border-white/30 bg-white/15 text-white'
         : ($ovrDelta > 0
@@ -20,24 +25,47 @@
     $strongest = $profile['strongest_axes'];
     $focusSkill = $profile['focus_skill'];
     $threshold = (int) $profile['mastered_threshold'];
-    $tipPrefix = 'radar-tip-'.$profile['student']->id;
+    $tipId = 'radar-hover-panel-'.$profile['student']->id;
+
+    $axesClientPayload = collect($profile['axes'])->map(static fn (array $axis): array => [
+        'code' => $axis['code'],
+        'name' => $axis['name'],
+        'score' => $axis['score'],
+        'status_key' => $axis['status_key'],
+        'status_label' => $axis['status_label'],
+        'assessed_count' => $axis['assessed_count'],
+        'skill_count' => $axis['skill_count'],
+        'summary_text' => $axis['summary_text'],
+        'change_label' => $axis['change_label'],
+        'change_direction' => $axis['change_direction'],
+        'change_detail' => $axis['change_detail'],
+        'untested_note' => $axis['untested_note'],
+        'tooltip_placement' => $axis['tooltip_placement'],
+        'skills' => $axis['skills_breakdown'],
+    ])->values()->all();
 @endphp
 
 <section
     wire:key="student-profile-card-{{ $profile['student']->id }}"
     x-data="{
         showTable: false,
+        axes: @js($axesClientPayload),
         hoveredIndex: null,
         pinnedIndex: null,
+        triggerSource: 'radar',
         hideTimer: null,
         get activeIndex() {
             return this.hoveredIndex !== null ? this.hoveredIndex : this.pinnedIndex;
         },
-        showTip(index) {
+        get activeAxis() {
+            return this.activeIndex !== null ? this.axes[this.activeIndex] : null;
+        },
+        showTip(index, source = 'radar') {
             if (this.hideTimer) {
                 clearTimeout(this.hideTimer);
                 this.hideTimer = null;
             }
+            this.triggerSource = source;
             this.hoveredIndex = index;
         },
         scheduleHide() {
@@ -47,7 +75,7 @@
             this.hideTimer = setTimeout(() => {
                 this.hoveredIndex = null;
                 this.hideTimer = null;
-            }, 240);
+            }, 220);
         },
         keepTipOpen() {
             if (this.hideTimer) {
@@ -55,7 +83,8 @@
                 this.hideTimer = null;
             }
         },
-        togglePin(index) {
+        togglePin(index, source = 'radar') {
+            this.triggerSource = source;
             if (this.pinnedIndex === index) {
                 this.pinnedIndex = null;
                 this.hoveredIndex = null;
@@ -78,6 +107,36 @@
                 this.closeTip();
             }
         },
+        panelPositionClass() {
+            if (this.triggerSource === 'chip') {
+                return 'md:left-1/2 md:-translate-x-1/2 md:top-1/2 md:-translate-y-1/2';
+            }
+            const p = this.activeAxis?.tooltip_placement ?? 'top';
+            if (p === 'right' || p === 'bottom-right') {
+                return 'md:right-[92px] md:top-1/2 md:-translate-y-1/2';
+            }
+            if (p === 'left' || p === 'bottom-left') {
+                return 'md:left-[92px] md:top-1/2 md:-translate-y-1/2';
+            }
+            return 'md:left-1/2 md:-translate-x-1/2 md:top-[52px]';
+        },
+        statusBadgeClass(key) {
+            if (key === 'mastered') return 'bg-lms-primary-soft text-lms-primary-strong border-lms-primary/30';
+            if (key === 'developing') return 'bg-lms-secondary-soft text-brand-navy border-amber-400/70';
+            if (key === 'needs_attention') return 'bg-priority-bg text-priority-text border-priority-text/30';
+            return 'bg-muted text-muted-foreground border-border';
+        },
+        barFillClass(key) {
+            if (key === 'mastered') return 'bg-lms-primary';
+            if (key === 'developing') return 'bg-amber-500';
+            if (key === 'needs_attention') return 'bg-priority-text';
+            return 'bg-slate-300';
+        },
+        changeToneClass(dir) {
+            if (dir === 'up') return 'text-lms-primary-strong bg-lms-primary-soft';
+            if (dir === 'down') return 'text-priority-text bg-priority-bg';
+            return 'text-muted-foreground bg-muted';
+        },
     }"
     @keydown.escape="if (activeIndex !== null) { $event.preventDefault(); $event.stopPropagation(); closeTip(); }"
     aria-label="Kartu profil kompetensi {{ $profile['student']->name }}"
@@ -94,7 +153,10 @@
                     <span class="text-5xl font-black leading-none tabular-nums">
                         {{ $ovr !== null ? $ovr : '--' }}
                     </span>
-                    <span class="rounded-full border px-2 py-0.5 text-xs font-extrabold tabular-nums {{ $deltaTone }}">
+                    <span
+                        title="{{ $deltaTitle }}"
+                        class="rounded-full border px-2 py-0.5 text-xs font-extrabold tabular-nums {{ $deltaTone }}"
+                    >
                         {{ $deltaText }}
                     </span>
                 </div>
@@ -124,15 +186,26 @@
             </p>
         </div>
 
-        {{-- 2-Column 7-Subtest Attribute Chips --}}
+        {{-- 2-Column 7-Subtest Attribute Chips (synced with radar hover panel) --}}
         <div class="grid grid-cols-2 gap-x-3 gap-y-2 text-xs">
             @foreach ($profile['axes'] as $axisIndex => $axis)
-                @php $d = (int) $axis['delta']; @endphp
-                <div
-                    class="flex items-center justify-between gap-1 rounded-lg bg-white/10 px-2.5 py-1.5"
-                    title="{{ $axis['name'] }}"
+                @php
+                    $d = (int) $axis['delta'];
+                    $chipScoreText = $axis['score'] !== null ? $axis['score'] : 'belum diuji';
+                @endphp
+                <button
+                    type="button"
+                    @pointerenter="if (!showTable) showTip({{ $axisIndex }}, 'chip')"
+                    @pointerleave="scheduleHide()"
+                    @focus="if (!showTable) showTip({{ $axisIndex }}, 'chip')"
+                    @blur="scheduleHide()"
+                    @click="if (showTable) { showTable = false; } togglePin({{ $axisIndex }}, 'chip')"
+                    aria-label="Lihat rincian nilai {{ $axis['name'] }}: {{ $chipScoreText }}"
+                    :aria-expanded="(activeIndex === {{ $axisIndex }}).toString()"
+                    :class="activeIndex === {{ $axisIndex }} ? 'bg-white/25 ring-2 ring-lms-secondary' : 'bg-white/10 hover:bg-white/20'"
+                    class="flex min-h-11 items-center justify-between gap-1 rounded-lg px-2.5 py-1.5 text-left transition-all duration-200 ease-out"
                 >
-                    <span class="font-mono font-bold text-white/90">{{ $axis['code'] }}</span>
+                    <span class="font-mono font-bold text-white/95">{{ $axis['code'] }}</span>
                     <span class="font-black tabular-nums text-white">
                         {{ $axis['score'] !== null ? $axis['score'] : '-' }}
                         @if ($axis['score'] !== null && $d !== 0)
@@ -141,12 +214,12 @@
                             </span>
                         @endif
                     </span>
-                </div>
+                </button>
             @endforeach
         </div>
     </div>
 
-    {{-- Right: 7-Subtest Radar Chart + Hover Breakdown + Accessible Table Toggle + Focus Box --}}
+    {{-- Right: 7-Subtest Radar Chart + Dedicated Floating Hover Panel + Table Toggle + Static Focus Box --}}
     <div class="relative flex min-w-0 flex-col justify-between gap-4 rounded-[24px] border border-border bg-white p-5 shadow-soft">
         <div class="flex flex-wrap items-start justify-between gap-3">
             <div class="min-w-0">
@@ -170,148 +243,249 @@
                     @click="toggleView()"
                     :aria-pressed="showTable.toString()"
                     x-text="showTable ? 'Lihat sebagai Radar' : 'Lihat sebagai Tabel'"
-                    class="inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-border bg-brand-off-white px-3 text-xs font-bold text-brand-navy hover:border-lms-primary hover:text-lms-primary-strong"
+                    class="inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-border bg-brand-off-white px-3 text-xs font-bold text-brand-navy transition-colors duration-150 hover:border-lms-primary hover:text-lms-primary-strong"
                 >Lihat sebagai Tabel</button>
             </div>
         </div>
 
         <div
-            class="grid min-w-0 items-start gap-4"
-            :class="showTable ? 'grid-cols-1' : 'md:grid-cols-[1fr_258px]'"
+            class="grid min-w-0 items-center gap-4"
+            :class="showTable ? 'grid-cols-1' : 'md:grid-cols-[1fr_236px]'"
         >
-            {{-- Inline Blade SVG 7-Axis Radar Chart with Interactive Hover/Focus/Tap Axis Triggers --}}
+            {{-- Inline Blade SVG 7-Axis Radar Chart + Dedicated Floating Hover Panel --}}
             <div x-show="!showTable" class="flex min-w-0 flex-col items-center justify-center">
-                <div class="relative mx-auto aspect-square w-full max-w-[276px]">
-                    <svg
-                        viewBox="0 0 276 276"
-                        width="276"
-                        height="276"
-                        role="img"
-                        aria-label="Radar Chart 7 Subtes UTBK-SNBT untuk {{ $profile['student']->name }}"
-                        class="block h-full w-full"
-                    >
-                        @foreach ($profile['radar_rings'] as $ring)
-                            <polygon
-                                points="{{ $ring['points'] }}"
-                                fill="none"
-                                stroke="{{ $ring['is_target'] ? '#d97706' : '#cbd5e1' }}"
-                                stroke-width="{{ $ring['is_target'] ? '1.8' : '1' }}"
-                                @if ($ring['is_target']) stroke-dasharray="4 3" @endif
-                            />
-                        @endforeach
-
-                        @foreach ($profile['axes'] as $axisIndex => $axis)
-                            <line
-                                x1="138"
-                                y1="138"
-                                x2="{{ $axis['outer_x'] }}"
-                                y2="{{ $axis['outer_y'] }}"
-                                stroke="#e2e8f0"
-                                stroke-width="1"
-                                :stroke="activeIndex === {{ $axisIndex }} ? '#007f87' : '#e2e8f0'"
-                                :stroke-width="activeIndex === {{ $axisIndex }} ? '1.8' : '1'"
-                            />
-                        @endforeach
-
-                        @if ($profile['has_radar_data'])
-                            <polygon
-                                points="{{ $profile['data_polygon_points'] }}"
-                                fill="rgba(0, 127, 135, 0.24)"
-                                stroke="#007f87"
-                                stroke-width="2.5"
-                                stroke-linejoin="round"
-                            />
+                <div class="relative mx-auto w-full max-w-[276px]">
+                    <div class="relative aspect-square w-full">
+                        <svg
+                            viewBox="0 0 276 276"
+                            width="276"
+                            height="276"
+                            role="img"
+                            aria-label="Radar Chart 7 Subtes UTBK-SNBT untuk {{ $profile['student']->name }}"
+                            class="block h-full w-full"
+                        >
+                            @foreach ($profile['radar_rings'] as $ring)
+                                <polygon
+                                    points="{{ $ring['points'] }}"
+                                    fill="none"
+                                    stroke="{{ $ring['is_target'] ? '#d97706' : '#cbd5e1' }}"
+                                    stroke-width="{{ $ring['is_target'] ? '1.8' : '1' }}"
+                                    @if ($ring['is_target']) stroke-dasharray="4 3" @endif
+                                />
+                            @endforeach
 
                             @foreach ($profile['axes'] as $axisIndex => $axis)
-                                @php
-                                    $dotColor = match ($axis['status']) {
-                                        \App\Enums\MasteryStatus::Mastered => '#007f87',
-                                        \App\Enums\MasteryStatus::Developing => '#d97706',
-                                        \App\Enums\MasteryStatus::NeedsAttention => '#be185d',
-                                        default => '#94a3b8',
-                                    };
-                                @endphp
-                                <g
-                                    class="cursor-pointer"
-                                    @pointerenter="showTip({{ $axisIndex }})"
-                                    @pointerleave="scheduleHide()"
-                                >
-                                    {{-- Transparent hit radius keeps hovering directly on the vertex effortless --}}
-                                    <circle
-                                        cx="{{ $axis['x'] }}"
-                                        cy="{{ $axis['y'] }}"
-                                        r="13"
-                                        fill="transparent"
-                                    />
-                                    <circle
-                                        cx="{{ $axis['x'] }}"
-                                        cy="{{ $axis['y'] }}"
-                                        r="9"
-                                        fill="{{ $dotColor }}"
-                                        fill-opacity="0.2"
-                                        x-show="activeIndex === {{ $axisIndex }}"
-                                        style="display: none"
-                                    />
-                                    <circle
-                                        cx="{{ $axis['x'] }}"
-                                        cy="{{ $axis['y'] }}"
-                                        r="4.5"
-                                        fill="{{ $dotColor }}"
-                                        stroke="#ffffff"
-                                        stroke-width="1.5"
-                                        :r="activeIndex === {{ $axisIndex }} ? '6' : '4.5'"
-                                    />
-                                </g>
+                                <line
+                                    x1="138"
+                                    y1="138"
+                                    x2="{{ $axis['outer_x'] }}"
+                                    y2="{{ $axis['outer_y'] }}"
+                                    stroke="#e2e8f0"
+                                    stroke-width="1"
+                                    class="transition-all duration-200 ease-out"
+                                    :stroke="activeIndex === {{ $axisIndex }} ? '#007f87' : '#e2e8f0'"
+                                    :stroke-width="activeIndex === {{ $axisIndex }} ? '2' : '1'"
+                                />
                             @endforeach
-                        @else
-                            <text x="138" y="142" text-anchor="middle" font-size="12" font-weight="700" fill="#5f7282">
-                                Belum ada riwayat latihan
-                            </text>
-                        @endif
 
-                        @foreach ($profile['axes'] as $axis)
-                            <text
-                                x="{{ $axis['label_x'] }}"
-                                y="{{ $axis['label_y'] - 3 }}"
-                                text-anchor="middle"
-                                font-size="12"
-                                font-weight="800"
-                                fill="#102a43"
-                                class="pointer-events-none"
-                            >{{ $axis['code'] }}</text>
-                            <text
-                                x="{{ $axis['label_x'] }}"
-                                y="{{ $axis['label_y'] + 11 }}"
-                                text-anchor="middle"
-                                font-size="12"
-                                font-weight="700"
-                                fill="#00656c"
-                                class="pointer-events-none"
-                            >{{ $axis['score'] !== null ? $axis['score'] : '-' }}</text>
+                            @if ($profile['has_radar_data'])
+                                <polygon
+                                    points="{{ $profile['data_polygon_points'] }}"
+                                    fill="rgba(0, 127, 135, 0.22)"
+                                    stroke="#007f87"
+                                    stroke-width="2.5"
+                                    stroke-linejoin="round"
+                                />
+
+                                @foreach ($profile['axes'] as $axisIndex => $axis)
+                                    @php
+                                        $dotColor = match ($axis['status']) {
+                                            \App\Enums\MasteryStatus::Mastered => '#007f87',
+                                            \App\Enums\MasteryStatus::Developing => '#d97706',
+                                            \App\Enums\MasteryStatus::NeedsAttention => '#be185d',
+                                            default => '#94a3b8',
+                                        };
+                                    @endphp
+                                    <g
+                                        class="cursor-pointer"
+                                        @pointerenter="showTip({{ $axisIndex }})"
+                                        @pointerleave="scheduleHide()"
+                                    >
+                                        <circle
+                                            cx="{{ $axis['x'] }}"
+                                            cy="{{ $axis['y'] }}"
+                                            r="14"
+                                            fill="transparent"
+                                        />
+                                        <circle
+                                            cx="{{ $axis['x'] }}"
+                                            cy="{{ $axis['y'] }}"
+                                            r="10"
+                                            fill="{{ $dotColor }}"
+                                            class="transition-opacity duration-200 ease-out"
+                                            :fill-opacity="activeIndex === {{ $axisIndex }} ? '0.24' : '0'"
+                                        />
+                                        <circle
+                                            cx="{{ $axis['x'] }}"
+                                            cy="{{ $axis['y'] }}"
+                                            r="4.5"
+                                            fill="{{ $dotColor }}"
+                                            stroke="#ffffff"
+                                            stroke-width="1.5"
+                                            class="transition-all duration-200 ease-out"
+                                            :r="activeIndex === {{ $axisIndex }} ? '6.2' : '4.5'"
+                                        />
+                                    </g>
+                                @endforeach
+                            @else
+                                <text x="138" y="142" text-anchor="middle" font-size="12" font-weight="700" fill="#5f7282">
+                                    Belum ada riwayat latihan
+                                </text>
+                            @endif
+
+                            @foreach ($profile['axes'] as $axis)
+                                <text
+                                    x="{{ $axis['label_x'] }}"
+                                    y="{{ $axis['label_y'] - 3 }}"
+                                    text-anchor="middle"
+                                    font-size="12"
+                                    font-weight="800"
+                                    fill="#102a43"
+                                    class="pointer-events-none"
+                                >{{ $axis['code'] }}</text>
+                                <text
+                                    x="{{ $axis['label_x'] }}"
+                                    y="{{ $axis['label_y'] + 11 }}"
+                                    text-anchor="middle"
+                                    font-size="12"
+                                    font-weight="700"
+                                    fill="#00656c"
+                                    class="pointer-events-none"
+                                >{{ $axis['score'] !== null ? $axis['score'] : '-' }}</text>
+                            @endforeach
+                        </svg>
+
+                        {{-- Accessible native <button> triggers centered cleanly on each SVG subtest label --}}
+                        @foreach ($profile['axes'] as $axisIndex => $axis)
+                            @php
+                                $labelScoreText = $axis['score'] !== null ? $axis['score'] : 'belum diuji';
+                            @endphp
+                            <button
+                                type="button"
+                                style="left: {{ $axis['label_x_pct'] }}%; top: {{ $axis['label_y_pct'] }}%;"
+                                aria-label="Rincian nilai {{ $axis['name'] }} ({{ $axis['code'] }}): {{ $labelScoreText }}"
+                                :aria-expanded="(activeIndex === {{ $axisIndex }}).toString()"
+                                aria-controls="{{ $tipId }}"
+                                @pointerenter="showTip({{ $axisIndex }})"
+                                @pointerleave="scheduleHide()"
+                                @focus="showTip({{ $axisIndex }})"
+                                @blur="scheduleHide()"
+                                @click="togglePin({{ $axisIndex }})"
+                                :class="activeIndex === {{ $axisIndex }} ? 'bg-lms-primary/12 ring-2 ring-lms-primary/70 shadow-xs' : 'hover:bg-lms-primary/10 hover:ring-1 hover:ring-lms-primary/40'"
+                                class="absolute size-11 -translate-x-1/2 -translate-y-1/2 rounded-xl bg-transparent transition-all duration-200 ease-out focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ring"
+                            ></button>
                         @endforeach
-                    </svg>
+                    </div>
 
-                    {{-- Accessible native <button> overlays aligned to the 7 SVG axis labels --}}
-                    @foreach ($profile['axes'] as $axisIndex => $axis)
-                        @php
-                            $labelScoreText = $axis['score'] !== null ? $axis['score'] : 'belum diuji';
-                            $tipId = $tipPrefix.'-'.$axis['code'];
-                        @endphp
-                        <button
-                            type="button"
-                            style="left: {{ $axis['label_x_pct'] }}%; top: {{ $axis['label_y_pct'] }}%;"
-                            aria-label="Asal nilai {{ $axis['code'] }} {{ $axis['name'] }}: {{ $labelScoreText }}"
-                            :aria-expanded="(activeIndex === {{ $axisIndex }}).toString()"
-                            aria-controls="{{ $tipId }}"
-                            @pointerenter="showTip({{ $axisIndex }})"
-                            @pointerleave="scheduleHide()"
-                            @focus="showTip({{ $axisIndex }})"
-                            @blur="scheduleHide()"
-                            @click="togglePin({{ $axisIndex }})"
-                            :class="activeIndex === {{ $axisIndex }} ? 'bg-lms-primary/10 ring-2 ring-lms-primary/70' : 'hover:bg-lms-primary/10 hover:ring-1 hover:ring-lms-primary/40'"
-                            class="absolute size-11 -translate-x-1/2 -translate-y-1/2 rounded-xl bg-transparent transition-colors focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ring"
-                        ></button>
-                    @endforeach
+                    {{-- Dedicated Floating Hover Panel (smooth entry/exit, zero layout shift on Focus Box) --}}
+                    <div
+                        id="{{ $tipId }}"
+                        role="tooltip"
+                        x-show="activeAxis !== null"
+                        x-transition:enter="transition duration-200 ease-out"
+                        x-transition:enter-start="opacity-0 scale-95 translate-y-1"
+                        x-transition:enter-end="opacity-100 scale-100 translate-y-0"
+                        x-transition:leave="transition duration-150 ease-in"
+                        x-transition:leave-start="opacity-100 scale-100 translate-y-0"
+                        x-transition:leave-end="opacity-0 scale-95 translate-y-1"
+                        style="display: none"
+                        @pointerenter="keepTipOpen()"
+                        @pointerleave="scheduleHide()"
+                        :class="panelPositionClass()"
+                        class="z-40 mt-3 w-full rounded-2xl border border-lms-primary/35 bg-white p-3.5 text-left text-xs shadow-lift md:absolute md:mt-0 md:w-[292px]"
+                    >
+                        <template x-if="activeAxis">
+                            <div class="space-y-2.5">
+                                {{-- Header: Clean Subtest Title + Optional Close Button (no pill collision on narrow screens) --}}
+                                <div class="flex items-start justify-between gap-2">
+                                    <div class="min-w-0">
+                                        <p class="font-mono text-[11px] font-bold text-lms-primary-strong" x-text="activeAxis.code"></p>
+                                        <p class="text-sm font-extrabold leading-snug text-brand-navy" x-text="activeAxis.name"></p>
+                                    </div>
+                                    <button
+                                        type="button"
+                                        x-show="pinnedIndex !== null"
+                                        style="display: none"
+                                        @click="closeTip()"
+                                        aria-label="Tutup panel rincian nilai"
+                                        class="inline-flex size-11 shrink-0 items-center justify-center rounded-xl border border-border bg-brand-off-white text-brand-navy transition-colors hover:border-lms-primary hover:text-lms-primary-strong"
+                                    >
+                                        <x-lms.icon name="x" class="size-4" />
+                                    </button>
+                                </div>
+
+                                {{-- Score + Status + Plain-Indonesian Progress Change --}}
+                                <div class="flex flex-wrap items-center justify-between gap-2 border-y border-border/80 py-2">
+                                    <div class="flex flex-wrap items-center gap-2">
+                                        <span
+                                            class="text-2xl font-black leading-none tabular-nums text-brand-navy"
+                                            x-text="activeAxis.score !== null ? activeAxis.score : '--'"
+                                        ></span>
+                                        <template x-if="activeAxis.change_label">
+                                            <span
+                                                class="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-bold"
+                                                :class="changeToneClass(activeAxis.change_direction)"
+                                                :title="activeAxis.change_detail"
+                                            >
+                                                <span aria-hidden="true" x-text="activeAxis.change_direction === 'up' ? '↑' : (activeAxis.change_direction === 'down' ? '↓' : '•')"></span>
+                                                <span x-text="activeAxis.change_label"></span>
+                                            </span>
+                                        </template>
+                                    </div>
+                                    <span
+                                        class="rounded-full border px-2 py-0.5 text-[11px] font-bold"
+                                        :class="statusBadgeClass(activeAxis.status_key)"
+                                        x-text="activeAxis.status_label"
+                                    ></span>
+                                </div>
+
+                                {{-- Plain Explanation of Where the Score Comes From --}}
+                                <p class="text-xs leading-snug text-brand-navy" x-text="activeAxis.summary_text"></p>
+
+                                {{-- Submateri List with Visual Progress Mini-Bars --}}
+                                <template x-if="activeAxis.skills.length > 0">
+                                    <ul class="max-h-36 space-y-1.5 overflow-y-auto pr-0.5">
+                                        <template x-for="sub in activeAxis.skills" :key="sub.code">
+                                            <li class="rounded-xl bg-brand-off-white px-2.5 py-1.5">
+                                                <div class="flex items-center justify-between gap-2">
+                                                    <span class="truncate font-bold text-brand-navy" :title="sub.name" x-text="sub.name"></span>
+                                                    <span class="shrink-0 font-black tabular-nums text-brand-navy" x-text="sub.score + '%'"></span>
+                                                </div>
+                                                <div class="mt-1 h-1.5 w-full overflow-hidden rounded-full bg-border/80">
+                                                    <div
+                                                        class="h-full rounded-full transition-all duration-300 ease-out"
+                                                        :class="barFillClass(sub.status_key)"
+                                                        :style="'width: ' + Math.min(100, Math.max(0, sub.score)) + '%'"
+                                                    ></div>
+                                                </div>
+                                                <div class="mt-1 flex items-center justify-between gap-2 text-[11px] text-muted-foreground">
+                                                    <span x-text="sub.correct_attempts + '/' + sub.total_attempts + ' benar'"></span>
+                                                    <span
+                                                        class="font-semibold"
+                                                        :class="sub.change_direction === 'up' ? 'text-lms-primary-strong' : (sub.change_direction === 'down' ? 'text-priority-text' : 'text-muted-foreground')"
+                                                        x-text="sub.change_label"
+                                                    ></span>
+                                                </div>
+                                            </li>
+                                        </template>
+                                    </ul>
+                                </template>
+
+                                {{-- Concise Friendly Footnote --}}
+                                <p class="border-t border-border/80 pt-2 text-[11px] leading-snug text-muted-foreground" x-text="activeAxis.untested_note"></p>
+                            </div>
+                        </template>
+                    </div>
                 </div>
 
                 <div class="mt-1 flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-xs font-semibold text-muted-foreground">
@@ -325,11 +499,11 @@
                     </span>
                 </div>
                 <p class="mt-1.5 text-center text-xs text-muted-foreground">
-                    Arahkan kursor atau klik kode subtes untuk melihat asal nilai.
+                    Arahkan kursor atau klik subtes untuk melihat rincian asal nilai.
                 </p>
             </div>
 
-            {{-- Accessible Table Fallback (includes exact origin-of-score breakdown) --}}
+            {{-- Accessible Table Fallback (plain Indonesian, zero jargon) --}}
             <div x-show="showTable" style="display: none" class="min-w-0 w-full overflow-x-auto">
                 <table class="w-full border-collapse text-left text-xs">
                     <thead>
@@ -337,7 +511,7 @@
                             <th scope="col" class="py-2 pr-2 font-bold">Kode</th>
                             <th scope="col" class="py-2 pr-2 font-bold">Materi UTBK</th>
                             <th scope="col" class="py-2 pr-2 font-bold">Skor</th>
-                            <th scope="col" class="py-2 pr-2 font-bold">Delta</th>
+                            <th scope="col" class="py-2 pr-2 font-bold">Perubahan</th>
                             <th scope="col" class="py-2 font-bold">Asal Nilai</th>
                         </tr>
                     </thead>
@@ -346,17 +520,17 @@
                             @php
                                 $d = (int) $axis['delta'];
                                 $breakdownSummary = $axis['assessed_count'] > 0
-                                    ? collect($axis['skills_breakdown'])->map(static fn (array $s): string => $s['code'].' '.$s['score'].'%')->join(', ')
-                                    : 'Belum ada submateri diuji';
+                                    ? collect($axis['skills_breakdown'])->map(static fn (array $s): string => $s['name'].' ('.$s['score'].'%)')->join(', ')
+                                    : 'Belum ada submateri dikerjakan';
                             @endphp
                             <tr>
                                 <td class="py-2 pr-2 font-mono font-bold text-brand-navy">{{ $axis['code'] }}</td>
-                                <td class="py-2 pr-2 text-brand-navy">{{ $axis['name'] }}</td>
+                                <td class="py-2 pr-2 font-semibold text-brand-navy">{{ $axis['name'] }}</td>
                                 <td class="py-2 pr-2 font-extrabold tabular-nums text-brand-navy">
                                     {{ $axis['score'] !== null ? $axis['score'] : 'Belum' }}
                                 </td>
                                 <td class="py-2 pr-2 font-bold tabular-nums {{ $d > 0 ? 'text-lms-primary-strong' : ($d < 0 ? 'text-priority-text' : 'text-muted-foreground') }}">
-                                    {{ $axis['score'] === null ? '-' : (! $axis['has_delta'] ? 'Baru' : ($d > 0 ? '+'.$d : (string) $d)) }}
+                                    {{ $axis['change_label'] ?? '-' }}
                                 </td>
                                 <td class="py-2 text-muted-foreground">
                                     <span class="font-semibold text-brand-navy">{{ $axis['assessed_count'] }}/{{ $axis['skill_count'] }}</span> diuji &middot; {{ $breakdownSummary }}
@@ -367,158 +541,54 @@
                 </table>
             </div>
 
-            {{-- Right Column: Actionable Focus Priority Box + Hover/Focus Score Breakdown Panel --}}
-            <div x-show="!showTable" class="relative min-w-0">
-                {{-- Default Focus Priority Box (smoothly recedes while inspecting a radar axis) --}}
-                <div
-                    x-show="activeIndex === null"
-                    class="space-y-3 rounded-2xl border border-border bg-brand-off-white p-4"
-                >
-                    <p class="text-xs font-extrabold uppercase tracking-wider text-priority-text">
-                        Fokus Naik Rating
-                    </p>
+            {{-- Right Column: Actionable Focus Priority Box (stays fixed with zero layout jump on hover) --}}
+            <div x-show="!showTable" class="space-y-3 rounded-2xl border border-border bg-brand-off-white p-4">
+                <p class="text-xs font-extrabold uppercase tracking-wider text-priority-text">
+                    Fokus Naik Rating
+                </p>
 
-                    @if ($weakest)
-                        <div>
-                            <p class="text-sm font-extrabold text-brand-navy">
-                                {{ $weakest['code'] }} - {{ $weakest['name'] }}
-                            </p>
-                            <p class="mt-1 text-xs leading-relaxed text-muted-foreground">
-                                @if ($weakest['score'] < $threshold)
-                                    Skor terendah saat ini ({{ $weakest['score'] }}). Tambah {{ $threshold - $weakest['score'] }} poin untuk menembus ambang tuntas {{ $threshold }}.
-                                @else
-                                    Seluruh subtes teruji sudah di atas {{ $threshold }}. Pertahankan performa pada level Sulit.
-                                @endif
-                            </p>
-                        </div>
-
-                        <div class="rounded-xl bg-lms-primary-soft px-3 py-2 text-xs text-lms-primary-strong">
-                            <strong class="block">Subtes Terkuat:</strong>
-                            <span>
-                                {{ collect($strongest)->map(static fn (array $a): string => $a['code'].' ('.$a['score'].')')->join(' · ') }}
-                            </span>
-                        </div>
-                    @else
-                        <div>
-                            <p class="text-sm font-extrabold text-brand-navy">
-                                {{ $focusSkill ? $focusSkill->name : 'Mulai Latihan Pertama' }}
-                            </p>
-                            <p class="mt-1 text-xs leading-relaxed text-muted-foreground">
-                                Belum ada percobaan soal. Kerjakan sesi pertama untuk membentuk Overall Rating dan radar kompetensimu.
-                            </p>
-                        </div>
-                    @endif
-
-                    @if ($showPracticeCta && $focusSkill)
-                        <x-lms.button
-                            variant="primary"
-                            size="sm"
-                            class="w-full"
-                            :href="route('student.practice', $focusSkill)"
-                        >
-                            <span>Mulai Latihan Adaptif</span>
-                            <x-lms.icon name="arrow-right" class="size-3.5" />
-                        </x-lms.button>
-                    @endif
-                </div>
-
-                {{-- Hoverable, Dismissible (Escape) Breakdown Tooltips rendered in the right column (zero vertex clipping, zero mobile overflow) --}}
-                @foreach ($profile['axes'] as $axisIndex => $axis)
-                    @php
-                        $tipId = $tipPrefix.'-'.$axis['code'];
-                        $axisDelta = (int) $axis['delta'];
-                        $axisBadgeClasses = match ($axis['status']) {
-                            \App\Enums\MasteryStatus::Mastered => 'bg-lms-primary-soft text-lms-primary-strong border-lms-primary/30',
-                            \App\Enums\MasteryStatus::Developing => 'bg-lms-secondary-soft text-brand-navy border-amber-400/70',
-                            \App\Enums\MasteryStatus::NeedsAttention => 'bg-priority-bg text-priority-text border-priority-text/30',
-                            default => 'bg-muted text-muted-foreground border-border',
-                        };
-                    @endphp
-                    <div
-                        id="{{ $tipId }}"
-                        role="tooltip"
-                        x-show="activeIndex === {{ $axisIndex }}"
-                        style="display: none"
-                        @pointerenter="keepTipOpen()"
-                        @pointerleave="scheduleHide()"
-                        class="space-y-2.5 rounded-2xl border border-lms-primary/40 bg-white p-3.5 text-xs shadow-lift"
-                    >
-                        <div class="flex items-start justify-between gap-2 border-b border-border pb-2">
-                            <div class="min-w-0">
-                                <p class="font-mono text-[11px] font-bold text-lms-primary-strong">
-                                    {{ $axis['code'] }} &middot; {{ $axis['assessed_count'] }}/{{ $axis['skill_count'] }} submateri diuji
-                                </p>
-                                <p class="mt-0.5 text-sm font-extrabold leading-tight text-brand-navy">
-                                    {{ $axis['name'] }}
-                                </p>
-                            </div>
-                            <button
-                                type="button"
-                                x-show="pinnedIndex === {{ $axisIndex }}"
-                                style="display: none"
-                                @click="closeTip()"
-                                aria-label="Tutup rincian skor {{ $axis['code'] }}"
-                                class="inline-flex size-11 shrink-0 items-center justify-center rounded-xl border border-border bg-brand-off-white text-brand-navy hover:border-lms-primary hover:text-lms-primary-strong"
-                            >
-                                <x-lms.icon name="x" class="size-4" />
-                            </button>
-                        </div>
-
-                        <div class="flex flex-wrap items-center justify-between gap-2">
-                            <div class="flex items-baseline gap-1.5">
-                                <span class="text-2xl font-black leading-none tabular-nums text-brand-navy">
-                                    {{ $axis['score'] !== null ? $axis['score'] : '--' }}
-                                </span>
-                                @if ($axis['score'] !== null)
-                                    <span class="font-bold tabular-nums {{ $axisDelta > 0 ? 'text-lms-primary-strong' : ($axisDelta < 0 ? 'text-priority-text' : 'text-muted-foreground') }}">
-                                        {{ ! $axis['has_delta'] ? 'Baru' : ($axisDelta > 0 ? '+'.$axisDelta : (string) $axisDelta) }}
-                                    </span>
-                                @endif
-                            </div>
-                            <span class="rounded-full border px-2 py-0.5 text-[11px] font-bold {{ $axisBadgeClasses }}">
-                                {{ $axis['status'] ? $axis['status']->label() : 'Belum Diuji' }}
-                            </span>
-                        </div>
-
-                        @if ($axis['assessed_count'] > 0)
-                            <ul class="max-h-44 space-y-1.5 overflow-y-auto pr-0.5">
-                                @foreach ($axis['skills_breakdown'] as $sub)
-                                    <li class="flex items-start justify-between gap-2 rounded-lg bg-brand-off-white px-2.5 py-1.5">
-                                        <div class="min-w-0">
-                                            <span class="block font-mono text-xs font-bold text-brand-navy">{{ $sub['code'] }}</span>
-                                            <span class="block truncate text-xs text-muted-foreground" title="{{ $sub['name'] }}">
-                                                {{ $sub['correct_attempts'] }}/{{ $sub['total_attempts'] }} benar
-                                            </span>
-                                        </div>
-                                        <div class="shrink-0 text-right tabular-nums">
-                                            <span class="block font-extrabold text-brand-navy">{{ $sub['score'] }}%</span>
-                                            @if ($sub['delta_display'] !== null && $sub['delta_display'] !== '0')
-                                                <span class="block text-xs font-bold {{ $sub['delta'] > 0 ? 'text-lms-primary-strong' : 'text-priority-text' }}">
-                                                    {{ $sub['delta_display'] }}
-                                                </span>
-                                            @elseif ($sub['delta_display'] === null)
-                                                <span class="block text-xs text-muted-foreground">Baru</span>
-                                            @endif
-                                        </div>
-                                    </li>
-                                @endforeach
-                            </ul>
-
-                            <div class="space-y-1 border-t border-border pt-2 text-xs leading-relaxed text-muted-foreground">
-                                <p class="font-semibold text-brand-navy">{{ $axis['formula_text'] }}</p>
-                                <p>{{ $axis['delta_text'] }}</p>
-                                @if ($axis['untested_count'] > 0)
-                                    <p>{{ $axis['untested_count'] }} submateri belum diuji (tidak dihitung sebagai 0).</p>
-                                @endif
-                            </div>
-                        @else
-                            <div class="space-y-1.5 rounded-xl bg-brand-off-white p-2.5 text-xs leading-relaxed text-muted-foreground">
-                                <p class="font-semibold text-brand-navy">{{ $axis['formula_text'] }}</p>
-                                <p>{{ $axis['delta_text'] }}</p>
-                            </div>
-                        @endif
+                @if ($weakest)
+                    <div>
+                        <p class="text-sm font-extrabold text-brand-navy">
+                            {{ $weakest['code'] }} - {{ $weakest['name'] }}
+                        </p>
+                        <p class="mt-1 text-xs leading-relaxed text-muted-foreground">
+                            @if ($weakest['score'] < $threshold)
+                                Skor terendah saat ini ({{ $weakest['score'] }}). Tambah {{ $threshold - $weakest['score'] }} poin untuk menembus ambang tuntas {{ $threshold }}.
+                            @else
+                                Seluruh subtes teruji sudah di atas {{ $threshold }}. Pertahankan performa pada level Sulit.
+                            @endif
+                        </p>
                     </div>
-                @endforeach
+
+                    <div class="rounded-xl bg-lms-primary-soft px-3 py-2 text-xs text-lms-primary-strong">
+                        <strong class="block">Subtes Terkuat:</strong>
+                        <span>
+                            {{ collect($strongest)->map(static fn (array $a): string => $a['code'].' ('.$a['score'].')')->join(' · ') }}
+                        </span>
+                    </div>
+                @else
+                    <div>
+                        <p class="text-sm font-extrabold text-brand-navy">
+                            {{ $focusSkill ? $focusSkill->name : 'Mulai Latihan Pertama' }}
+                        </p>
+                        <p class="mt-1 text-xs leading-relaxed text-muted-foreground">
+                            Belum ada percobaan soal. Kerjakan sesi pertama untuk membentuk Overall Rating dan radar kompetensimu.
+                        </p>
+                    </div>
+                @endif
+
+                @if ($showPracticeCta && $focusSkill)
+                    <x-lms.button
+                        variant="primary"
+                        size="sm"
+                        class="w-full"
+                        :href="route('student.practice', $focusSkill)"
+                    >
+                        <span>Mulai Latihan Adaptif</span>
+                        <x-lms.icon name="arrow-right" class="size-3.5" />
+                    </x-lms.button>
+                @endif
             </div>
         </div>
     </div>

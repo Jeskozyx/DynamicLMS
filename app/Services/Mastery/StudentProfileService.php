@@ -12,64 +12,7 @@ class StudentProfileService
     /**
      * Build the FIFA/PES-inspired Konstanta Pro Card & 7-subtest UTBK-SNBT radar dataset for a student.
      *
-     * @return array{
-     *   student: User,
-     *   initials: string,
-     *   classroom_label: string,
-     *   ovr: ?int,
-     *   ovr_delta: int,
-     *   ovr_status: ?MasteryStatus,
-     *   total_attempts: int,
-     *   assessed_skills: int,
-     *   mastered_skills: int,
-     *   total_skills: int,
-     *   axes: list<array{
-     *     code: string,
-     *     name: string,
-     *     score: ?int,
-     *     delta: int,
-     *     has_delta: bool,
-     *     status: ?MasteryStatus,
-     *     assessed_count: int,
-     *     untested_count: int,
-     *     skill_count: int,
-     *     correct_attempts: int,
-     *     total_attempts: int,
-     *     skills_breakdown: list<array{
-     *       code: string,
-     *       name: string,
-     *       score: int,
-     *       score_display: string,
-     *       correct_attempts: int,
-     *       total_attempts: int,
-     *       previous_score: ?string,
-     *       delta: ?int,
-     *       delta_display: ?string,
-     *       status: MasteryStatus
-     *     }>,
-     *     formula_text: string,
-     *     delta_text: string,
-     *     playable_skill: ?Skill,
-     *     x: float,
-     *     y: float,
-     *     label_x: float,
-     *     label_y: float,
-     *     outer_x: float,
-     *     outer_y: float,
-     *     x_pct: float,
-     *     y_pct: float,
-     *     label_x_pct: float,
-     *     label_y_pct: float
-     *   }>,
-     *   radar_rings: list<array{level: int, points: string, is_target: bool}>,
-     *   data_polygon_points: string,
-     *   has_radar_data: bool,
-     *   weakest_axis: ?array<string, mixed>,
-     *   strongest_axes: list<array<string, mixed>>,
-     *   focus_skill: ?Skill,
-     *   mastered_threshold: int,
-     *   sync_enabled: bool
-     * }
+     * @return array<string, mixed>
      */
     public function buildFor(User $student): array
     {
@@ -106,24 +49,6 @@ class StudentProfileService
         $axes = [];
         $allSkills = collect();
 
-        $formatId = static function (float $value): string {
-            $rounded = round($value, 1);
-            if (abs($rounded - round($rounded)) < 0.05) {
-                return (string) (int) round($rounded);
-            }
-
-            return number_format($rounded, 1, ',', '.');
-        };
-
-        $formatSigned = static function (float $value) use ($formatId): string {
-            $rounded = round($value, 1);
-            if (abs($rounded) < 0.05) {
-                return '0';
-            }
-
-            return ($rounded > 0 ? '+' : '-').$formatId(abs($rounded));
-        };
-
         foreach ($topics as $index => $topic) {
             $topicSkills = $topic->skills;
             $allSkills = $allSkills->merge($topicSkills);
@@ -150,7 +75,6 @@ class StudentProfileService
             $skillsBreakdown = [];
             $topicCorrect = 0;
             $topicAttempts = 0;
-            $scoreTerms = [];
 
             foreach ($topicSkills as $skill) {
                 $mastery = $masteries->get($skill->id);
@@ -162,24 +86,37 @@ class StudentProfileService
                 $correctAttempts = (int) ($meta['correct_attempts'] ?? 0);
                 $totalAttempts = (int) $mastery->total_attempts;
                 $rawScore = (float) $mastery->score;
-                $rawPrev = isset($meta['previous_score']) ? (float) $meta['previous_score'] : null;
                 $rawDelta = isset($meta['score_delta']) ? (float) $meta['score_delta'] : null;
+                $roundedDelta = $rawDelta !== null ? (int) round($rawDelta) : null;
 
                 $topicCorrect += $correctAttempts;
                 $topicAttempts += $totalAttempts;
-                $scoreTerms[] = $formatId($rawScore);
+
+                if ($roundedDelta === null) {
+                    $subChangeLabel = 'Baru dikerjakan';
+                    $subChangeDirection = 'new';
+                } elseif ($roundedDelta > 0) {
+                    $subChangeLabel = 'Naik '.$roundedDelta.' poin';
+                    $subChangeDirection = 'up';
+                } elseif ($roundedDelta < 0) {
+                    $subChangeLabel = 'Turun '.abs($roundedDelta).' poin';
+                    $subChangeDirection = 'down';
+                } else {
+                    $subChangeLabel = 'Tetap';
+                    $subChangeDirection = 'flat';
+                }
 
                 $skillsBreakdown[] = [
                     'code' => $skill->code,
                     'name' => $skill->name,
                     'score' => (int) round($rawScore),
-                    'score_display' => $formatId($rawScore),
                     'correct_attempts' => $correctAttempts,
                     'total_attempts' => $totalAttempts,
-                    'previous_score' => $rawPrev !== null ? $formatId($rawPrev) : null,
-                    'delta' => $rawDelta !== null ? (int) round($rawDelta) : null,
-                    'delta_display' => $rawDelta !== null ? $formatSigned($rawDelta) : null,
-                    'status' => $mastery->status,
+                    'delta' => $roundedDelta,
+                    'change_label' => $subChangeLabel,
+                    'change_direction' => $subChangeDirection,
+                    'status_key' => $mastery->status->value,
+                    'status_label' => $mastery->status->label(),
                 ];
             }
 
@@ -188,28 +125,50 @@ class StudentProfileService
             $untestedCount = $skillCount - $assessedCount;
 
             if ($assessedCount === 0) {
-                $formulaText = "Belum ada submateri yang diuji (0/{$skillCount}). Submateri yang belum diuji tidak dihitung sebagai nilai 0.";
-                $deltaText = 'Kerjakan latihan adaptif pada salah satu submateri untuk membentuk skor dan delta subtes ini.';
-            } elseif ($assessedCount === 1) {
-                $single = $skillsBreakdown[0];
-                $formulaText = "Berasal dari 1/{$skillCount} submateri diuji: {$single['code']} = {$single['score_display']}% → {$score}.";
-                $deltaText = $hasDelta
-                    ? 'Delta '.($delta > 0 ? '+'.$delta : (string) $delta).' berasal dari selisih skor pembaruan terakhir pada '.$single['code'].'.'
-                    : 'Delta belum tersedia (muncul setelah ada pembaruan skor berikutnya).';
+                $summaryText = "Belum ada submateri yang dikerjakan (0 dari {$skillCount}).";
+                $changeLabel = null;
+                $changeDirection = 'new';
+                $changeDetail = 'Mulai latihan pada salah satu submateri untuk melihat perkembangan nilaimu.';
             } else {
-                $formulaText = "Rata-rata {$assessedCount}/{$skillCount} submateri diuji: (".implode(' + ', $scoreTerms).") / {$assessedCount} = ".$formatId($avgRaw ?? 0)." → {$score}.";
-                if ($hasDelta) {
-                    $deltaTerms = $deltas->map(static fn (float $val): string => $formatSigned($val))->implode(', ');
-                    $signedAvg = $delta > 0 ? '+'.$delta : (string) $delta;
-                    $deltaText = "Delta {$signedAvg} = rerata perubahan {$deltas->count()} submateri ({$deltaTerms}).";
+                $summaryText = $assessedCount === 1
+                    ? "Berasal dari 1 submateri yang sudah dikerjakan (dari {$skillCount} submateri)."
+                    : "Rata-rata dari {$assessedCount} submateri yang sudah dikerjakan (dari {$skillCount} submateri).";
+
+                if (! $hasDelta) {
+                    $changeLabel = 'Baru mulai';
+                    $changeDirection = 'new';
+                    $changeDetail = 'Perubahan nilai akan muncul setelah kamu mengerjakan latihan berikutnya.';
+                } elseif ($delta > 0) {
+                    $changeLabel = 'Naik '.$delta.' poin';
+                    $changeDirection = 'up';
+                    $changeDetail = "Naik {$delta} poin dibanding latihan sebelumnya.";
+                } elseif ($delta < 0) {
+                    $changeLabel = 'Turun '.abs($delta).' poin';
+                    $changeDirection = 'down';
+                    $changeDetail = 'Turun '.abs($delta).' poin dibanding latihan sebelumnya.';
                 } else {
-                    $deltaText = 'Delta belum tersedia (muncul setelah ada pembaruan skor berikutnya).';
+                    $changeLabel = 'Tetap';
+                    $changeDirection = 'flat';
+                    $changeDetail = 'Nilaimu masih sama dibanding latihan sebelumnya.';
                 }
             }
+
+            $untestedNote = $untestedCount > 0
+                ? "{$untestedCount} submateri lainnya belum dikerjakan dan tidak mengurangi nilai."
+                : 'Seluruh submateri pada bagian ini sudah pernah dikerjakan.';
 
             [$x, $y] = $pointAt($index, (float) ($score ?? 0));
             [$outerX, $outerY] = $pointAt($index, 100.0);
             [$labelX, $labelY] = $pointAt($index, 124.0);
+
+            // Pick quadrant-aware placement so the floating hover panel sits cleanly beside each axis without clipping.
+            if ($labelY < 55.0) {
+                $tooltipPlacement = 'top';
+            } elseif ($labelX > $cx + 10.0) {
+                $tooltipPlacement = $labelY > 210.0 ? 'bottom-right' : 'right';
+            } else {
+                $tooltipPlacement = $labelY > 210.0 ? 'bottom-left' : 'left';
+            }
 
             $playableSkill = $topicSkills
                 ->filter(static fn (Skill $skill): bool => (int) $skill->questions_count > 0)
@@ -220,21 +179,29 @@ class StudentProfileService
                 })
                 ->first();
 
+            $statusObj = $score !== null ? MasteryStatus::fromScore((float) $score) : null;
+
             $axes[] = [
                 'code' => $topic->code,
                 'name' => $topic->name,
                 'score' => $score,
                 'delta' => $delta,
                 'has_delta' => $hasDelta,
-                'status' => $score !== null ? MasteryStatus::fromScore((float) $score) : null,
+                'status' => $statusObj,
+                'status_key' => $statusObj ? $statusObj->value : 'untested',
+                'status_label' => $statusObj ? $statusObj->label() : 'Belum Diuji',
                 'assessed_count' => $assessedCount,
                 'untested_count' => $untestedCount,
                 'skill_count' => $skillCount,
                 'correct_attempts' => $topicCorrect,
                 'total_attempts' => $topicAttempts,
                 'skills_breakdown' => $skillsBreakdown,
-                'formula_text' => $formulaText,
-                'delta_text' => $deltaText,
+                'summary_text' => $summaryText,
+                'change_label' => $changeLabel,
+                'change_direction' => $changeDirection,
+                'change_detail' => $changeDetail,
+                'untested_note' => $untestedNote,
+                'tooltip_placement' => $tooltipPlacement,
                 'playable_skill' => $playableSkill,
                 'x' => $x,
                 'y' => $y,
@@ -242,10 +209,9 @@ class StudentProfileService
                 'label_y' => $labelY,
                 'outer_x' => $outerX,
                 'outer_y' => $outerY,
-                'x_pct' => round(($x / $size) * 100, 2),
-                'y_pct' => round(($y / $size) * 100, 2),
                 'label_x_pct' => round(($labelX / $size) * 100, 2),
-                'label_y_pct' => round(($labelY / $size) * 100, 2),
+                // Visual midpoint of the two SVG label lines (code at label_y - 3, score at label_y + 11)
+                'label_y_pct' => round((($labelY - 1.0) / $size) * 100, 2),
             ];
         }
 

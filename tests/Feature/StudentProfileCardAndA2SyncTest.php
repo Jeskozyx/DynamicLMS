@@ -88,14 +88,17 @@ class StudentProfileCardAndA2SyncTest extends TestCase
         $this->assertSame(2, $pkAxis['total_attempts']);
         $this->assertCount(1, $pkAxis['skills_breakdown']);
         $this->assertSame('PK-BIL', $pkAxis['skills_breakdown'][0]['code']);
-        $this->assertStringContainsString('PK-BIL = 50%', $pkAxis['formula_text']);
+        $this->assertSame('Bilangan', $pkAxis['skills_breakdown'][0]['name']);
+        $this->assertSame('Naik 50 poin', $pkAxis['change_label']);
+        $this->assertStringContainsString('1 submateri yang sudah dikerjakan', $pkAxis['summary_text']);
 
         $this->actingAs($student)
             ->get('/siswa')
             ->assertOk()
-            ->assertSee('Arahkan kursor atau klik kode subtes untuk melihat asal nilai.')
-            ->assertSee('PK-BIL = 50%')
-            ->assertSee('Asal nilai PK Pengetahuan Kuantitatif: 50');
+            ->assertSee('Arahkan kursor atau klik subtes untuk melihat rincian asal nilai.')
+            ->assertSee('Naik 50 poin')
+            ->assertSee('Rincian nilai Pengetahuan Kuantitatif (PK): 50')
+            ->assertDontSee('>Delta<', false);
     }
 
     public function test_a2_sync_adjusts_starting_level_from_student_profile_and_respects_first_session(): void
