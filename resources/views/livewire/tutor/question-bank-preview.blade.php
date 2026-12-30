@@ -12,6 +12,16 @@
                 <x-lms.icon name="plus" class="size-4" />
                 <span>Buat Soal Baru</span>
             </x-lms.button>
+            <x-lms.button
+                type="button"
+                variant="surface"
+                wire:click="syncDummyQuestions"
+                wire:loading.attr="disabled"
+            >
+                <x-lms.icon name="rotate-ccw" class="size-4" />
+                <span wire:loading.remove wire:target="syncDummyQuestions">Muat Soal Dummy</span>
+                <span wire:loading wire:target="syncDummyQuestions">Memuat dummy...</span>
+            </x-lms.button>
             <x-lms.button type="button" variant="surface" wire:click="toggleImportPanel">
                 <x-lms.icon name="upload" class="size-4" />
                 <span>Impor Template JSON</span>
@@ -232,6 +242,10 @@
                         <div class="flex flex-wrap items-center justify-center gap-2">
                             <x-lms.button variant="surface" size="sm" wire:click="resetFilters">
                                 Reset Filter
+                            </x-lms.button>
+                            <x-lms.button type="button" variant="soft" size="sm" wire:click="syncDummyQuestions">
+                                <x-lms.icon name="rotate-ccw" class="size-3.5" />
+                                <span>Muat Soal Dummy</span>
                             </x-lms.button>
                             <x-lms.button
                                 variant="primary"

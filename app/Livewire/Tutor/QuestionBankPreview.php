@@ -5,9 +5,11 @@ namespace App\Livewire\Tutor;
 use App\Enums\DifficultyLevel;
 use App\Enums\QuestionSource;
 use App\Enums\QuestionType;
+use App\Enums\UserRole;
 use App\Models\Question;
 use App\Models\Skill;
 use App\Models\Subject;
+use App\Services\QuestionSync\JsonQuestionImporter;
 use App\Services\QuestionSync\QuestionUpsertService;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Facades\Validator;
@@ -110,6 +112,16 @@ class QuestionBankPreview extends Component
         }
 
         $this->statusBanner = "Soal {$label} berhasil dihapus dari Bank Soal.";
+    }
+
+    public function syncDummyQuestions(QuestionUpsertService $upsertService): void
+    {
+        abort_unless(auth()->user()?->hasAnyRole([UserRole::Tutor->value, UserRole::Admin->value]), 403);
+
+        $importer = new JsonQuestionImporter(database_path('data/dummy_questions.json'));
+        $result = $upsertService->syncMany($importer->fetch());
+
+        $this->statusBanner = "Soal dummy berhasil dimuat: {$result['total']} soal diproses ({$result['created']} baru, {$result['updated']} diperbarui/dipulihkan) tanpa menghapus soal buatan lokal.";
     }
 
     public function importJson(QuestionUpsertService $upsertService): void

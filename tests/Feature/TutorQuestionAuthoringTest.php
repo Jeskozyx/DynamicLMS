@@ -195,4 +195,35 @@ class TutorQuestionAuthoringTest extends TestCase
             ->call('confirmDelete', $question->id)
             ->assertForbidden();
     }
+
+    public function test_tutor_can_reload_dummy_questions_idempotently_from_bank_soal_button(): void
+    {
+        $tutor = User::query()->where('email', 'tutor@konstanta.test')->firstOrFail();
+        $student = User::query()->where('email', 'siswa2@konstanta.test')->firstOrFail();
+
+        Livewire::actingAs($student)
+            ->test(QuestionBankPreview::class)
+            ->call('syncDummyQuestions')
+            ->assertForbidden();
+
+        Question::query()->forceDelete();
+        $this->assertSame(0, Question::query()->count());
+
+        Livewire::actingAs($tutor)
+            ->test(QuestionBankPreview::class)
+            ->call('syncDummyQuestions')
+            ->assertHasNoErrors()
+            ->assertSee('135 soal diproses (135 baru, 0 diperbarui/dipulihkan)');
+
+        $this->assertSame(135, Question::query()->count());
+
+        // Second click must remain idempotent with 0 duplicates.
+        Livewire::actingAs($tutor)
+            ->test(QuestionBankPreview::class)
+            ->call('syncDummyQuestions')
+            ->assertHasNoErrors()
+            ->assertSee('135 soal diproses (0 baru, 135 diperbarui/dipulihkan)');
+
+        $this->assertSame(135, Question::query()->count());
+    }
 }
