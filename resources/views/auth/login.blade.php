@@ -194,6 +194,7 @@
                         action="{{ route('login') }}"
                         x-data="{ showPassword: false, submitting: false }"
                         @submit="submitting = true"
+                        @pageshow.window="submitting = false; if ($event.persisted) { window.location.reload(); }"
                         class="mt-6 flex flex-1 flex-col justify-between gap-6"
                     >
                         @csrf

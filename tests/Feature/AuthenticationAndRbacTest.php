@@ -155,6 +155,24 @@ class AuthenticationAndRbacTest extends TestCase
         $this->post(route('dev.quick-login', $admin))->assertForbidden();
     }
 
+    public function test_login_and_authenticated_pages_disable_bfcache_and_redirect_authenticated_users_from_login(): void
+    {
+        $loginResponse = $this->get('/login')->assertOk();
+        $this->assertStringContainsString('no-store', (string) $loginResponse->headers->get('Cache-Control'));
+        $this->assertSame('no-cache', $loginResponse->headers->get('Pragma'));
+        $loginResponse->assertSee('@pageshow.window', false);
+
+        $student = User::query()->where('email', 'siswa2@konstanta.test')->firstOrFail();
+
+        $dashboardResponse = $this->actingAs($student)->get('/siswa')->assertOk();
+        $this->assertStringContainsString('no-store', (string) $dashboardResponse->headers->get('Cache-Control'));
+        $this->assertSame('no-cache', $dashboardResponse->headers->get('Pragma'));
+
+        $this->actingAs($student)
+            ->get('/login')
+            ->assertRedirect('/siswa');
+    }
+
     public function test_student_catalog_and_tutor_remedial_actions_work_for_authorized_roles(): void
     {
         $student = User::query()->where('email', 'siswa1@konstanta.test')->firstOrFail();
