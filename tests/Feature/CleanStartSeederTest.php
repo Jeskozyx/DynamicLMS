@@ -26,11 +26,11 @@ class CleanStartSeederTest extends TestCase
     {
         $this->seed(CleanStartSeeder::class);
 
-        $this->assertSame(8, User::query()->count());
+        $this->assertSame(12, User::query()->count());
         $this->assertSame(3, Classroom::query()->count());
         $this->assertSame(51, Skill::query()->count());
-        $this->assertSame(5, LearningMaterial::query()->count());
-        $this->assertSame(135, Question::query()->count());
+        $this->assertSame(10, LearningMaterial::query()->count());
+        $this->assertSame(3060, Question::query()->count());
 
         // Zero transactional/activity records so the user can experience every workflow from scratch.
         $this->assertSame(0, PracticeSession::query()->count());

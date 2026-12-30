@@ -74,17 +74,17 @@ class TutorQuestionAuthoringTest extends TestCase
 
         $this->assertSame($beforeCount + 3, Question::query()->count());
         $this->assertDatabaseHas('questions', [
-            'external_id' => 'ELC-PU-SBK-001',
+            'external_id' => 'ELC-PU-SBK-061',
             'source' => QuestionSource::Local->value,
             'difficulty' => DifficultyLevel::Easy->value,
         ]);
         $this->assertDatabaseHas('questions', [
-            'external_id' => 'ELC-PK-ALJ-007',
+            'external_id' => 'ELC-PK-ALJ-061',
             'source' => QuestionSource::Local->value,
             'difficulty' => DifficultyLevel::Medium->value,
         ]);
         $this->assertDatabaseHas('questions', [
-            'external_id' => 'ELC-PM-STD-009',
+            'external_id' => 'ELC-PM-STD-061',
             'source' => QuestionSource::Local->value,
             'difficulty' => DifficultyLevel::Hard->value,
             'type' => QuestionType::TrueFalseMatrix->value,
@@ -101,7 +101,7 @@ class TutorQuestionAuthoringTest extends TestCase
             ->test(QuestionForm::class)
             ->set('selectedTopicId', $statSkill->topic_id)
             ->set('primarySkillId', $statSkill->id)
-            ->assertSet('externalId', 'ELC-PM-STD-009')
+            ->assertSet('externalId', 'ELC-PM-STD-061')
             ->set('secondarySkillIds', [$statSkill2->id])
             ->call('applyTemplate', 'easy_mcq')
             ->set('stem', 'Berapakah titik tengah dari kelas interval 71 sampai 80?')
@@ -110,7 +110,7 @@ class TutorQuestionAuthoringTest extends TestCase
             ->assertHasNoErrors()
             ->assertRedirect(route('tutor.questions'));
 
-        $created = Question::query()->where('external_id', 'ELC-PM-STD-009')->with(['options', 'skills'])->firstOrFail();
+        $created = Question::query()->where('external_id', 'ELC-PM-STD-061')->with(['options', 'skills'])->firstOrFail();
         $this->assertSame(QuestionSource::Local, $created->source);
         $this->assertSame(DifficultyLevel::Easy, $created->difficulty);
         $this->assertSame(QuestionType::Mcq, $created->type);
@@ -159,25 +159,26 @@ class TutorQuestionAuthoringTest extends TestCase
             ->test(QuestionForm::class)
             ->set('selectedTopicId', $skill->topic_id)
             ->set('primarySkillId', $skill->id)
-            ->assertSet('externalId', 'ELC-PU-SBK-001')
+            ->assertSet('externalId', 'ELC-PU-SBK-061')
             ->call('applyTemplate', 'medium_mcq')
             ->set('stem', 'Jika semua siswa ELC rajin berlatih dan Bima siswa ELC, maka?')
             ->set('options.1.content', 'Bima rajin berlatih.')
             ->call('save', true)
             ->assertHasNoErrors()
-            ->assertSee('ELC-PU-SBK-001')
-            ->assertSet('externalId', 'ELC-PU-SBK-002')
+            ->assertSee('ELC-PU-SBK-061')
+            ->assertSet('externalId', 'ELC-PU-SBK-062')
             ->assertSet('stem', '')
             ->assertSet('difficulty', 'medium');
 
+        $newQuestion = Question::query()->where('external_id', 'ELC-PU-SBK-061')->with('options')->firstOrFail();
         $engine = app(AdaptiveEngineService::class);
         $session = $engine->startOrResumeSession($student, $skill, true);
         $next = $engine->nextQuestion($session);
 
         $this->assertNotNull($next);
-        $this->assertSame('ELC-PU-SBK-001', $next->external_id);
-        $this->assertTrue($engine->evaluateAnswer($next, 'B'));
-        $this->assertFalse($engine->evaluateAnswer($next, 'A'));
+        $this->assertSame(DifficultyLevel::Medium, $next->difficulty);
+        $this->assertTrue($engine->evaluateAnswer($newQuestion, 'B'));
+        $this->assertFalse($engine->evaluateAnswer($newQuestion, 'A'));
     }
 
     public function test_readonly_external_questions_cannot_be_edited_or_deleted(): void
@@ -213,17 +214,17 @@ class TutorQuestionAuthoringTest extends TestCase
             ->test(QuestionBankPreview::class)
             ->call('syncDummyQuestions')
             ->assertHasNoErrors()
-            ->assertSee('135 soal diproses (135 baru, 0 diperbarui/dipulihkan)');
+            ->assertSee('3060 soal diproses (3060 baru, 0 diperbarui/dipulihkan)');
 
-        $this->assertSame(135, Question::query()->count());
+        $this->assertSame(3060, Question::query()->count());
 
         // Second click must remain idempotent with 0 duplicates.
         Livewire::actingAs($tutor)
             ->test(QuestionBankPreview::class)
             ->call('syncDummyQuestions')
             ->assertHasNoErrors()
-            ->assertSee('135 soal diproses (0 baru, 135 diperbarui/dipulihkan)');
+            ->assertSee('3060 soal diproses (0 baru, 3060 diperbarui/dipulihkan)');
 
-        $this->assertSame(135, Question::query()->count());
+        $this->assertSame(3060, Question::query()->count());
     }
 }

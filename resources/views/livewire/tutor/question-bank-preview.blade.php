@@ -227,7 +227,10 @@
         </search>
 
         <div class="mt-4 flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
-            <span>Menampilkan <strong class="tabular-nums text-brand-navy">{{ $questions->count() }}</strong> butir soal</span>
+            <span>
+                Menampilkan <strong class="tabular-nums text-brand-navy">{{ $questions->firstItem() ?? 0 }}-{{ $questions->lastItem() ?? 0 }}</strong>
+                dari <strong class="tabular-nums text-brand-navy">{{ number_format($questions->total(), 0, ',', '.') }}</strong> butir soal
+            </span>
             <span wire:loading class="font-semibold text-lms-primary-strong" aria-live="polite">Menyaring bank soal...</span>
         </div>
 
@@ -335,6 +338,12 @@
                     </tbody>
                 </table>
             </div>
+
+            @if ($questions->hasPages())
+                <div class="mt-4 border-t border-border pt-4">
+                    {{ $questions->links() }}
+                </div>
+            @endif
         @endif
     </x-lms.card>
 

@@ -7,6 +7,8 @@ use App\Enums\RemedialStatus;
 use App\Models\AssignmentSubmission;
 use App\Models\PracticeSession;
 use App\Models\RemedialRecommendation;
+use App\Models\Topic;
+use App\Services\Mastery\StudentProfileService;
 use Illuminate\Contracts\View\View;
 use Livewire\Attributes\Title;
 use Livewire\Component;
@@ -18,6 +20,8 @@ class ChildProgressDashboard extends Component
 
     public bool $showTrendTable = false;
 
+    public string $selectedTopicCode = 'all';
+
     public function selectChild(int $childId): void
     {
         $parent = auth()->user();
@@ -27,6 +31,7 @@ class ChildProgressDashboard extends Component
         abort_unless($allowed, 403);
 
         $this->selectedChildId = $childId;
+        $this->selectedTopicCode = 'all';
     }
 
     public function toggleTrendView(): void
@@ -34,7 +39,7 @@ class ChildProgressDashboard extends Component
         $this->showTrendTable = ! $this->showTrendTable;
     }
 
-    public function render(): View
+    public function render(StudentProfileService $profileService): View
     {
         $parent = auth()->user();
         $children = $parent
@@ -49,12 +54,20 @@ class ChildProgressDashboard extends Component
             $activeChild = $children->first();
         }
 
-        $masteries = $activeChild ? $activeChild->skillMasteries->sortBy('score')->values() : collect();
+        $childProfile = $activeChild ? $profileService->buildFor($activeChild) : null;
+
+        $allMasteries = $activeChild ? $activeChild->skillMasteries->sortBy('score')->values() : collect();
+        $masteries = $allMasteries
+            ->when($this->selectedTopicCode !== 'all', fn ($items) => $items
+                ->filter(fn ($m): bool => $m->skill?->topic?->code === $this->selectedTopicCode)
+                ->values());
+
+        $topics = Topic::query()->orderBy('sort_order')->get();
 
         $summary = [
-            'mastered' => $masteries->where('status', MasteryStatus::Mastered)->count(),
-            'developing' => $masteries->where('status', MasteryStatus::Developing)->count(),
-            'needs_attention' => $masteries->where('status', MasteryStatus::NeedsAttention)->count(),
+            'mastered' => $allMasteries->where('status', MasteryStatus::Mastered)->count(),
+            'developing' => $allMasteries->where('status', MasteryStatus::Developing)->count(),
+            'needs_attention' => $allMasteries->where('status', MasteryStatus::NeedsAttention)->count(),
         ];
 
         $approvedNotes = $activeChild
@@ -112,6 +125,8 @@ class ChildProgressDashboard extends Component
             'parent' => $parent,
             'children' => $children,
             'activeChild' => $activeChild,
+            'childProfile' => $childProfile,
+            'topics' => $topics,
             'masteries' => $masteries,
             'summary' => $summary,
             'approvedNotes' => $approvedNotes,

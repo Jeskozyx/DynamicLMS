@@ -3,7 +3,7 @@
         <div>
             <h1 class="lms-page-title">Ringkasan Perkembangan Belajar Anak</h1>
             <p class="mt-1 text-sm text-muted-foreground">
-                Pantauan kondisi belajar kelas Exclusive Learning Class (ELC) dalam bahasa yang mudah dipahami (akses baca saja).
+                Pantauan profil kompetensi 7 subtes UTBK-SNBT dan perkembangan belajar kelas ELC dalam bahasa yang mudah dipahami (akses baca saja).
             </p>
         </div>
 
@@ -34,40 +34,33 @@
             icon="users"
         />
     @else
-        {{-- 1-Screen non-technical child summary --}}
-        <section class="rounded-panel bg-linear-to-br from-[#062E36] via-[#094750] to-[#0D6E68] p-5 text-white shadow-soft sm:p-6">
-            <div class="flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
-                <div>
-                    <p class="text-xs font-bold uppercase tracking-wider text-brand-yellow">
-                        Profil Siswa Terpantau
-                    </p>
-                    <h2 class="mt-1 text-xl font-extrabold sm:text-2xl">{{ $activeChild->name }}</h2>
-                    <p class="mt-1 text-sm text-white/90">
-                        @if ($activeChild->classrooms->isNotEmpty())
-                            Kelas {{ $activeChild->classrooms->pluck('name')->join(', ') }}
-                        @else
-                            Kelas ELC
-                        @endif
-                        @if ($activeChild->student_code)
-                            &middot; Nomor Induk: <span class="font-mono">{{ $activeChild->student_code }}</span>
-                        @endif
-                    </p>
-                </div>
+        {{-- Konstanta Pro Card + 7-Subtest Radar (Read-only mode for Parents) --}}
+        @if ($childProfile)
+            <x-lms.student-profile-card :profile="$childProfile" :show-practice-cta="false" />
+        @endif
 
-                <div class="grid grid-cols-3 gap-2.5 sm:gap-3">
-                    <div class="rounded-2xl border border-white/15 bg-white/10 px-3.5 py-3 text-center">
-                        <p class="text-xl font-black tabular-nums sm:text-2xl">{{ $summary['mastered'] }}</p>
-                        <p class="text-xs text-white/85">Sudah Dikuasai</p>
-                    </div>
-                    <div class="rounded-2xl border border-white/15 bg-white/10 px-3.5 py-3 text-center">
-                        <p class="text-xl font-black tabular-nums sm:text-2xl">{{ $summary['developing'] }}</p>
-                        <p class="text-xs text-white/85">Berkembang</p>
-                    </div>
-                    <div class="rounded-2xl border border-white/15 bg-white/10 px-3.5 py-3 text-center">
-                        <p class="text-xl font-black tabular-nums sm:text-2xl">{{ $summary['needs_attention'] }}</p>
-                        <p class="text-xs text-white/85">Perlu Perhatian</p>
-                    </div>
+        {{-- 3-Status Plain-Language Summary Strip --}}
+        <section class="grid grid-cols-1 gap-3 sm:grid-cols-3" aria-label="Ringkasan status penguasaan submateri">
+            <div class="flex items-center justify-between rounded-2xl border border-lms-primary/30 bg-white px-4 py-3.5 shadow-soft">
+                <div>
+                    <p class="text-xs font-bold uppercase tracking-wide text-lms-primary-strong">Sudah Dikuasai</p>
+                    <p class="mt-0.5 text-xs text-muted-foreground">Skor minimal {{ $masteredThreshold }}%</p>
                 </div>
+                <span class="text-2xl font-black tabular-nums text-lms-primary-strong">{{ $summary['mastered'] }}</span>
+            </div>
+            <div class="flex items-center justify-between rounded-2xl border border-amber-400/60 bg-white px-4 py-3.5 shadow-soft">
+                <div>
+                    <p class="text-xs font-bold uppercase tracking-wide text-brand-navy">Sedang Berkembang</p>
+                    <p class="mt-0.5 text-xs text-muted-foreground">Rentang 50% sampai {{ $masteredThreshold - 1 }}%</p>
+                </div>
+                <span class="text-2xl font-black tabular-nums text-brand-navy">{{ $summary['developing'] }}</span>
+            </div>
+            <div class="flex items-center justify-between rounded-2xl border border-priority-text/30 bg-white px-4 py-3.5 shadow-soft">
+                <div>
+                    <p class="text-xs font-bold uppercase tracking-wide text-priority-text">Perlu Perhatian</p>
+                    <p class="mt-0.5 text-xs text-muted-foreground">Skor di bawah 50%</p>
+                </div>
+                <span class="text-2xl font-black tabular-nums text-priority-text">{{ $summary['needs_attention'] }}</span>
             </div>
         </section>
 
@@ -223,10 +216,22 @@
                     title="Peta Kemampuan per Topik Belajar"
                     subtitle="Target penguasaan mandiri ditetapkan pada skor minimal {{ $masteredThreshold }}%."
                 >
+                    <x-slot:headerActions>
+                        <div class="w-full sm:w-56">
+                            <label for="parent-topic-filter" class="sr-only">Filter materi UTBK-SNBT</label>
+                            <select id="parent-topic-filter" wire:model.live="selectedTopicCode" class="field-input-lms">
+                                <option value="all">Semua Materi (7 Subtes)</option>
+                                @foreach ($topics as $topic)
+                                    <option value="{{ $topic->code }}">{{ $topic->code }} - {{ $topic->name }}</option>
+                                @endforeach
+                            </select>
+                        </div>
+                    </x-slot:headerActions>
+
                     @if ($masteries->isEmpty())
                         <x-lms.empty-state
-                            title="Belum ada riwayat latihan tercatat"
-                            description="Data kemampuan akan muncul secara otomatis setelah anak menyelesaikan latihan mandiri atau kuis di kelas ELC."
+                            title="Belum ada riwayat latihan pada filter ini"
+                            description="Data kemampuan akan tampil setelah anak menyelesaikan latihan mandiri pada materi yang dipilih."
                             icon="graduation-cap"
                         />
                     @else
@@ -236,7 +241,7 @@
                                     <div class="flex flex-wrap items-center justify-between gap-2">
                                         <div>
                                             <h3 class="text-sm font-bold text-brand-navy sm:text-base">{{ $mastery->skill->name }}</h3>
-                                            <p class="text-xs text-muted-foreground">{{ $mastery->skill->topic->name }}</p>
+                                            <p class="text-xs text-muted-foreground">{{ $mastery->skill->topic->code }} - {{ $mastery->skill->topic->name }}</p>
                                         </div>
                                         <x-lms.badge-mastery :status="$mastery->status" />
                                     </div>

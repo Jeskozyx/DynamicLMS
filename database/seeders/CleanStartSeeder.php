@@ -239,6 +239,61 @@ class CleanStartSeeder extends Seeder
             ]
         );
 
+        LearningMaterial::query()->updateOrCreate(
+            ['topic_id' => $topicsByCode['PU']->id, 'title' => 'Panduan Silogisme, Modus Ponens, dan Modus Tollens'],
+            [
+                'skill_id' => $skillsByCode['PU-SML']->id,
+                'created_by' => $tutor->id,
+                'type' => MaterialType::Article,
+                'content' => 'Pastikan arah panah implikasi (P -> Q) tidak dibalik. Ingat ekuivalensi kontraposisi (~Q -> ~P) dan hukum penarikan simpulan berkuantor sebagian.',
+                'sort_order' => 1,
+            ]
+        );
+
+        LearningMaterial::query()->updateOrCreate(
+            ['topic_id' => $topicsByCode['PBM']->id, 'title' => 'Kaidah Kalimat Efektif dan EYD V untuk UTBK-SNBT'],
+            [
+                'skill_id' => $skillsByCode['PBM-KEF']->id,
+                'created_by' => $tutor->id,
+                'type' => MaterialType::Article,
+                'content' => 'Periksa kejelasan Subjek-Predikat di awal kalimat (hindari preposisi sebelum subjek), hilangkan pleonasme, dan jaga kesejajaran bentuk kata pada perincian.',
+                'sort_order' => 1,
+            ]
+        );
+
+        LearningMaterial::query()->updateOrCreate(
+            ['topic_id' => $topicsByCode['LBI']->id, 'title' => 'Strategi Menemukan Inti Bacaan dan Argumen Utama Teks'],
+            [
+                'skill_id' => $skillsByCode['LBI-MTU']->id,
+                'created_by' => $tutor->id,
+                'type' => MaterialType::Article,
+                'content' => 'Petakan kalimat pembuka dan penutup tiap paragraf, tandai bukti angka, lalu eliminasi opsi yang melebihi cakupan fakta teks.',
+                'sort_order' => 1,
+            ]
+        );
+
+        LearningMaterial::query()->updateOrCreate(
+            ['topic_id' => $topicsByCode['LBE']->id, 'title' => 'Context Clues and Academic Reading Strategies for UTBK'],
+            [
+                'skill_id' => $skillsByCode['LBE-MKK']->id,
+                'created_by' => $tutor->id,
+                'type' => MaterialType::Article,
+                'content' => 'Use contrast markers (however, whereas) and cause-effect cues inside the surrounding sentence to infer unfamiliar academic vocabulary accurately.',
+                'sort_order' => 1,
+            ]
+        );
+
+        LearningMaterial::query()->updateOrCreate(
+            ['topic_id' => $topicsByCode['PM']->id, 'title' => 'Strategi Cepat Perbandingan Senilai, Berbalik Nilai, dan Skala'],
+            [
+                'skill_id' => $skillsByCode['PM-PRB']->id,
+                'created_by' => $tutor->id,
+                'type' => MaterialType::Article,
+                'content' => 'Identifikasi terlebih dahulu apakah kedua besaran bergerak searah (senilai) atau berlawanan arah (berbalik nilai), lalu gunakan konversi 1 km = 100.000 cm untuk soal skala.',
+                'sort_order' => 2,
+            ]
+        );
+
         $this->call(QuestionJsonSeeder::class);
     }
 }

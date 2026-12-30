@@ -12,16 +12,19 @@ use App\Models\Subject;
 use App\Services\QuestionSync\JsonQuestionImporter;
 use App\Services\QuestionSync\QuestionUpsertService;
 use Illuminate\Contracts\View\View;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\Rule;
 use Livewire\Attributes\Title;
 use Livewire\Component;
 use Livewire\WithFileUploads;
+use Livewire\WithPagination;
 
 #[Title('Bank Soal & Pemetaan Q-Matrix')]
 class QuestionBankPreview extends Component
 {
     use WithFileUploads;
+    use WithPagination;
 
     public string $search = '';
 
@@ -50,10 +53,26 @@ class QuestionBankPreview extends Component
         }
     }
 
+    public function updatedSearch(): void
+    {
+        $this->resetPage();
+    }
+
+    public function updatedTopicFilter(): void
+    {
+        $this->resetPage();
+    }
+
+    public function updatedTypeFilter(): void
+    {
+        $this->resetPage();
+    }
+
     public function setDifficultyFilter(string $level): void
     {
         if (in_array($level, ['all', 'easy', 'medium', 'hard'], true)) {
             $this->difficultyFilter = $level;
+            $this->resetPage();
         }
     }
 
@@ -63,6 +82,7 @@ class QuestionBankPreview extends Component
         $this->topicFilter = 'all';
         $this->difficultyFilter = 'all';
         $this->typeFilter = 'all';
+        $this->resetPage();
     }
 
     public function toggleImportPanel(): void
@@ -244,12 +264,21 @@ class QuestionBankPreview extends Component
                 $query->where('difficulty', $this->difficultyFilter);
             })
             ->orderByDesc('id')
-            ->get();
+            ->paginate(24);
 
         $minReserve = (int) config('lms.q_matrix.min_questions_per_level', 3);
 
+        // Aggregate per-skill difficulty counts via SQL instead of hydrating thousands of Question models.
+        $coverageCounts = DB::table('question_skill')
+            ->join('questions', 'questions.id', '=', 'question_skill.question_id')
+            ->whereNull('questions.deleted_at')
+            ->selectRaw('question_skill.skill_id, questions.difficulty, COUNT(*) as total')
+            ->groupBy('question_skill.skill_id', 'questions.difficulty')
+            ->get()
+            ->groupBy('skill_id');
+
         $skillCoverage = Skill::query()
-            ->with(['topic', 'questions'])
+            ->with('topic')
             ->when($this->coverageTopicFilter === 'with_questions', static function ($query): void {
                 $query->has('questions');
             })
@@ -264,17 +293,18 @@ class QuestionBankPreview extends Component
             ->orderBy('topic_id')
             ->orderBy('sort_order')
             ->get()
-            ->map(static function (Skill $skill) use ($minReserve): array {
-                $easy = $skill->questions->where('difficulty', DifficultyLevel::Easy)->count();
-                $medium = $skill->questions->where('difficulty', DifficultyLevel::Medium)->count();
-                $hard = $skill->questions->where('difficulty', DifficultyLevel::Hard)->count();
+            ->map(static function (Skill $skill) use ($minReserve, $coverageCounts): array {
+                $rows = $coverageCounts->get($skill->id, collect());
+                $easy = (int) ($rows->firstWhere('difficulty', DifficultyLevel::Easy->value)?->total ?? 0);
+                $medium = (int) ($rows->firstWhere('difficulty', DifficultyLevel::Medium->value)?->total ?? 0);
+                $hard = (int) ($rows->firstWhere('difficulty', DifficultyLevel::Hard->value)?->total ?? 0);
 
                 return [
                     'skill' => $skill,
                     'easy' => $easy,
                     'medium' => $medium,
                     'hard' => $hard,
-                    'total' => $skill->questions->count(),
+                    'total' => $easy + $medium + $hard,
                     'is_ready' => $easy >= $minReserve && $medium >= $minReserve && $hard >= $minReserve,
                 ];
             });

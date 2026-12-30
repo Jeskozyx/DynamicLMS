@@ -109,7 +109,8 @@
     {{-- Result header --}}
     <div class="flex flex-wrap items-center justify-between gap-2">
         <p class="text-sm font-semibold text-muted-foreground">
-            Menampilkan <span class="font-bold tabular-nums text-brand-navy">{{ $questions->count() }}</span> butir soal
+            Menampilkan <span class="font-bold tabular-nums text-brand-navy">{{ $questions->firstItem() ?? 0 }}-{{ $questions->lastItem() ?? 0 }}</span>
+            dari <span class="font-bold tabular-nums text-brand-navy">{{ number_format($questions->total(), 0, ',', '.') }}</span> butir soal
         </p>
         @if ($search !== '' || $selectedTopic !== 'all' || $selectedDifficulty !== 'all')
             <x-lms.button variant="ghost" size="sm" wire:click="resetFilters">
@@ -206,6 +207,12 @@
                 </article>
             @endforeach
         </div>
+
+        @if ($questions->hasPages())
+            <div class="pt-2">
+                {{ $questions->links() }}
+            </div>
+        @endif
     @endif
 
     {{-- Native modal <dialog> for question & 3-part explanation preview --}}

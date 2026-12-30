@@ -87,19 +87,29 @@ class RoleAndUserSeeder extends Seeder
             $studentsByEmail[$spec['email']] = $student;
         }
 
-        $parent = User::query()->updateOrCreate(
-            ['email' => 'ortu@konstanta.test'],
-            [
-                'name' => 'Bapak Hendra Mahendra',
-                'role' => UserRole::Parent,
-                'password' => $password,
-            ]
-        );
-        $parent->syncRoles([UserRole::Parent->value]);
+        // Dedicated 1-to-1 parent accounts so every student has an isolated Parent Portal view.
+        $parentSpecs = [
+            ['email' => 'ortu1@konstanta.test', 'name' => 'Ibu Sari Kusuma', 'child' => 'siswa1@konstanta.test', 'label' => 'Ibu Kandung'],
+            ['email' => 'ortu@konstanta.test', 'name' => 'Bapak Hendra Mahendra', 'child' => 'siswa2@konstanta.test', 'label' => 'Orang Tua'],
+            ['email' => 'ortu3@konstanta.test', 'name' => 'Bapak Agus Puspita', 'child' => 'siswa3@konstanta.test', 'label' => 'Ayah Kandung'],
+            ['email' => 'ortu4@konstanta.test', 'name' => 'Ibu Ratna Saputra', 'child' => 'siswa4@konstanta.test', 'label' => 'Ibu Kandung'],
+            ['email' => 'ortu5@konstanta.test', 'name' => 'Bapak Dedi Rahma', 'child' => 'siswa5@konstanta.test', 'label' => 'Ayah Kandung'],
+        ];
 
-        // Link parent exclusively to Siswa 2 (Bima Mahendra) per roadmap Gelombang 0.3.
-        $parent->children()->sync([
-            $studentsByEmail['siswa2@konstanta.test']->id => ['relationship_label' => 'Orang Tua'],
-        ]);
+        foreach ($parentSpecs as $spec) {
+            $parent = User::query()->updateOrCreate(
+                ['email' => $spec['email']],
+                [
+                    'name' => $spec['name'],
+                    'role' => UserRole::Parent,
+                    'password' => $password,
+                ]
+            );
+            $parent->syncRoles([UserRole::Parent->value]);
+
+            $parent->children()->sync([
+                $studentsByEmail[$spec['child']]->id => ['relationship_label' => $spec['label']],
+            ]);
+        }
     }
 }

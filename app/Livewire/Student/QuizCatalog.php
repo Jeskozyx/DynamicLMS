@@ -9,10 +9,13 @@ use Illuminate\Contracts\View\View;
 use Livewire\Attributes\Title;
 use Livewire\Attributes\Url;
 use Livewire\Component;
+use Livewire\WithPagination;
 
 #[Title('Katalog Bank Soal')]
 class QuizCatalog extends Component
 {
+    use WithPagination;
+
     public string $search = '';
 
     #[Url]
@@ -24,11 +27,27 @@ class QuizCatalog extends Component
 
     public bool $showExplanation = false;
 
+    public function updatedSearch(): void
+    {
+        $this->resetPage();
+    }
+
+    public function updatedSelectedTopic(): void
+    {
+        $this->resetPage();
+    }
+
+    public function updatedSelectedDifficulty(): void
+    {
+        $this->resetPage();
+    }
+
     public function resetFilters(): void
     {
         $this->search = '';
         $this->selectedTopic = 'all';
         $this->selectedDifficulty = 'all';
+        $this->resetPage();
     }
 
     public function openPreview(int $questionId): void
@@ -75,7 +94,7 @@ class QuizCatalog extends Component
                 $query->where('difficulty', $this->selectedDifficulty);
             })
             ->orderBy('id')
-            ->get();
+            ->paginate(20);
 
         $previewQuestion = $this->previewQuestionId
             ? Question::query()->with(['options', 'skills.topic'])->find($this->previewQuestionId)

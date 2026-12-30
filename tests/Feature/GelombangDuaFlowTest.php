@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Enums\MasteryStatus;
 use App\Enums\RemedialStatus;
 use App\Livewire\Parent\ChildProgressDashboard;
 use App\Livewire\Student\AdaptivePracticePlayer;
@@ -13,6 +14,7 @@ use App\Models\PracticeSession;
 use App\Models\Question;
 use App\Models\RemedialRecommendation;
 use App\Models\Skill;
+use App\Models\StudentSkillMastery;
 use App\Models\User;
 use Database\Seeders\LmsCoreSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -130,6 +132,9 @@ class GelombangDuaFlowTest extends TestCase
             ->get(route('parent.dashboard'))
             ->assertOk()
             ->assertSee('Bima Mahendra')
+            ->assertSee('Overall Rating')
+            ->assertSee('Peta Kompetensi 7 Subtes UTBK-SNBT')
+            ->assertDontSee('Mulai Latihan Adaptif')
             ->assertSee('Bagaimana perkembangan akurasi latihan anak pada sesi terakhir?')
             ->assertSee('<svg', false);
 
@@ -140,5 +145,36 @@ class GelombangDuaFlowTest extends TestCase
             ->assertSet('showTrendTable', true)
             ->assertSee('Lihat sebagai grafik')
             ->assertSee('Topik / Keterampilan');
+    }
+
+    public function test_all_five_students_have_parents_and_varied_seeded_competency_profiles(): void
+    {
+        $pairs = [
+            'ortu1@konstanta.test' => 'Nadia Kusuma',
+            'ortu@konstanta.test' => 'Bima Mahendra',
+            'ortu3@konstanta.test' => 'Rani Puspita',
+            'ortu4@konstanta.test' => 'Galih Saputra',
+            'ortu5@konstanta.test' => 'Aulia Rahma',
+        ];
+
+        foreach ($pairs as $parentEmail => $childName) {
+            $parent = User::query()->where('email', $parentEmail)->firstOrFail();
+
+            $this->actingAs($parent)
+                ->get(route('parent.dashboard'))
+                ->assertOk()
+                ->assertSee($childName)
+                ->assertSee('Overall Rating')
+                ->assertDontSee('Mulai Latihan Adaptif');
+        }
+
+        // Verify full mastery spectrum (Mastered, Developing, NeedsAttention) and Remedial statuses exist.
+        $this->assertGreaterThan(0, StudentSkillMastery::query()->where('status', MasteryStatus::Mastered->value)->count());
+        $this->assertGreaterThan(0, StudentSkillMastery::query()->where('status', MasteryStatus::Developing->value)->count());
+        $this->assertGreaterThan(0, StudentSkillMastery::query()->where('status', MasteryStatus::NeedsAttention->value)->count());
+
+        $this->assertGreaterThan(0, RemedialRecommendation::query()->where('status', RemedialStatus::Pending->value)->count());
+        $this->assertGreaterThan(0, RemedialRecommendation::query()->where('status', RemedialStatus::Approved->value)->count());
+        $this->assertGreaterThan(0, RemedialRecommendation::query()->where('status', RemedialStatus::Adjusted->value)->count());
     }
 }

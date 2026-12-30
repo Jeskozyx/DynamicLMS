@@ -75,7 +75,11 @@ class AuthenticationAndRbacTest extends TestCase
             'siswa3@konstanta.test' => '/siswa',
             'siswa4@konstanta.test' => '/siswa',
             'siswa5@konstanta.test' => '/siswa',
+            'ortu1@konstanta.test' => '/orang-tua',
             'ortu@konstanta.test' => '/orang-tua',
+            'ortu3@konstanta.test' => '/orang-tua',
+            'ortu4@konstanta.test' => '/orang-tua',
+            'ortu5@konstanta.test' => '/orang-tua',
         ];
 
         foreach ($cases as $email => $expectedPath) {

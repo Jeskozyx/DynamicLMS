@@ -51,9 +51,10 @@
                         <div class="divide-y divide-border">
                             @foreach ($topic->skills as $skill)
                                 @php
-                                    $easyCount = $skill->questions->where('difficulty', \App\Enums\DifficultyLevel::Easy)->count();
-                                    $mediumCount = $skill->questions->where('difficulty', \App\Enums\DifficultyLevel::Medium)->count();
-                                    $hardCount = $skill->questions->where('difficulty', \App\Enums\DifficultyLevel::Hard)->count();
+                                    $counts = $questionCounts[$skill->id] ?? ['easy' => 0, 'medium' => 0, 'hard' => 0];
+                                    $easyCount = $counts['easy'];
+                                    $mediumCount = $counts['medium'];
+                                    $hardCount = $counts['hard'];
                                 @endphp
                                 <div class="flex flex-col gap-3 py-3.5 first:pt-0 last:pb-0 lg:flex-row lg:items-center lg:justify-between">
                                     <div class="min-w-0 space-y-1">
