@@ -52,12 +52,10 @@
         <div class="mx-auto grid w-full max-w-6xl items-stretch gap-6 lg:grid-cols-[1.08fr_0.92fr] lg:gap-8">
             {{-- Left Column: Konstanta Top PTN showcase (desktop >= 1024px), geometry 1:1 with lms.konstantaedu.com/login --}}
             <section
-                x-data="{ orbitPaused: window.matchMedia('(prefers-reduced-motion: reduce)').matches }"
                 aria-label="Target kampus impian Konstanta Education"
                 class="hidden w-full lg:flex"
             >
                 <div
-                    :class="orbitPaused ? 'ptn-orbit-paused' : 'ptn-orbit-running'"
                     class="lms-showcase-panel relative flex w-full flex-col justify-between overflow-hidden rounded-[28px] p-7 text-white xl:p-9"
                 >
                     {{-- Warm amber glow rising from below the orbit --}}
@@ -121,24 +119,7 @@
                         </div>
                     </div>
 
-                    <div class="relative z-30 mt-2 flex items-center justify-between gap-3 border-t border-white/25 pt-3">
-                        {{-- Pause control: required for motion longer than 5s (not present on the reference) --}}
-                        <button
-                            type="button"
-                            @click="orbitPaused = !orbitPaused"
-                            :aria-pressed="orbitPaused.toString()"
-                            class="inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-white/30 bg-white/15 px-3 text-xs font-bold text-white hover:bg-white/25"
-                        >
-                            <span x-show="!orbitPaused" class="inline-flex items-center gap-1.5">
-                                <x-lms.icon name="pause" class="size-3.5" />
-                                <span>Jeda Orbit</span>
-                            </span>
-                            <span x-show="orbitPaused" x-cloak class="inline-flex items-center gap-1.5">
-                                <x-lms.icon name="play" class="size-3.5" />
-                                <span>Putar Orbit</span>
-                            </span>
-                        </button>
-
+                    <div class="relative z-30 mt-2 flex items-center justify-end gap-3 border-t border-white/25 pt-3">
                         <span class="rounded-full border-[1.5px] border-brand-navy/80 bg-lms-secondary px-3 py-0.5 text-[10px] font-extrabold text-brand-navy shadow-xs">
                             TKA &middot; SNBP &middot; SNBT &middot; Mandiri
                         </span>
@@ -157,7 +138,7 @@
                             <x-lms.icon name="lock-keyhole" class="size-5" />
                         </span>
                         <span class="rounded-full bg-linear-to-r from-[#007F87] to-[#0369A1] px-3.5 py-1 text-[11px] font-extrabold uppercase tracking-widest text-white">
-                            Dynamic LMS
+                            LMS PORTAL
                         </span>
                     </div>
 

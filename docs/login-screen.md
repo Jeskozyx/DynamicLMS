@@ -2,7 +2,7 @@
 
 Dokumen ini merupakan hasil inspeksi langsung terhadap halaman login produksi **`https://lms.konstantaedu.com/login`** (*Konstanta Education LMS / My KE*) yang diselaraskan dengan tumpukan **`Laravel 13 + Laravel Fortify + Livewire v4 + Alpine.js + Tailwind CSS v4`** serta spesifikasi 8 akun uji pada [roadmap-fitur-awal.md](./roadmap-fitur-awal.md) dan token desain pada [desain-sistem-fe.md](./desain-sistem-fe.md).
 
-> **Arah Desain (*Design Read*):** Halaman autentikasi split-screen 2 kolom untuk 4 peran *Dynamic LMS* Konstanta Education (`Admin`, `Tutor`, `Siswa`, `Orang Tua`), memadukan panel showcase kampus impian khas Konstanta (`#006E78` ke `#0369A1` + aksen kuning `#FFD147`) dengan kartu form masuk putih bergaya *neo-tactile*, dial **ENERGY 2 / RHYTHM 2 / MOTION 1** (motion orbital dikendalikan oleh `prefers-reduced-motion` dan tombol jeda).
+> **Arah Desain (*Design Read*):** Halaman autentikasi split-screen 2 kolom untuk 4 peran *Dynamic LMS* Konstanta Education (`Admin`, `Tutor`, `Siswa`, `Orang Tua`), memadukan panel showcase kampus impian khas Konstanta (`#006E78` ke `#0369A1` + aksen kuning `#FFD147`) dengan kartu form masuk putih bergaya *neo-tactile*, dial **ENERGY 2 / RHYTHM 2 / MOTION 1** (motion orbital menghormati `prefers-reduced-motion`).
 
 ---
 
@@ -86,7 +86,7 @@ Seluruh pasangan warna utama dari halaman produksi telah diukur rasio kontrasnya
   - Judul: `mt-4 text-4xl font-black leading-[1.08] tracking-tight text-white drop-shadow-[0_2px_10px_rgba(8,47,73,0.25)] xl:text-5xl`. Di produksi berupa `<h1>`; di *Dynamic LMS* dijadikan `<p>` (perbaikan No. 4).
   - Pill `Indonesia`: `mt-1 inline-block -rotate-1 rounded-xl border-[1.5px] border-lms-ink/85 bg-lms-secondary px-3 py-1 text-lms-ink shadow-[0_6px_16px_rgba(8,47,73,0.25)]`.
   - Subjudul: `mt-3.5 max-w-md text-sm font-semibold leading-6 text-white sm:text-base`.
-- **Footer Panel:** `relative z-30 flex items-center border-t border-white/25 pt-3`, pill `rounded-full border-[1.5px] border-lms-ink/80 bg-lms-secondary px-3 py-0.5 text-[10px] font-extrabold text-lms-ink shadow-xs`. Produksi: `justify-end` dengan pill saja. *Dynamic LMS*: `justify-between`, tombol `Jeda Orbit` di kiri (perbaikan No. 6), pill di kanan.
+- **Footer Panel:** `relative z-30 flex items-center justify-end border-t border-white/25 pt-3`, pill `rounded-full border-[1.5px] border-lms-ink/80 bg-lms-secondary px-3 py-0.5 text-[10px] font-extrabold text-lms-ink shadow-xs`.
 
 #### 2.2.1 Panggung Orbit 3D (Anatomi Lengkap)
 
@@ -137,7 +137,6 @@ Seluruh pasangan warna utama dari halaman produksi telah diukur rasio kontrasnya
 **Perbedaan yang disengaja di *Dynamic LMS*:**
 - Panggung orbit diberi `aria-hidden="true"` dan semua `<img>` di dalamnya `alt=""` (dekoratif; nama kampus tetap tersedia lewat `title` untuk *hover*).
 - *Reduced motion*: produksi memakai `animation: none`, yang membuat ke-12 ubin menumpuk di sudut `0°` dan kehilangan rotasi balik (ubin ikut miring). *Dynamic LMS* memakai `animation-play-state: paused`, jadi ubin tetap tersebar dan tegak. Reset global `prefers-reduced-motion` di `@layer base` mengecualikan `.ptn-3d-stage *` agar durasi animasi tidak dipaksa `0.01ms`.
-- Tombol `Jeda Orbit` / `Putar Orbit` (`aria-pressed`) mengganti kelas `ptn-orbit-paused` / `ptn-orbit-running` pada kartu panel; `ptn-orbit-running` menang atas jeda otomatis *reduced motion* bila pengguna sengaja menekan `Putar Orbit`.
 
 ### 2.3 Kartu Login Kanan (Desktop & Mobile)
 - **Kontainer Kartu:** `w-full max-w-lg` (`512px` desktop, `358px` di mobile `390px`), `rounded-[28px]`, `p-6 md:p-7` (`24px` mobile / `28px` desktop), `bg-white`, `border-[1.5px] border-lms-ink/25`, shadow `0 20px 44px -14px rgba(16,42,67,0.16), 0 3px 0 0 rgba(0,127,135,0.28)`.
@@ -183,7 +182,7 @@ Semua SVG memakai atribut standar `viewBox="0 0 24 24" fill="none" stroke="curre
 | 3 | `<main>` memakai `min-h-[calc(100dvh-5rem)]` sehingga menyisakan celah putih `80px` di bagian bawah | Ubah ke `min-h-dvh` agar latar kanvas mint menutupi seluruh tinggi layar. |
 | 4 | Panel kiri memakai `<h1>` yang disembunyikan di mobile sehingga mobile kehilangan `<h1>` | Jadikan `"Masuk My KE"` / `"Masuk Dynamic LMS"` sebagai satu-satunya `<h1>`, dan judul panel kiri sebagai `<p>` bergaya display. |
 | 5 | Validasi kosong hanya memakai tooltip bawaan browser tanpa pesan error inline/server | Tambahkan banner error Fortify (`role="alert"`), pesan galat per field (`@error`), serta state loading saat form disubmit (`Alpine.js` mencegah double-submit). |
-| 6 | Animasi orbit 3D berputar terus-menerus tanpa kontrol jeda; `prefers-reduced-motion` memakai `animation: none` sehingga ubin menumpuk di satu titik | Jeda dengan `animation-play-state: paused` (ubin tetap tersebar dan tegak) dan tambahkan tombol `Jeda Orbit` / `Putar Orbit` di pojok bawah kiri footer panel showcase. |
+| 6 | `prefers-reduced-motion` di produksi memakai `animation: none` sehingga ubin menumpuk di satu titik | Jeda otomatis saat `prefers-reduced-motion: reduce` memakai `animation-play-state: paused` agar ubin tetap tersebar dan tegak. |
 
 ---
 
@@ -266,17 +265,9 @@ Selaras dengan [roadmap-fitur-awal.md](./roadmap-fitur-awal.md) Gelombang 0.3:
 }
 
 /* Orbit: salin aturan .ptn-3d-* dan 5 keyframes dari Bagian 2.2.1, lalu: */
-.ptn-orbit-paused :is(.ptn-3d-arm, .ptn-3d-arm-reverse, .ptn-3d-billboard, .ptn-3d-billboard-reverse, .ptn-3d-gyro) {
-  animation-play-state: paused;
-}
-
 @media (prefers-reduced-motion: reduce) {
   :is(.ptn-3d-arm, .ptn-3d-arm-reverse, .ptn-3d-billboard, .ptn-3d-billboard-reverse, .ptn-3d-gyro) {
     animation-play-state: paused;
-  }
-
-  .ptn-orbit-running :is(.ptn-3d-arm, .ptn-3d-arm-reverse, .ptn-3d-billboard, .ptn-3d-billboard-reverse, .ptn-3d-gyro) {
-    animation-play-state: running;
   }
 }
 ```
@@ -291,4 +282,4 @@ Selaras dengan [roadmap-fitur-awal.md](./roadmap-fitur-awal.md) Gelombang 0.3:
 - [ ] Submit kosong atau kredensial salah menampilkan banner error `role="alert"` + pesan inline per kolom + `aria-invalid="true"`.
 - [ ] Login berhasil dengan 1 Admin, 1 Tutor, 5 Siswa, dan 1 Orang Tua mengarahkan otomatis ke `/admin`, `/tutor`, `/siswa`, dan `/orang-tua`.
 - [ ] Panel **Login Cepat** hanya muncul saat `APP_ENV=local` dan tidak muncul ketika `APP_ENV=production`.
-- [ ] Orbit kiri cocok dengan produksi: cincin dalam putih `276px` + cincin luar emas putus-putus `488px` + giroskop `192px` di bidang `rotateX(44deg) rotate(-5deg)`, inti `112px` dengan cincin emas `8px`, ubin `60px`/`64px` (logo `36px`/`40px` + label kode `9px`), *amber glow* `448px` di bawah, dan ubin tetap tersebar serta tegak saat dijeda maupun saat `prefers-reduced-motion: reduce`.
+- [ ] Orbit kiri cocok dengan produksi: cincin dalam putih `276px` + cincin luar emas putus-putus `488px` + giroskop `192px` di bidang `rotateX(44deg) rotate(-5deg)`, inti `112px` dengan cincin emas `8px`, ubin `60px`/`64px` (logo `36px`/`40px` + label kode `9px`), *amber glow* `448px` di bawah, dan ubin tetap tersebar serta tegak saat `prefers-reduced-motion: reduce`.

@@ -548,17 +548,9 @@
   }
 
   /* Paused instead of animation:none, so negative delays keep tiles spread and upright */
-  .ptn-orbit-paused :is(.ptn-3d-arm, .ptn-3d-arm-reverse, .ptn-3d-billboard, .ptn-3d-billboard-reverse, .ptn-3d-gyro) {
-    animation-play-state: paused;
-  }
-
   @media (prefers-reduced-motion: reduce) {
     :is(.ptn-3d-arm, .ptn-3d-arm-reverse, .ptn-3d-billboard, .ptn-3d-billboard-reverse, .ptn-3d-gyro) {
       animation-play-state: paused;
-    }
-
-    .ptn-orbit-running :is(.ptn-3d-arm, .ptn-3d-arm-reverse, .ptn-3d-billboard, .ptn-3d-billboard-reverse, .ptn-3d-gyro) {
-      animation-play-state: running;
     }
   }
 }
