@@ -78,10 +78,14 @@
             <dl class="divide-y divide-border text-sm">
                 <div class="flex items-center justify-between py-2 first:pt-0">
                     <dt class="text-muted-foreground">Level Awal</dt>
-                    <dd class="font-mono font-bold text-brand-navy">{{ strtoupper($adaptiveConfig['initial_level']) }}</dd>
+                    <dd class="font-mono font-bold text-brand-navy">{{ strtoupper($adaptiveConfig['initial_level']) }} (Sedang)</dd>
                 </div>
                 <div class="flex items-center justify-between py-2">
-                    <dt class="text-muted-foreground">Naik ke Sulit</dt>
+                    <dt class="text-muted-foreground">Naik Mudah &rarr; Sedang</dt>
+                    <dd class="font-bold tabular-nums text-brand-navy">{{ $adaptiveConfig['promote_to_medium_streak'] }}x benar beruntun</dd>
+                </div>
+                <div class="flex items-center justify-between py-2">
+                    <dt class="text-muted-foreground">Naik Sedang &rarr; Sulit</dt>
                     <dd class="font-bold tabular-nums text-brand-navy">{{ $adaptiveConfig['promote_to_hard_streak'] }}x benar beruntun</dd>
                 </div>
                 <div class="flex items-center justify-between py-2">
@@ -89,8 +93,16 @@
                     <dd class="font-bold tabular-nums text-brand-navy">{{ $adaptiveConfig['master_at_hard_streak'] }}x benar beruntun</dd>
                 </div>
                 <div class="flex items-center justify-between py-2">
+                    <dt class="text-muted-foreground">Turun (Sulit &rarr; Sedang &rarr; Mudah)</dt>
+                    <dd class="font-bold tabular-nums text-brand-navy">{{ $adaptiveConfig['demote_on_wrong_count'] }}x salah / timeout</dd>
+                </div>
+                <div class="flex items-center justify-between py-2">
                     <dt class="text-muted-foreground">Batas Stop Remedial</dt>
-                    <dd class="font-bold tabular-nums text-priority-text">{{ $adaptiveConfig['stop_for_remedial_wrong_count'] }}x salah</dd>
+                    <dd class="font-bold tabular-nums text-priority-text">{{ $adaptiveConfig['stop_for_remedial_wrong_count'] }}x total salah</dd>
+                </div>
+                <div class="flex items-center justify-between py-2">
+                    <dt class="text-muted-foreground">Fitur Lewati Soal</dt>
+                    <dd class="font-bold text-brand-navy">{{ $adaptiveConfig['allow_skip'] ? 'Aktif' : 'Nonaktif' }}</dd>
                 </div>
                 <div class="flex items-center justify-between py-2 last:pb-0">
                     <dt class="text-muted-foreground">Ambang Penguasaan</dt>
