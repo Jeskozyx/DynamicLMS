@@ -193,7 +193,7 @@
             <footer class="border-t border-border bg-white/70 px-4 py-3 text-xs text-muted-foreground sm:px-6 lg:px-8 {{ $isStudent ? 'mb-16 sm:mb-0' : '' }}">
                 <div class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-2">
                     <p>Dynamic LMS Konstanta Education &middot; Kelas Exclusive Learning Class (ELC)</p>
-                    <p>Tahap Fondasi (Gelombang 0) &middot; Mode Simulasi Lokal</p>
+                    <p>Gelombang 2 (Mesin Adaptif, Rapor, &amp; Analitik) &middot; Mode Simulasi Lokal</p>
                 </div>
             </footer>
         </div>
@@ -265,12 +265,12 @@
             aria-label="Navigasi cepat siswa"
             class="fixed inset-x-0 bottom-0 z-30 border-t border-border bg-white px-2 pt-1.5 pb-[calc(0.375rem+env(safe-area-inset-bottom))] shadow-soft sm:hidden"
         >
-            <ul class="grid grid-cols-2 gap-1">
+            <ul class="grid grid-cols-3 gap-1">
                 <li>
                     <a
                         href="{{ route('student.dashboard') }}"
-                        @if (request()->routeIs('student.dashboard')) aria-current="page" @endif
-                        class="flex min-h-12 flex-col items-center justify-center gap-1 rounded-xl text-xs font-semibold {{ request()->routeIs('student.dashboard') ? 'bg-lms-primary-soft text-lms-primary-strong font-bold' : 'text-muted-foreground' }}"
+                        @if (request()->routeIs('student.dashboard') || request()->routeIs('student.practice')) aria-current="page" @endif
+                        class="flex min-h-12 flex-col items-center justify-center gap-1 rounded-xl text-xs font-semibold {{ request()->routeIs('student.dashboard') || request()->routeIs('student.practice') ? 'bg-lms-primary-soft text-lms-primary-strong font-bold' : 'text-muted-foreground' }}"
                     >
                         <x-lms.icon name="target" class="size-5" />
                         <span>Skill Map</span>
@@ -284,6 +284,16 @@
                     >
                         <x-lms.icon name="book-open" class="size-5" />
                         <span>Bank Soal</span>
+                    </a>
+                </li>
+                <li>
+                    <a
+                        href="{{ route('student.reports') }}"
+                        @if (request()->routeIs('student.reports')) aria-current="page" @endif
+                        class="flex min-h-12 flex-col items-center justify-center gap-1 rounded-xl text-xs font-semibold {{ request()->routeIs('student.reports') ? 'bg-lms-primary-soft text-lms-primary-strong font-bold' : 'text-muted-foreground' }}"
+                    >
+                        <x-lms.icon name="file-text" class="size-5" />
+                        <span>Rapor</span>
                     </a>
                 </li>
             </ul>

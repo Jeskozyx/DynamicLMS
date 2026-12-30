@@ -5,6 +5,7 @@ namespace App\Livewire\Parent;
 use App\Enums\MasteryStatus;
 use App\Enums\RemedialStatus;
 use App\Models\AssignmentSubmission;
+use App\Models\PracticeSession;
 use App\Models\RemedialRecommendation;
 use Illuminate\Contracts\View\View;
 use Livewire\Attributes\Title;
@@ -15,9 +16,16 @@ class ChildProgressDashboard extends Component
 {
     public ?int $selectedChildId = null;
 
+    public bool $showTrendTable = false;
+
     public function selectChild(int $childId): void
     {
         $this->selectedChildId = $childId;
+    }
+
+    public function toggleTrendView(): void
+    {
+        $this->showTrendTable = ! $this->showTrendTable;
     }
 
     public function render(): View
@@ -60,6 +68,40 @@ class ChildProgressDashboard extends Component
                 ->get()
             : collect();
 
+        $trendPoints = collect();
+        if ($activeChild !== null) {
+            $sessions = PracticeSession::query()
+                ->where('student_id', $activeChild->id)
+                ->with(['attempts', 'skill'])
+                ->orderBy('started_at')
+                ->orderBy('id')
+                ->limit(8)
+                ->get()
+                ->filter(static fn (PracticeSession $session): bool => $session->attempts->isNotEmpty())
+                ->values();
+
+            $count = $sessions->count();
+            $trendPoints = $sessions->map(static function (PracticeSession $session, int $index) use ($count): array {
+                $total = $session->attempts->count();
+                $correct = $session->attempts->where('is_correct', true)->count();
+                $accuracy = $total > 0 ? round(($correct / $total) * 100) : 0;
+
+                // Plot within x=[56..560], y=[24..180] (top 100% -> 24, bottom 0% -> 180)
+                $x = $count > 1 ? round(56 + ($index * (504 / ($count - 1))), 1) : 308.0;
+                $y = round(180 - ($accuracy * 1.56), 1);
+
+                return [
+                    'label' => ($session->finished_at ?? $session->started_at)?->format('d M') ?? 'Sesi '.($index + 1),
+                    'skill_name' => $session->skill?->name ?? 'Latihan Mandiri',
+                    'accuracy' => (int) $accuracy,
+                    'correct' => $correct,
+                    'total' => $total,
+                    'x' => $x,
+                    'y' => $y,
+                ];
+            });
+        }
+
         return view('livewire.parent.child-progress-dashboard', [
             'parent' => $parent,
             'children' => $children,
@@ -68,6 +110,7 @@ class ChildProgressDashboard extends Component
             'summary' => $summary,
             'approvedNotes' => $approvedNotes,
             'submissions' => $submissions,
+            'trendPoints' => $trendPoints,
             'masteredThreshold' => (int) config('lms.mastery.mastered_min_score', 75),
         ]);
     }

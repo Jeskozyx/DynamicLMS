@@ -1,0 +1,115 @@
+<?php
+
+namespace App\Livewire\Tutor;
+
+use App\Enums\MasteryStatus;
+use App\Models\Classroom;
+use App\Models\Skill;
+use Illuminate\Contracts\View\View;
+use Livewire\Attributes\Title;
+use Livewire\Component;
+
+#[Title('Pantauan Kelas ELC')]
+class ClassDashboard extends Component
+{
+    public ?int $selectedClassroomId = null;
+
+    public string $search = '';
+
+    public bool $onlyNeedsAttention = false;
+
+    public function selectClassroom(int $classroomId): void
+    {
+        $this->selectedClassroomId = $classroomId;
+        $this->search = '';
+        $this->onlyNeedsAttention = false;
+    }
+
+    public function resetFilters(): void
+    {
+        $this->search = '';
+        $this->onlyNeedsAttention = false;
+    }
+
+    public function render(): View
+    {
+        $classrooms = Classroom::query()
+            ->withCount('students')
+            ->orderByDesc('level')
+            ->orderBy('name')
+            ->get();
+
+        $activeClassroom = $this->selectedClassroomId
+            ? $classrooms->firstWhere('id', $this->selectedClassroomId)
+            : $classrooms->first();
+
+        if ($activeClassroom !== null && $this->selectedClassroomId === null) {
+            $this->selectedClassroomId = $activeClassroom->id;
+        }
+
+        $skills = Skill::query()
+            ->with('topic')
+            ->orderBy('code')
+            ->get();
+
+        $students = collect();
+        $skillAverages = collect();
+
+        if ($activeClassroom !== null) {
+            $allClassStudents = $activeClassroom->students()
+                ->with([
+                    'skillMasteries',
+                    'practiceSessions' => static fn ($query) => $query->latest('started_at')->latest('id'),
+                ])
+                ->orderBy('name')
+                ->get();
+
+            $skillAverages = $skills->map(static function (Skill $skill) use ($allClassStudents): array {
+                $scores = $allClassStudents
+                    ->map(static fn ($student) => $student->skillMasteries->firstWhere('skill_id', $skill->id)?->score)
+                    ->filter(static fn ($score): bool => $score !== null);
+
+                $attentionCount = $allClassStudents
+                    ->filter(static function ($student) use ($skill): bool {
+                        $m = $student->skillMasteries->firstWhere('skill_id', $skill->id);
+
+                        return $m !== null && $m->status === MasteryStatus::NeedsAttention;
+                    })
+                    ->count();
+
+                return [
+                    'skill' => $skill,
+                    'avg_score' => $scores->isNotEmpty() ? round((float) $scores->avg(), 1) : null,
+                    'assessed_count' => $scores->count(),
+                    'attention_count' => $attentionCount,
+                ];
+            });
+
+            $students = $allClassStudents->filter(function ($student): bool {
+                if ($this->search !== '') {
+                    $needle = mb_strtolower(trim($this->search));
+                    $matchesName = str_contains(mb_strtolower($student->name), $needle);
+                    $matchesCode = $student->student_code !== null && str_contains(mb_strtolower($student->student_code), $needle);
+                    if (! $matchesName && ! $matchesCode) {
+                        return false;
+                    }
+                }
+
+                if ($this->onlyNeedsAttention) {
+                    return $student->skillMasteries->contains('status', MasteryStatus::NeedsAttention);
+                }
+
+                return true;
+            })->values();
+        }
+
+        return view('livewire.tutor.class-dashboard', [
+            'classrooms' => $classrooms,
+            'activeClassroom' => $activeClassroom,
+            'skills' => $skills,
+            'students' => $students,
+            'skillAverages' => $skillAverages,
+            'masteredThreshold' => (int) config('lms.mastery.mastered_min_score', 75),
+        ]);
+    }
+}

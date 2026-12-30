@@ -3,6 +3,7 @@
 return [
     'adaptive' => [
         'initial_level' => 'medium',
+        'promote_to_medium_streak' => 2,
         'promote_to_hard_streak' => 3,
         'master_at_hard_streak' => 4,
         'demote_on_wrong_count' => 1,

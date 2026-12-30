@@ -2,7 +2,7 @@
 
 Dokumen ini merupakan hasil analisis lintas dokumen dari [SKRIPSI KONSTANTA progress 10 v2.docx](file:///d:/KULIAH/SEMESTER%207/SKRIPSI%20KONSTANTA/Progress/SKRIPSI%20KONSTANTA%20progress%2010%20v2.docx), [Naskah Akademik Dynamic LMS Konstanta Education.pdf](file:///d:/KULIAH/SEMESTER%207/SKRIPSI%20KONSTANTA/Referensi%20dan%20Sitasi/Referensi%20Konstanta/Naskah%20Akademik%20Dynamic%20LMS%20Konstanta%20Education.pdf), catatan wawancara mitra ([Rekapitulasi Lengkap Isi Video Wawancara Konstanta Education.pdf](file:///d:/KULIAH/SEMESTER%207/SKRIPSI%20KONSTANTA/Referensi%20dan%20Sitasi/Wawancara/Rekapitulasi%20Lengkap%20Isi%20Video%20Wawancara%20Konstanta%20Education.pdf) dan [hasil wawancara 1.pdf](file:///d:/KULIAH/SEMESTER%207/SKRIPSI%20KONSTANTA/Referensi%20dan%20Sitasi/Wawancara/hasil%20wawancara%201.pdf)), [spesifikasi-teknis.md](./spesifikasi-teknis.md), serta [desain-sistem-fe.md](./desain-sistem-fe.md).
 
-Tujuannya jelas: membantu Anda **mulai mencicil koding sekarang** dengan tumpukan `Laravel 13 + Livewire v4 + Alpine.js + Tailwind CSS v4 + MySQL` **tanpa perlu menunggu fitur login** dan **tanpa takut rombak ulang** ketika kebutuhan detail dari Konstanta Education atau dosen pembimbing baru dikunci di Bab III nanti.
+Tujuannya jelas: membantu Anda **mulai mencicil koding sekarang** dengan tumpukan `Laravel 13 + Livewire v4 + Alpine.js + Tailwind CSS v4 + MySQL` — **langsung lengkap dengan autentikasi & hak akses 4 peran sejak Gelombang 0**, dan **tanpa takut rombak ulang** ketika kebutuhan detail dari Konstanta Education atau dosen pembimbing baru dikunci di Bab III nanti.
 
 ---
 
@@ -33,7 +33,7 @@ flowchart LR
 
 ### 1.2 Empat Keputusan Arsitektur Wajib Agar Cicilan Awal Tidak Sia-Sia
 
-Karena Anda memilih **v2** (mempertahankan `2.4 Skill Map & Q-Matrix`, menghapus sementara `2.5 Time Decay`), ingin **mengesampingkan login dulu**, dan mengantisipasi **bank soal nantinya berasal dari API pusat/vendor**, terapkan 4 aturan arsitektur ini sejak *commit* pertama:
+Karena Anda memilih **v2** (mempertahankan `2.4 Skill Map & Q-Matrix`, menghapus sementara `2.5 Time Decay`), **langsung menerapkan fitur login 4 peran sejak awal**, dan mengantisipasi **bank soal nantinya berasal dari API pusat/vendor**, terapkan 4 aturan arsitektur ini sejak *commit* pertama:
 
 1. **Pisahkan Log Jawaban Mentah dari Hasil Skor Penguasaan (Sesuai Naskah Akademik 6.4):**
    - Simpan setiap jawaban siswa di tabel *append-only* (`question_attempts`) yang **tidak pernah diubah**.
@@ -42,10 +42,10 @@ Karena Anda memilih **v2** (mempertahankan `2.4 Skill Map & Q-Matrix`, menghapus
 2. **Jangan *Hardcode* Angka Aturan Adaptif — Taruh di `config/lms.php`:**
    - Dari wawancara Pak Farid sudah ada acuan awal yang sangat jelas: mulai di `Sedang`, benar `3x` beruntun di `Sedang` naik ke `Sulit`, benar `4x` beruntun di `Sulit` = *Tuntas*, salah di `Sedang` turun ke `Mudah`, salah `6x` = *Stop & Picu Remedial*, timer `1-2 menit/soal`, tanpa tombol lewati, serta kategori `>= 75%`, `50-74%`, `< 50%`.
    - Simpan seluruh angka tersebut di `config/lms.php` (atau tabel `system_settings`). Jika tim akademik mengubah batasnya saat *Requirements Planning* / Bab III, Anda hanya ganti 1 baris konfigurasi.
-3. **Skip Login Secara Bersih Memakai *Dev Role Switcher* (Bukan *Hardcode* `user_id = 1`):**
-   - Tetap pakai tabel `users` bawaan Laravel + *seeder* 4 akun uji (`Admin`, `Tutor`, `Siswa`, `Orang Tua`).
-   - Pasang 1 *middleware* khusus lokal (`APP_ENV=local`) + *dropdown* kecil di pojok kanan topbar: **`Mode Simulasi Peran: [Admin | Tutor | Siswa | Orang Tua]`** yang menyimpan `session('dev_user_id')` dan mengikatnya ke `Auth::setUser(...)`.
-   - **Manfaat:** Anda **tidak perlu membangun halaman login, Fortify, reset password, maupun Policy dulu**, tetapi seluruh fitur 4 peran, relasi `student_id`/`tutor_id`, dan navigasi langsung bekerja realistis. Nanti saat fitur login (`Laravel Fortify` + `spatie/laravel-permission`) dipasang, cukup matikan *Dev Role Switcher*—**0% kode fitur yang terbuang**.
+3. **Autentikasi & RBAC Asli Sejak Hari Pertama (`Laravel Fortify` + `spatie/laravel-permission` + `Policy`):**
+   - Pasang **Laravel Fortify** (sesuai [spesifikasi-teknis.md](./spesifikasi-teknis.md)) dengan **registrasi publik dinonaktifkan** (`Features::registration()` dimatikan di `config/fortify.php`) karena akun dikelola terpusat oleh Admin.
+   - Pasang **`spatie/laravel-permission`** untuk 4 peran resmi (`admin`, `tutor`, `student`, `parent`), lengkap dengan *middleware* `role:...`, *redirect* otomatis per peran setelah login (`/admin`, `/tutor`, `/siswa`, `/orang-tua`), dan **Laravel Policy** isolasi data (Siswa hanya melihat datanya sendiri, Tutor hanya kelas yang diampu, Orang Tua hanya melihat data anaknya).
+   - **Kenyamanan Testing (`@env('local')`):** Agar nyaman menguji alur lintas 4 peran & 5 siswa tanpa mengetik email/password berulang kali, tambahkan panel kecil **"Login Cepat (Mode Lokal)"** di bawah kartu `/login` yang **hanya muncul saat `APP_ENV=local`** (otomatis hilang total di produksi/demo resmi).
 4. **Bank Soal Memakai Pola *Local Canonical Store (API-Ready)*:**
    - Jangan memanggil API pusat/vendor secara langsung setiap kali siswa membuka butir soal (berisiko macet saat sesi timer 1–2 menit, menyulitkan *Foreign Key* ke `Q-Matrix`, dan merusak riwayat skor jika soal pusat dihapus).
    - Tetap simpan soal di tabel MySQL lokal (`questions` + `question_options`), tetapi tambahkan kolom `source`, `external_id`, `synced_at`, dan `deleted_at` (*soft deletes*) sejak migrasi pertama.
@@ -63,8 +63,29 @@ Daftar berikut diurutkan berdasarkan **ketergantungan data (dari paling mandiri 
 | --- | --- | --- | --- |
 | **0.1** | **Inisialisasi Proyek & *Design System*** | Buat proyek `DynamicLMS` di `D:\laragon\www\DynamicLMS` (`PHP 8.5.9`, `Laravel 13`, `MySQL 8.4`, `Livewire v4`, `Tailwind CSS v4`, `Vite`). Salin starter `resources/css/app.css` (token `--lms-*` WCAG AA) dari [desain-sistem-fe.md](./desain-sistem-fe.md). | Spesifikasi warna, ukuran komponen, ikon Lucide, dan CSS `@theme inline` sudah final dan terukur. |
 | **0.2** | **Komponen Blade UI Reusable** | Buat komponen dasar: `<x-lms.button>` (varian `primary`, `surface`, `catalog`, `ghost`), `<x-lms.card>`, `<x-lms.badge-mastery>` (3 status + ikon), `<x-lms.alert>`, `<x-lms.modal>` (`<dialog>`), `<x-lms.empty-state>`, dan *app shell* responsif (sidebar 256px/72px + drawer mobile). | Dipakai ulang di semua halaman 4 peran; mempercepat pembangunan modul selanjutnya drastis (sesuai keuntungan RAD: *component reuse*). |
-| **0.3** | ***Dev Role Switcher* (Pengganti Login Sementara)** | Seeder 4 peran (1 Admin, 2 Tutor, 10 Siswa ELC, 3 Orang Tua terhubung ke siswa) + *dropdown* pengalih peran di topbar lokal. | Mengesampingkan autentikasi sepenuhnya tanpa membuat utang teknis. |
+| **0.3** | **Autentikasi (`Laravel Fortify`), RBAC (`spatie/laravel-permission`), & Seeder 8 Akun Uji *(WAJIB DITERAPKAN)*** | Pasang `laravel/fortify` (matikan registrasi publik) + `spatie/laravel-permission` (4 peran: `admin`, `tutor`, `student`, `parent`), buat layar `/login` sesuai [desain-sistem-fe.md](./desain-sistem-fe.md) Bagian 4.1.A, *redirect* otomatis per peran setelah login, Policy isolasi data dasar, `RoleAndUserSeeder` berisi **8 akun (1 Admin, 1 Tutor, 5 Siswa, 1 Orang Tua)**, serta panel *Quick Login* opsional khusus `@env('local')`. | Memasang autentikasi asli sejak awal menghilangkan *rework* di akhir, menjaga isolasi data 4 peran sejak hari pertama, dan siap langsung diuji pada skenario nyata 5 siswa ELC. |
 | **0.4** | **Skema Migrasi Inti (*API-Ready*) & `dummy_questions.json`** | Buat migrasi tabel inti (Bagian 3) termasuk kolom *sync* (`source`, `external_id`, `synced_at`, `deleted_at`), lalu siapkan 1 file `database/data/dummy_questions.json` berisi `45` soal contoh Matematika TKA (3 topik: `Statistika Data Kelompok`, `Bangun Ruang Sisi Datar`, `SPLTV` × 3 level × 5 soal) yang dibaca lewat `QuestionJsonSeeder`. | Model data sudah jelas di Naskah Akademik Bab 6.4 & Bab II `2.4`; memakai file JSON dummy membuat struktur impor meniru respons API pusat sejak awal dan 45 soal langsung terisi otomatis tiap kali `migrate:fresh --seed`. |
+
+#### Spesifikasi Login & Seeder 8 Akun Uji (Instruksi Penerapan Gelombang 0.3)
+
+Terapkan konfigurasi berikut langsung pada proyek `DynamicLMS`:
+
+1. **Paket & Konfigurasi Auth:**
+   - Instal `laravel/fortify` dan `spatie/laravel-permission` via Composer.
+   - Pada `config/fortify.php`, **nonaktifkan** `Features::registration()` (akun hanya dibuat oleh Admin/Seeder); pertahankan login, logout, dan opsional reset password.
+   - Buat *custom* `LoginResponse` (atau *redirect* pada rute `/dashboard`) yang langsung mengarahkan pengguna sesuai perannya: `admin` → `/admin`, `tutor` → `/tutor`, `student` → `/siswa`, `parent` → `/orang-tua`.
+   - Lindungi setiap grup rute dengan `middleware(['auth', 'role:<nama_peran>'])`.
+2. **Tampilan `/login` & Kemudahan Uji Lokal:**
+   - Ikuti desain layar `/login` pada [desain-sistem-fe.md](./desain-sistem-fe.md) Bagian 4.1.A (kartu putih terpusat di atas `--lms-canvas`, tanpa tab daftar akun, validasi `:user-invalid`).
+   - Khusus di bawah kartu login dalam blok `@env('local')`, sediakan panel ringkas **"Login Cepat (Dev Only)"** berisi tombol 1-klik untuk masuk sebagai salah satu dari 8 akun seeder di bawah ini agar pengujian lintas peran berlangsung cepat.
+3. **Daftar 8 Akun Seeder (`RoleAndUserSeeder` — password lokal default: `password`):**
+
+| Peran (`Spatie Role`) | Jumlah | Email Uji | Rute Tujuan | Relasi & Skenario Awal di Kelas `12 ELC A` |
+| --- | --- | --- | --- | --- |
+| `admin` | **1** | `admin@konstanta.test` | `/admin` | Pengelola penuh kelas ELC, akun, mapel, dan master *Skill Map*. |
+| `tutor` | **1** | `tutor@konstanta.test` | `/tutor` | Pengampu kelas `12 ELC A` (melihat progres 5 siswa, antrean remedial, & penilaian tugas). |
+| `student` | **5** | `siswa1@konstanta.test` s.d. `siswa5@konstanta.test` | `/siswa` | Terdaftar di `12 ELC A` dengan variasi profil dummy: **Siswa 1** (unggul merata / *Sudah Dikuasai*), **Siswa 2** (lemah di SPLTV & Statistika / *Perlu Perhatian* — memicu antrean remedial), **Siswa 3** (*Sedang Berkembang*), **Siswa 4** (belum mengerjakan tes awal / menguji *Empty State*), **Siswa 5** (campuran tugas terkumpul & terlambat). |
+| `parent` | **1** | `ortu@konstanta.test` | `/orang-tua` | Terhubung via `parent_student` ke **Siswa 2** (agar langsung menampilkan progres, status *Perlu Perhatian*, dan tindak lanjut remedial di dasbor Orang Tua; hanya boleh mengakses data anaknya via Policy). |
 
 ---
 
@@ -102,11 +123,10 @@ Setelah Gelombang 1 jalan, Anda sudah punya data soal, *Q-Matrix*, dan materi. G
 
 | No | Fitur yang Ditunda | Alasan Ditunda | Prasyarat untuk Membuka |
 | --- | --- | --- | --- |
-| **3.1** | **Autentikasi Produksi (`Laravel Fortify`), RBAC (`spatie/laravel-permission`), & `Policy`** | Sesuai arahan Anda untuk mengesampingkan login dulu. Karena Gelombang 0–2 sudah memakai relasi `users` dan *Dev Role Switcher*, pemasangan auth + proteksi rute/policy di tahap ini akan sangat mulus (estimasi 2–3 hari). | Gelombang 1 & 2 stabil secara fungsional. |
-| **3.2** | **Sinkronisasi API Bank Soal Pusat & Impor Skor *Try Out* (Admin)** | Format *endpoint*/skema JSON resmi API bank soal pusat/vendor serta format ekspor CSV/Excel hasil *Try Out* (`e-ujian.com` / `konstantaedu.com/tryout`) belum diterima. | Memperoleh dokumentasi/sampel JSON API bank soal pusat (tinggal tambah `ExternalQuestionSyncService` + `php artisan lms:sync-questions`) serta 1 contoh berkas CSV/Excel rekap *Try Out* dari Pak Farid. |
-| **3.3** | **Notifikasi *Realtime* (`Laravel Reverb` + Echo)** | Membutuhkan daemon WebSocket tersendiri dan tidak memengaruhi logika inti selama fase prototipe. Selama mencicil, gunakan *refresh* Livewire standar atau `wire:poll.30s` pada antrean remedial tutor. | Alur remedial & dasbor Tutor/Orang Tua sudah selesai diuji. |
-| **3.4** | **Penyesuaian Formula Penguasaan Final & Persetujuan Data Anak (UU PDP)** | Menunggu keputusan final Bab III bersama dosen pembimbing dan Pak Farid (apakah tetap akurasi berbasis *Q-Matrix* versi v2 atau menambah bobot/peluruhan tertentu), serta teks persetujuan orang tua sesuai Naskah Akademik Bab 8.3. | Penguncian Bab III bersama dosen pembimbing & mitra. |
-| **3.5** | **Kehadiran Tatap Muka Tutor (Opsional) & Paket Pengujian Formal** | Pencatatan kehadiran tatap muka bersifat pelengkap (*Naskah Akademik* 6.4); *Black Box Testing*, verifikasi hitungan manual, dan *UAT* dilakukan pada fase *Cutover* RAD. | Seluruh fitur MVP Gelombang 1–3.2 rampung. |
+| **3.1** | **Sinkronisasi API Bank Soal Pusat & Impor Skor *Try Out* (Admin)** | Format *endpoint*/skema JSON resmi API bank soal pusat/vendor serta format ekspor CSV/Excel hasil *Try Out* (`e-ujian.com` / `konstantaedu.com/tryout`) belum diterima. | Memperoleh dokumentasi/sampel JSON API bank soal pusat (tinggal tambah `ExternalQuestionSyncService` + `php artisan lms:sync-questions`) serta 1 contoh berkas CSV/Excel rekap *Try Out* dari Pak Farid. |
+| **3.2** | **Notifikasi *Realtime* (`Laravel Reverb` + Echo)** | Membutuhkan daemon WebSocket tersendiri dan tidak memengaruhi logika inti selama fase prototipe. Selama mencicil, gunakan *refresh* Livewire standar atau `wire:poll.30s` pada antrean remedial tutor. | Alur remedial & dasbor Tutor/Orang Tua sudah selesai diuji. |
+| **3.3** | **Penyesuaian Formula Penguasaan Final & Persetujuan Data Anak (UU PDP)** | Menunggu keputusan final Bab III bersama dosen pembimbing dan Pak Farid (apakah tetap akurasi berbasis *Q-Matrix* versi v2 atau menambah bobot/peluruhan tertentu), serta teks persetujuan orang tua sesuai Naskah Akademik Bab 8.3. | Penguncian Bab III bersama dosen pembimbing & mitra. |
+| **3.4** | **Kehadiran Tatap Muka Tutor (Opsional), Hardening Policy & Pengujian Formal** | Pencatatan kehadiran tatap muka bersifat pelengkap (*Naskah Akademik* 6.4); audit penuh hak akses lintas peran, *Black Box Testing*, verifikasi hitungan manual, dan *UAT* dilakukan pada fase *Cutover* RAD. | Seluruh fitur MVP Gelombang 1–3.1 rampung. |
 
 ---
 
@@ -116,7 +136,7 @@ Skema berikut diturunkan langsung dari **9 kelompok data Naskah Akademik Bab 6.4
 
 | Kelompok | Tabel MySQL | Kolom Kunci & Relasi Inti |
 | --- | --- | --- |
-| **1. Identitas & Kelas** | `users`, `classrooms`, `classroom_user`, `parent_student` | `users` (`id`, `name`, `email`, `password`, `role` sementara → nanti migrasi ke Spatie), `classrooms` (`name` mis. `12 ELC A`, `level` `10/11/12`, `academic_year`), `classroom_user` (`classroom_id`, `user_id`, `member_type`: `student`/`tutor`), `parent_student` (`parent_id`, `student_id`). |
+| **1. Identitas & Kelas** | `users`, tabel Spatie (`roles`, `permissions`, `model_has_roles`), `classrooms`, `classroom_user`, `parent_student` | `users` (`id`, `name`, `email`, `password`), peran dikelola resmi oleh `spatie/laravel-permission` (`admin`/`tutor`/`student`/`parent`), `classrooms` (`name` mis. `12 ELC A`, `level` `10/11/12`, `academic_year`), `classroom_user` (`classroom_id`, `user_id`, `member_type`: `student`/`tutor`), `parent_student` (`parent_id`, `student_id`). |
 | **2. Kurikulum (*Skill Map*)** | `subjects`, `topics`, `skills`, `skill_prerequisites` | `subjects` (`code`, `name`), `topics` (`subject_id`, `name`, `sort_order`), `skills` (`topic_id`, `code` mis. `MAT-STAT-01`, `name`, `description`), `skill_prerequisites` (`skill_id`, `prerequisite_skill_id`). |
 | **3. Bank Soal & *Q-Matrix* *(API-Ready)*** | `questions`, `question_options`, `question_skill` | `questions` (`source`: `local`/`dummy_json`/`api_pusat`/`vendor`, `external_id` *nullable*, `unique(source, external_id)`, `synced_at`, `type`: `mcq`/`true_false_matrix`, `difficulty`: `easy`/`medium`/`hard`, `passage_text`, `stem`, `image_path`, `time_limit_seconds`, `key_concept`, `solution_steps`, `quick_trick`, `is_active`, `deleted_at` *softDeletes*), `question_options` (`question_id`, `label`, `content`, `is_correct`), **`question_skill`** (`question_id`, `skill_id`, `is_primary` — implementasi **Q-Matrix**!). |
 | **4. Materi Mandiri** | `learning_materials`, `material_progress` | `learning_materials` (`skill_id`, `topic_id`, `title`, `type`: `article`/`pdf`/`video`, `content`, `file_path`, `video_url`, `created_by`), `material_progress` (`student_id`, `material_id`, `completed_at`). |
@@ -195,20 +215,24 @@ DynamicLMS/
 │   │   │   ├── MasteryCalculatorInterface.php   # Kontrak penghitung penguasaan (pluggable untuk v2 -> Bab III)
 │   │   │   ├── SimpleAccuracyCalculator.php     # Implementasi awal berbasis Q-Matrix
 │   │   │   └── MasteryService.php               # Hitung ulang & simpan student_skill_masteries + picu draf remedial
-│   │   ├── QuestionSync/
-│   │   │   ├── QuestionSourceInterface.php      # Kontrak sumber bank soal (JSON lokal hari ini -> API pusat nanti)
-│   │   │   ├── JsonQuestionImporter.php         # Baca database/data/dummy_questions.json atau unggahan JSON
-│   │   │   └── QuestionUpsertService.php        # Upsert lokal ke tabel questions berdasarkan (source, external_id)
-│   │   └── DevContext/
-│   │       └── ActiveUserContext.php            # Pengalih peran sementara (dihapus saat Fortify dipasang)
+│   │   └── QuestionSync/
+│   │       ├── QuestionSourceInterface.php      # Kontrak sumber bank soal (JSON lokal hari ini -> API pusat nanti)
+│   │       ├── JsonQuestionImporter.php         # Baca database/data/dummy_questions.json atau unggahan JSON
+│   │       └── QuestionUpsertService.php        # Upsert lokal ke tabel questions berdasarkan (source, external_id)
+│   ├── Policies/                                # StudentProgressPolicy, ClassroomPolicy, RemedialPolicy (isolasi data 4 peran)
+│   ├── Http/Responses/
+│   │   └── RoleBasedLoginResponse.php           # Redirect otomatis per peran setelah login Fortify
 │   └── Livewire/
 │       ├── Admin/       (ClassroomManager, SubjectManager, SkillMapManager)
 │       ├── Tutor/       (QuestionBankManager, QMatrixEditor, MaterialManager, AssignmentGrader, RemedialQueue, ClassDashboard)
 │       ├── Student/     (SkillMapOverview, MaterialViewer, QuizCatalog, QuizPlayer, AdaptivePracticePlayer, AssignmentList, ItemAnalysisReport)
 │       └── Parent/      (ChildProgressDashboard)
 ├── database/
-│   └── data/
-│       └── dummy_questions.json         # 45 soal dummy (3 topik Matematika TKA × 3 level) meniru payload API
+│   ├── data/
+│   │   └── dummy_questions.json         # 45 soal dummy (3 topik Matematika TKA × 3 level) meniru payload API
+│   └── seeders/
+│       ├── RoleAndUserSeeder.php        # 4 role Spatie + 8 akun uji (1 Admin, 1 Tutor, 5 Siswa, 1 Orang Tua)
+│       └── QuestionJsonSeeder.php       # Seeder 45 soal dari dummy_questions.json + Q-Matrix awal
 └── resources/
     ├── css/app.css                      # Starter Tailwind v4 dari desain-sistem-fe.md
     └── views/components/lms/            # Komponen UI reusable (button, card, badge, alert, modal, shell)
@@ -220,15 +244,15 @@ DynamicLMS/
 
 Anda dapat mencicil proyek ini tanpa terbebani seluruh sistem sekaligus:
 
-1. **Tahap 1 — Fondasi & Data Dummy (`Gelombang 0`):** Setup Laravel 13 + Livewire v4 + Tailwind v4 + `app.css` Konstanta, buat semua migrasi inti, seeder 4 peran + 45 soal dummy Matematika TKA, serta *App Shell* + *Dev Role Switcher*.
-   - *Hasil nyata:* Aplikasi bisa dibuka di browser, bisa ganti peran `Admin / Tutor / Siswa / Orang Tua` dengan 1 klik, tampilan sudah rapi memakai identitas Konstanta Education.
+1. **Tahap 1 — Fondasi, Login 4 Peran & Data Dummy (`Gelombang 0`):** Setup Laravel 13 + Livewire v4 + Tailwind v4 + `app.css` Konstanta, pasang **Laravel Fortify** (tanpa registrasi publik) + **`spatie/laravel-permission`** + Policy dasar + layar `/login` (+ tombol *Quick Login* khusus `@env('local')`), buat semua migrasi inti, jalankan `RoleAndUserSeeder` (**1 Admin, 1 Tutor, 5 Siswa, 1 Orang Tua**) dan `QuestionJsonSeeder` (45 soal dummy Matematika TKA), serta bangun *App Shell* 4 peran.
+   - *Hasil nyata:* Aplikasi bisa dibuka di `/login`, login asli per peran langsung mengarahkan ke portal masing-masing (`/admin`, `/tutor`, `/siswa`, `/orang-tua`), dan hak akses rute sudah terkunci sejak hari pertama.
 2. **Tahap 2 — Kurikulum, Bank Soal & *Q-Matrix* (`Gelombang 1.1–1.4`):** Bangun CRUD Kelas, *Skill Map* 3 tingkat, Bank Soal (Pilihan Ganda + Benar/Salah + Pembahasan), dan **Editor *Q-Matrix***.
    - *Hasil nyata:* Bagian paling krusial bagi tim akademik Konstanta sudah bisa didemokan untuk meminta masukan validasi *skill map*!
 3. **Tahap 3 — Siklus Belajar Dasar (`Gelombang 1.5–1.7`):** Bangun Materi Mandiri, Katalog + Player *Mini Quiz* / *Belajar Mandiri*, serta Modul Tugas & Antrean Penilaian Rubrik Tutor.
    - *Hasil nyata:* Alur asinkron dasar (`Materi → Kuis → Tugas`) sudah berfungsi penuh dan menghasilkan `question_attempts`.
 4. **Tahap 4 — Mesin Adaptif, *Skill Map* Siswa, Remedial & Dasbor (`Gelombang 2`):** Bangun `AdaptiveEngineService` (+ unit test), `MasteryService`, tampilan *Skill Map* Siswa, Antrean Remedial *Human-in-the-Loop* Tutor, Rapor Analisis Butir, dan Dasbor Orang Tua.
    - *Hasil nyata:* Seluruh nilai tambah *Dynamic LMS* sudah hidup dan siap dipamerkan sebagai prototipe *User Design* ke Pak Farid & dosen pembimbing!
-5. **Tahap 5 — Penguncian Auth, Impor Try Out & Finalisasi (`Gelombang 3`):** Pasang Laravel Fortify + `spatie/laravel-permission` + Policy (ganti *Dev Role Switcher*), pasang parser CSV/Excel *Try Out* setelah contoh berkas diterima, kunci rumus akhir penguasaan sesuai Bab III, lalu jalankan *Black Box Testing* & *UAT*.
+5. **Tahap 5 — Integrasi API/Try Out, Formula Final & Pengujian (`Gelombang 3`):** Pasang `ExternalQuestionSyncService` & parser CSV/Excel *Try Out* setelah dokumentasi/contoh berkas dari Konstanta diterima, kunci rumus akhir penguasaan sesuai Bab III, aktifkan Reverb bila diperlukan, lalu jalankan *Black Box Testing* & *UAT* lintas 4 peran.
 
 ---
 

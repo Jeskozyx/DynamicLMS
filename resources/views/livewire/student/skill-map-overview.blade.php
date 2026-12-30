@@ -49,9 +49,9 @@
                     </div>
                     <x-lms.button
                         variant="surface"
-                        :href="route('student.catalog', ['selectedTopic' => $prioritySkill->topic->code])"
+                        :href="route('student.practice', $prioritySkill)"
                     >
-                        <span>Lihat Soal Topik Ini</span>
+                        <span>Mulai Latihan Adaptif</span>
                         <x-lms.icon name="arrow-right" class="size-4" />
                     </x-lms.button>
                 </div>
@@ -208,12 +208,16 @@
                                         </div>
 
                                         <div class="flex shrink-0 flex-wrap items-center gap-2">
+                                            @php
+                                                $hasApprovedRemedial = $approvedRemedials->contains('skill_id', $skill->id);
+                                                $needsPriorityAction = $hasApprovedRemedial || ($mastery && $mastery->status === \App\Enums\MasteryStatus::NeedsAttention);
+                                            @endphp
                                             <x-lms.button
-                                                variant="{{ $mastery && $mastery->status === \App\Enums\MasteryStatus::NeedsAttention ? 'primary' : 'surface' }}"
+                                                variant="{{ $needsPriorityAction ? 'primary' : 'surface' }}"
                                                 size="sm"
-                                                :href="route('student.catalog', ['selectedTopic' => $topic->code])"
+                                                :href="route('student.practice', $skill)"
                                             >
-                                                <span>Lihat Bank Soal</span>
+                                                <span>{{ $hasApprovedRemedial ? 'Mulai Remedial' : 'Latih Keterampilan Ini' }}</span>
                                                 <x-lms.icon name="arrow-right" class="size-3.5" />
                                             </x-lms.button>
                                         </div>

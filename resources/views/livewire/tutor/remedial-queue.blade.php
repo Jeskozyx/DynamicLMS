@@ -6,10 +6,15 @@
                 Sistem menyarankan tindak lanjut berdasarkan riwayat jawaban siswa; tutor tetap memegang keputusan akhir (Human-in-the-Loop).
             </p>
         </div>
-        <x-lms.button variant="surface" :href="route('tutor.questions')">
-            <span>Kelola Bank Soal &amp; Q-Matrix</span>
-            <x-lms.icon name="arrow-right" class="size-4" />
-        </x-lms.button>
+        <div class="flex flex-wrap items-center gap-2">
+            <x-lms.button variant="surface" :href="route('tutor.classes')">
+                <span>Pantauan Kelas ELC</span>
+            </x-lms.button>
+            <x-lms.button variant="surface" :href="route('tutor.questions')">
+                <span>Bank Soal &amp; Q-Matrix</span>
+                <x-lms.icon name="arrow-right" class="size-4" />
+            </x-lms.button>
+        </div>
     </div>
 
     @if ($feedbackBanner)
@@ -126,6 +131,26 @@
 
                         @if ($activeDecisionId === $item->id)
                             <form wire:submit="submitDecision" class="space-y-3 border-t border-border pt-4">
+                                @if ($decisionType === 'adjusted' && $materials->isNotEmpty())
+                                    <div>
+                                        <label for="remedial-material-{{ $item->id }}" class="mb-1.5 block text-xs font-bold text-brand-navy">
+                                            Pilih Paket Materi Remedial
+                                        </label>
+                                        <select
+                                            id="remedial-material-{{ $item->id }}"
+                                            wire:model="selectedMaterialId"
+                                            class="field-input-lms"
+                                        >
+                                            <option value="">Tetap gunakan materi saran sistem</option>
+                                            @foreach ($materials as $material)
+                                                <option value="{{ $material->id }}">
+                                                    [{{ $material->topic->name }}] {{ $material->title }}
+                                                </option>
+                                            @endforeach
+                                        </select>
+                                    </div>
+                                @endif
+
                                 <div>
                                     <label for="tutor-note-{{ $item->id }}" class="mb-1.5 block text-xs font-bold text-brand-navy">
                                         @if ($decisionType === 'approved')

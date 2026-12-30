@@ -71,6 +71,131 @@
             </div>
         </section>
 
+        {{-- Accessible Inline Blade SVG Trend Chart + Table Toggle --}}
+        <x-lms.card
+            title="Bagaimana perkembangan akurasi latihan anak pada sesi terakhir?"
+            subtitle="Garis putus-putus menandai target penguasaan mandiri {{ $masteredThreshold }}%."
+        >
+            <x-slot:headerActions>
+                @if ($trendPoints->isNotEmpty())
+                    <x-lms.button variant="surface" size="sm" wire:click="toggleTrendView">
+                        <x-lms.icon :name="$showTrendTable ? 'chart-line' : 'file-text'" class="size-3.5" />
+                        <span>{{ $showTrendTable ? 'Lihat sebagai grafik' : 'Lihat sebagai tabel' }}</span>
+                    </x-lms.button>
+                @endif
+            </x-slot:headerActions>
+
+            @if ($trendPoints->isEmpty())
+                <x-lms.empty-state
+                    title="Belum ada riwayat sesi latihan untuk grafik tren"
+                    description="Grafik perkembangan nilai akan tampil otomatis setelah anak menyelesaikan minimal satu sesi latihan."
+                    icon="chart-line"
+                />
+            @elseif ($showTrendTable)
+                <div class="overflow-x-auto">
+                    <table class="w-full min-w-[28rem] border-collapse text-left text-sm">
+                        <thead>
+                            <tr class="bg-brand-navy text-xs uppercase text-white">
+                                <th class="rounded-tl-lg px-4 py-3 font-bold">Tanggal</th>
+                                <th class="px-4 py-3 font-bold">Topik / Keterampilan</th>
+                                <th class="px-4 py-3 font-bold">Benar</th>
+                                <th class="rounded-tr-lg px-4 py-3 font-bold">Akurasi</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-border">
+                            @foreach ($trendPoints as $point)
+                                <tr>
+                                    <td class="px-4 py-3 text-muted-foreground">{{ $point['label'] }}</td>
+                                    <td class="px-4 py-3 font-semibold text-brand-navy">{{ $point['skill_name'] }}</td>
+                                    <td class="px-4 py-3 tabular-nums text-muted-foreground">{{ $point['correct'] }}/{{ $point['total'] }}</td>
+                                    <td class="px-4 py-3 font-bold tabular-nums text-lms-primary-strong">{{ $point['accuracy'] }}%</td>
+                                </tr>
+                            @endforeach
+                        </tbody>
+                    </table>
+                </div>
+            @else
+                @php
+                    $polylinePoints = $trendPoints->map(static fn (array $p): string => "{$p['x']},{$p['y']}")->join(' ');
+                    $thresholdY = round(180 - ($masteredThreshold * 1.56), 1);
+                @endphp
+                <div class="w-full overflow-x-auto">
+                    <svg
+                        viewBox="0 0 600 220"
+                        class="h-auto w-full min-w-[300px]"
+                        role="img"
+                        aria-labelledby="parent-trend-title parent-trend-desc"
+                    >
+                        <title id="parent-trend-title">Grafik tren akurasi latihan {{ $activeChild->name }}</title>
+                        <desc id="parent-trend-desc">
+                            Menampilkan persentase ketepatan jawaban dari {{ $trendPoints->count() }} sesi latihan terakhir dibandingkan target {{ $masteredThreshold }} persen.
+                        </desc>
+
+                        {{-- Horizontal reference grid --}}
+                        @foreach ([0, 25, 50, 75, 100] as $tick)
+                            @php $ty = round(180 - ($tick * 1.56), 1); @endphp
+                            <line x1="48" y1="{{ $ty }}" x2="572" y2="{{ $ty }}" stroke="#D7ECEA" stroke-width="1" />
+                            <text x="40" y="{{ $ty + 4 }}" text-anchor="end" fill="#5F7282" font-size="11" font-family="Arial, sans-serif">{{ $tick }}%</text>
+                        @endforeach
+
+                        {{-- Target mastery threshold dashed line (75%) --}}
+                        <line
+                            x1="48"
+                            y1="{{ $thresholdY }}"
+                            x2="572"
+                            y2="{{ $thresholdY }}"
+                            stroke="#5F7282"
+                            stroke-width="1.5"
+                            stroke-dasharray="6 4"
+                        />
+
+                        {{-- Trend line --}}
+                        @if ($trendPoints->count() > 1)
+                            <polyline
+                                fill="none"
+                                stroke="#007F87"
+                                stroke-width="2.5"
+                                stroke-linecap="round"
+                                stroke-linejoin="round"
+                                points="{{ $polylinePoints }}"
+                            />
+                        @endif
+
+                        {{-- Data points and labels --}}
+                        @foreach ($trendPoints as $point)
+                            <g>
+                                <circle
+                                    cx="{{ $point['x'] }}"
+                                    cy="{{ $point['y'] }}"
+                                    r="5"
+                                    fill="#007F87"
+                                    stroke="#FFFFFF"
+                                    stroke-width="2"
+                                />
+                                <text
+                                    x="{{ $point['x'] }}"
+                                    y="{{ max(16, $point['y'] - 10) }}"
+                                    text-anchor="middle"
+                                    fill="#102A43"
+                                    font-size="11"
+                                    font-weight="700"
+                                    font-family="Arial, sans-serif"
+                                >{{ $point['accuracy'] }}%</text>
+                                <text
+                                    x="{{ $point['x'] }}"
+                                    y="204"
+                                    text-anchor="middle"
+                                    fill="#5F7282"
+                                    font-size="11"
+                                    font-family="Arial, sans-serif"
+                                >{{ $point['label'] }}</text>
+                            </g>
+                        @endforeach
+                    </svg>
+                </div>
+            @endif
+        </x-lms.card>
+
         {{-- Tutor approved notes & remedial guidance --}}
         @if ($approvedNotes->isNotEmpty())
             <section class="space-y-3" aria-labelledby="catatan-tutor-heading">

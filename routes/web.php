@@ -6,8 +6,11 @@ use App\Livewire\Admin\ClassroomDirectory;
 use App\Livewire\Admin\SkillMapDirectory;
 use App\Livewire\Admin\SystemOverview;
 use App\Livewire\Parent\ChildProgressDashboard;
+use App\Livewire\Student\AdaptivePracticePlayer;
+use App\Livewire\Student\ItemAnalysisReport;
 use App\Livewire\Student\QuizCatalog;
 use App\Livewire\Student\SkillMapOverview;
+use App\Livewire\Tutor\ClassDashboard;
 use App\Livewire\Tutor\QuestionBankPreview;
 use App\Livewire\Tutor\RemedialQueue;
 use Illuminate\Http\RedirectResponse;
@@ -23,11 +26,14 @@ Route::post('/dev/switch-user', DevRoleSwitchController::class)->name('dev.switc
 
 Route::prefix('siswa')->name('student.')->group(function (): void {
     Route::get('/', SkillMapOverview::class)->name('dashboard');
+    Route::get('/latihan/{skill}', AdaptivePracticePlayer::class)->name('practice');
     Route::get('/katalog-soal', QuizCatalog::class)->name('catalog');
+    Route::get('/rapor/{session?}', ItemAnalysisReport::class)->name('reports');
 });
 
 Route::prefix('tutor')->name('tutor.')->group(function (): void {
     Route::get('/', RemedialQueue::class)->name('dashboard');
+    Route::get('/kelas', ClassDashboard::class)->name('classes');
     Route::get('/bank-soal', QuestionBankPreview::class)->name('questions');
 });
 

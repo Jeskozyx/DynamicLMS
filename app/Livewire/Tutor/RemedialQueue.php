@@ -7,6 +7,7 @@ use App\Enums\MasteryStatus;
 use App\Enums\RemedialStatus;
 use App\Models\AssignmentSubmission;
 use App\Models\Classroom;
+use App\Models\LearningMaterial;
 use App\Models\RemedialRecommendation;
 use App\Models\StudentSkillMastery;
 use Illuminate\Contracts\View\View;
@@ -23,6 +24,8 @@ class RemedialQueue extends Component
 
     public string $decisionType = 'approved';
 
+    public ?int $selectedMaterialId = null;
+
     public string $tutorNote = '';
 
     public ?string $feedbackBanner = null;
@@ -38,6 +41,7 @@ class RemedialQueue extends Component
         $recommendation = RemedialRecommendation::query()->findOrFail($recommendationId);
         $this->activeDecisionId = $recommendation->id;
         $this->decisionType = $decisionType;
+        $this->selectedMaterialId = $recommendation->recommended_material_id;
         $this->tutorNote = (string) ($recommendation->tutor_note ?? '');
         $this->resetValidation();
     }
@@ -45,6 +49,7 @@ class RemedialQueue extends Component
     public function cancelDecision(): void
     {
         $this->activeDecisionId = null;
+        $this->selectedMaterialId = null;
         $this->tutorNote = '';
         $this->resetValidation();
     }
@@ -57,6 +62,7 @@ class RemedialQueue extends Component
 
         $rules = [
             'decisionType' => ['required', 'in:approved,adjusted,rejected'],
+            'selectedMaterialId' => ['nullable', 'integer', 'exists:learning_materials,id'],
             'tutorNote' => $this->decisionType === 'approved'
                 ? ['nullable', 'string', 'max:500']
                 : ['required', 'string', 'min:5', 'max:500'],
@@ -75,12 +81,14 @@ class RemedialQueue extends Component
         $recommendation->update([
             'status' => $status,
             'tutor_id' => auth()->id(),
+            'recommended_material_id' => $this->selectedMaterialId ?: $recommendation->recommended_material_id,
             'tutor_note' => trim($this->tutorNote) !== '' ? trim($this->tutorNote) : null,
             'decided_at' => Carbon::now(),
         ]);
 
         $this->feedbackBanner = "Keputusan \"{$status->label()}\" untuk {$recommendation->student->name} ({$recommendation->skill->name}) berhasil disimpan.";
         $this->activeDecisionId = null;
+        $this->selectedMaterialId = null;
         $this->tutorNote = '';
     }
 
@@ -122,12 +130,19 @@ class RemedialQueue extends Component
             ->orderByDesc('level')
             ->get();
 
+        $materials = LearningMaterial::query()
+            ->with('topic')
+            ->orderBy('topic_id')
+            ->orderBy('sort_order')
+            ->get();
+
         return view('livewire.tutor.remedial-queue', [
             'recommendations' => $recommendations,
             'pendingCount' => $pendingCount,
             'ungradedSubmissions' => $ungradedSubmissions,
             'attentionMasteries' => $attentionMasteries,
             'classrooms' => $classrooms,
+            'materials' => $materials,
         ]);
     }
 }

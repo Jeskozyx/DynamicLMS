@@ -20,12 +20,19 @@ class NavigationMenu
                         ['label' => 'Katalog Bank Soal', 'route' => 'student.catalog', 'icon' => 'book-open'],
                     ],
                 ],
+                [
+                    'group' => 'Evaluasi',
+                    'items' => [
+                        ['label' => 'Rapor & Analisis Butir', 'route' => 'student.reports', 'icon' => 'file-text'],
+                    ],
+                ],
             ],
             UserRole::Tutor => [
                 [
                     'group' => 'Intervensi',
                     'items' => [
                         ['label' => 'Antrean Remedial', 'route' => 'tutor.dashboard', 'icon' => 'clipboard-list'],
+                        ['label' => 'Pantauan Kelas ELC', 'route' => 'tutor.classes', 'icon' => 'users'],
                     ],
                 ],
                 [
