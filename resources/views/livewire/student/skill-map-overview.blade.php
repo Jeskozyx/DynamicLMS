@@ -15,48 +15,9 @@
         </x-lms.button>
     </div>
 
-    {{-- Primary decision focal point: what skill should this student practice today --}}
-    @if ($prioritySkill)
-        @php
-            $priorityMastery = $masteries->get($prioritySkill->id);
-            $priorityScore = $priorityMastery ? $priorityMastery->score : 0.0;
-        @endphp
-        <section class="rounded-panel bg-linear-to-br from-[#062E36] via-[#094750] to-[#0D6E68] p-5 text-white shadow-soft sm:p-6">
-            <div class="flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
-                <div class="max-w-2xl space-y-2">
-                    <p class="text-xs font-bold uppercase tracking-wider text-brand-yellow">
-                        Fokus Latihan Prioritas Hari Ini
-                    </p>
-                    <h2 class="text-xl font-extrabold leading-snug sm:text-2xl">
-                        {{ $prioritySkill->name }}
-                    </h2>
-                    <p class="text-sm leading-relaxed text-white/90">
-                        Topik {{ $prioritySkill->topic->name }}.
-                        @if ($priorityMastery)
-                            Skor penguasaan saat ini {{ number_format($priorityScore, 0) }}% dari {{ $priorityMastery->total_attempts }} percobaan soal (ambang tuntas {{ $masteredThreshold }}%).
-                        @else
-                            Belum ada riwayat latihan pada keterampilan ini. Mulai dari katalog soal untuk membangun profil penguasaan awal.
-                        @endif
-                    </p>
-                </div>
-
-                <div class="flex shrink-0 flex-wrap items-center gap-3">
-                    <div class="rounded-2xl border border-white/15 bg-white/10 px-4 py-3 text-center">
-                        <p class="text-xs text-white/80">Skor Saat Ini</p>
-                        <p class="mt-0.5 text-2xl font-black tabular-nums">
-                            {{ $priorityMastery ? number_format($priorityScore, 0).'%' : 'N/A' }}
-                        </p>
-                    </div>
-                    <x-lms.button
-                        variant="surface"
-                        :href="route('student.practice', $prioritySkill)"
-                    >
-                        <span>Mulai Latihan Adaptif</span>
-                        <x-lms.icon name="arrow-right" class="size-4" />
-                    </x-lms.button>
-                </div>
-            </div>
-        </section>
+    {{-- Primary decision focal point: Konstanta Pro Card (OVR + 7-Subtest Radar + Focus CTA) --}}
+    @if ($studentProfile)
+        <x-lms.student-profile-card :profile="$studentProfile" :show-practice-cta="true" />
     @endif
 
     {{-- Approved tutor remedial instructions (Human-in-the-Loop output) --}}

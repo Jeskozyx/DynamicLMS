@@ -5,6 +5,7 @@ namespace App\Livewire\Admin;
 use App\Enums\UserRole;
 use App\Models\Classroom;
 use App\Models\User;
+use App\Services\Mastery\StudentProfileService;
 use Illuminate\Contracts\View\View;
 use Livewire\Attributes\Title;
 use Livewire\Component;
@@ -16,13 +17,28 @@ class ClassroomDirectory extends Component
 
     public string $levelFilter = 'all';
 
+    public ?int $inspectedStudentId = null;
+
     public function resetFilters(): void
     {
         $this->search = '';
         $this->levelFilter = 'all';
     }
 
-    public function render(): View
+    public function inspectStudentProfile(int $studentId): void
+    {
+        abort_unless(auth()->user()?->hasRole(UserRole::Admin->value), 403);
+        User::role(UserRole::Student->value)->findOrFail($studentId);
+
+        $this->inspectedStudentId = $studentId;
+    }
+
+    public function closeStudentProfile(): void
+    {
+        $this->inspectedStudentId = null;
+    }
+
+    public function render(StudentProfileService $profileService): View
     {
         $classrooms = Classroom::query()
             ->with(['tutors', 'students'])
@@ -48,9 +64,14 @@ class ClassroomDirectory extends Component
             ->orderBy('name')
             ->get();
 
+        $inspectedStudent = $this->inspectedStudentId
+            ? User::query()->find($this->inspectedStudentId)
+            : null;
+
         return view('livewire.admin.classroom-directory', [
             'classrooms' => $classrooms,
             'parents' => $parents,
+            'inspectedProfile' => $inspectedStudent ? $profileService->buildFor($inspectedStudent) : null,
         ]);
     }
 }

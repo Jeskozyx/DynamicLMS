@@ -32,6 +32,8 @@ class SystemOverview extends Component
 
     public string $demoteMode = 'stepwise';
 
+    public bool $syncStartLevelFromProfile = false;
+
     public int $stopForRemedialWrongCount = 6;
 
     public int $masteredMinScore = 75;
@@ -71,6 +73,7 @@ class SystemOverview extends Component
             'masterAtHardStreak' => ['required', 'integer', 'min:1', 'max:10'],
             'demoteOnWrongCount' => ['required', 'integer', 'min:1', 'max:5'],
             'demoteMode' => ['required', Rule::in(['stepwise', 'direct_to_easy'])],
+            'syncStartLevelFromProfile' => ['required', 'boolean'],
             'stopForRemedialWrongCount' => ['required', 'integer', 'min:2', 'max:15'],
             'masteredMinScore' => ['required', 'integer', 'min:50', 'max:95'],
             'developingMinScore' => ['required', 'integer', 'min:20', 'max:85', 'lt:masteredMinScore'],
@@ -86,6 +89,7 @@ class SystemOverview extends Component
             'adaptive.master_at_hard_streak' => (int) $validated['masterAtHardStreak'],
             'adaptive.demote_on_wrong_count' => (int) $validated['demoteOnWrongCount'],
             'adaptive.demote_mode' => $validated['demoteMode'],
+            'adaptive.sync_start_level_from_profile' => (bool) $validated['syncStartLevelFromProfile'],
             'adaptive.stop_for_remedial_wrong_count' => (int) $validated['stopForRemedialWrongCount'],
             'mastery.mastered_min_score' => (int) $validated['masteredMinScore'],
             'mastery.developing_min_score' => (int) $validated['developingMinScore'],
@@ -114,6 +118,7 @@ class SystemOverview extends Component
         $this->masterAtHardStreak = (int) config('lms.adaptive.master_at_hard_streak', 4);
         $this->demoteOnWrongCount = (int) config('lms.adaptive.demote_on_wrong_count', 1);
         $this->demoteMode = (string) config('lms.adaptive.demote_mode', 'stepwise');
+        $this->syncStartLevelFromProfile = (bool) config('lms.adaptive.sync_start_level_from_profile', false);
         $this->stopForRemedialWrongCount = (int) config('lms.adaptive.stop_for_remedial_wrong_count', 6);
         $this->masteredMinScore = (int) config('lms.mastery.mastered_min_score', 75);
         $this->developingMinScore = (int) config('lms.mastery.developing_min_score', 50);

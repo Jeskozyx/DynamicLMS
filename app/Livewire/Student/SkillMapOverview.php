@@ -6,6 +6,7 @@ use App\Enums\MasteryStatus;
 use App\Enums\RemedialStatus;
 use App\Models\RemedialRecommendation;
 use App\Models\Subject;
+use App\Services\Mastery\StudentProfileService;
 use Illuminate\Contracts\View\View;
 use Livewire\Attributes\Title;
 use Livewire\Component;
@@ -22,7 +23,7 @@ class SkillMapOverview extends Component
         $this->statusFilter = $status;
     }
 
-    public function render(): View
+    public function render(StudentProfileService $profileService): View
     {
         $student = auth()->user();
 
@@ -79,6 +80,7 @@ class SkillMapOverview extends Component
 
         return view('livewire.student.skill-map-overview', [
             'student' => $student,
+            'studentProfile' => $student ? $profileService->buildFor($student) : null,
             'classrooms' => $classrooms,
             'subjects' => $subjects,
             'masteries' => $masteries,

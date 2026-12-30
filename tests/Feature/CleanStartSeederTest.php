@@ -60,7 +60,7 @@ class CleanStartSeederTest extends TestCase
         $this->actingAs($tutor)->get('/tutor/kelas')->assertOk();
         $this->actingAs($tutor)->get('/tutor/bank-soal')->assertOk();
 
-        $this->actingAs($student)->get('/siswa')->assertOk()->assertSee('N/A');
+        $this->actingAs($student)->get('/siswa')->assertOk()->assertSee('Overall Rating')->assertSee('Belum Diuji');
         $this->actingAs($student)->get('/siswa/katalog-soal')->assertOk()->assertSee('ELC-PM-STD-001');
         $this->actingAs($student)->get('/siswa/rapor')->assertOk();
         $this->actingAs($student)->get(route('student.practice', $skill))->assertOk();

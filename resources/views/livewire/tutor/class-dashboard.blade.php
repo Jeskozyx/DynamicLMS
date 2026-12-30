@@ -3,14 +3,34 @@
         <div>
             <h1 class="lms-page-title">Pantauan Kelas ELC</h1>
             <p class="mt-1 text-sm text-muted-foreground">
-                Matriks penguasaan siswa per unit keterampilan Q-Matrix untuk memetakan kebutuhan pendampingan kelas tanpa rekap manual.
+                Matriks penguasaan siswa per submateri Q-Matrix, inspeksi Kartu Profil Kompetensi individu, dan kendali sinkronisasi adaptif A2.
             </p>
         </div>
-        <x-lms.button variant="surface" :href="route('tutor.dashboard')">
-            <x-lms.icon name="chevron-left" class="size-4" />
-            <span>Kembali ke Antrean Remedial</span>
-        </x-lms.button>
+        <div class="flex flex-wrap items-center gap-2">
+            <button
+                type="button"
+                role="switch"
+                aria-checked="{{ $syncEnabled ? 'true' : 'false' }}"
+                wire:click="toggleProfileSync"
+                class="inline-flex min-h-11 items-center gap-2.5 rounded-full border px-4 text-xs font-bold transition-colors {{ $syncEnabled ? 'border-lms-primary bg-lms-primary-soft text-lms-primary-strong' : 'border-border bg-white text-brand-navy hover:border-lms-primary' }}"
+            >
+                <span class="inline-flex size-2.5 rounded-full {{ $syncEnabled ? 'bg-lms-primary' : 'bg-muted-foreground/50' }}" aria-hidden="true"></span>
+                <span>Sinkron Profil &rarr; Adaptif (A2): {{ $syncEnabled ? 'Aktif' : 'Nonaktif' }}</span>
+            </button>
+            <x-lms.button variant="surface" :href="route('tutor.dashboard')">
+                <x-lms.icon name="chevron-left" class="size-4" />
+                <span>Kembali ke Antrean Remedial</span>
+            </x-lms.button>
+        </div>
     </div>
+
+    @if ($statusBanner)
+        <div role="status" aria-live="polite">
+            <x-lms.alert variant="success" title="Pengaturan Sinkronisasi A2 Diperbarui">
+                {{ $statusBanner }}
+            </x-lms.alert>
+        </div>
+    @endif
 
     {{-- Classroom & Materi filter bar --}}
     <div class="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
@@ -138,7 +158,7 @@
                                         {{ $skill->code }}
                                     </th>
                                 @endforeach
-                                <th class="rounded-tr-lg px-4 py-3 font-bold">Sesi Terakhir</th>
+                                <th class="rounded-tr-lg px-4 py-3 font-bold">Profil &amp; Rapor</th>
                             </tr>
                         </thead>
                         <tbody class="divide-y divide-border">
@@ -175,17 +195,25 @@
                                     @endforeach
 
                                     <td class="px-4 py-3">
-                                        @if ($latestSession)
-                                            <a
-                                                href="{{ route('student.reports', ['session' => $latestSession->id]) }}"
-                                                class="inline-flex min-h-9 items-center gap-1 rounded-lg border border-border bg-white px-3 py-1.5 text-xs font-bold text-lms-primary-strong hover:border-lms-primary hover:bg-lms-primary-soft/50"
+                                        <div class="flex flex-wrap items-center gap-1.5">
+                                            <button
+                                                type="button"
+                                                wire:click="inspectStudentProfile({{ $student->id }})"
+                                                class="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-lms-primary/40 bg-lms-primary-soft/60 px-3 py-1.5 text-xs font-bold text-lms-primary-strong hover:border-lms-primary hover:bg-lms-primary-soft"
                                             >
-                                                <span>Buka Rapor</span>
-                                                <x-lms.icon name="arrow-right" class="size-3.5" />
-                                            </a>
-                                        @else
-                                            <span class="text-xs text-muted-foreground">Belum ada sesi</span>
-                                        @endif
+                                                <x-lms.icon name="target" class="size-3.5" />
+                                                <span>Kartu Profil</span>
+                                            </button>
+                                            @if ($latestSession)
+                                                <a
+                                                    href="{{ route('student.reports', ['session' => $latestSession->id]) }}"
+                                                    class="inline-flex min-h-11 items-center gap-1 rounded-lg border border-border bg-white px-3 py-1.5 text-xs font-bold text-brand-navy hover:border-lms-primary hover:text-lms-primary-strong"
+                                                >
+                                                    <span>Rapor</span>
+                                                    <x-lms.icon name="arrow-right" class="size-3.5" />
+                                                </a>
+                                            @endif
+                                        </div>
                                     </td>
                                 </tr>
                             @endforeach
@@ -195,4 +223,53 @@
             @endif
         </x-lms.card>
     @endif
+
+    {{-- Native <dialog> modal displaying the FIFA/PES Konstanta Pro Card for Tutor inspection --}}
+    <dialog
+        id="tutor-student-profile-dialog"
+        wire:ignore.self
+        closedby="any"
+        aria-labelledby="tutor-profile-dialog-title"
+        class="lms-modal-dialog lms-modal-dialog-wide"
+        x-data="{ open: @entangle('inspectedStudentId') }"
+        x-effect="
+            if (open) {
+                if (!$el.open) { $el.showModal(); }
+            } else if ($el.open) {
+                $el.close();
+            }
+        "
+        x-on:close="if (open) { $wire.closeStudentProfile(); }"
+    >
+        @if ($inspectedProfile)
+            <div class="flex items-center justify-between gap-3 border-b border-border px-5 py-4 sm:px-6">
+                <div>
+                    <p class="text-xs font-bold uppercase tracking-wider text-lms-primary-strong">
+                        Kartu Profil Kompetensi Siswa Binaan
+                    </p>
+                    <h2 id="tutor-profile-dialog-title" class="text-base font-extrabold text-brand-navy sm:text-lg">
+                        {{ $inspectedProfile['student']->name }} &middot; {{ $inspectedProfile['classroom_label'] }}
+                    </h2>
+                </div>
+                <button
+                    type="button"
+                    wire:click="closeStudentProfile"
+                    aria-label="Tutup kartu profil siswa"
+                    class="inline-flex size-11 shrink-0 items-center justify-center rounded-xl border border-border bg-white text-brand-navy hover:border-lms-primary hover:text-lms-primary-strong"
+                >
+                    <x-lms.icon name="x" class="size-4" />
+                </button>
+            </div>
+
+            <div class="overflow-y-auto bg-lms-canvas p-4 sm:p-6">
+                <x-lms.student-profile-card :profile="$inspectedProfile" :show-practice-cta="false" />
+            </div>
+
+            <div class="flex justify-end border-t border-border bg-brand-off-white px-5 py-3.5 sm:px-6">
+                <x-lms.button type="button" variant="surface" size="sm" wire:click="closeStudentProfile">
+                    Tutup
+                </x-lms.button>
+            </div>
+        @endif
+    </dialog>
 </div>

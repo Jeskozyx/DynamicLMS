@@ -343,9 +343,22 @@
                     >
                         <p class="font-semibold">{{ $lastFeedback['transition_reason'] }}</p>
                         @if ($lastFeedback['mastery_score'] !== null)
-                            <p class="mt-1 text-xs">
-                                Skor penguasaan keterampilan diperbarui menjadi
-                                <strong class="tabular-nums">{{ number_format((float) $lastFeedback['mastery_score'], 0) }}%</strong>.
+                            @php
+                                $newScore = (int) round((float) $lastFeedback['mastery_score']);
+                                $prevScore = $lastFeedback['previous_mastery_score'] !== null ? (int) round((float) $lastFeedback['previous_mastery_score']) : null;
+                                $delta = $prevScore !== null ? ($newScore - $prevScore) : null;
+                            @endphp
+                            <p class="mt-1.5 flex flex-wrap items-center gap-1.5 text-xs">
+                                <span>Patch Rating <strong class="font-mono">{{ $skill->code }}</strong>:</span>
+                                @if ($prevScore !== null)
+                                    <span class="tabular-nums">{{ $prevScore }} &rarr;</span>
+                                @endif
+                                <strong class="tabular-nums">{{ $newScore }}</strong>
+                                @if ($delta !== null && $delta !== 0)
+                                    <span class="rounded-full px-2 py-0.5 font-extrabold tabular-nums {{ $delta > 0 ? 'bg-lms-primary-soft text-lms-primary-strong' : 'bg-priority-bg text-priority-text' }}">
+                                        {{ $delta > 0 ? '+'.$delta : $delta }}
+                                    </span>
+                                @endif
                             </p>
                         @endif
                     </x-lms.alert>

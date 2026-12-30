@@ -126,6 +126,12 @@
                     </dd>
                 </div>
                 <div class="flex items-center justify-between gap-2 py-2">
+                    <dt class="text-muted-foreground">Sinkron Profil &rarr; Level Awal</dt>
+                    <dd class="font-bold {{ ($adaptiveConfig['sync_start_level_from_profile'] ?? false) ? 'text-lms-primary-strong' : 'text-brand-navy' }}">
+                        {{ ($adaptiveConfig['sync_start_level_from_profile'] ?? false) ? 'Aktif (Otomatis)' : 'Nonaktif (Statis)' }}
+                    </dd>
+                </div>
+                <div class="flex items-center justify-between gap-2 py-2">
                     <dt class="text-muted-foreground">Batas Stop</dt>
                     <dd class="font-bold tabular-nums text-priority-text">{{ $adaptiveConfig['stop_for_remedial_wrong_count'] }}x total salah</dd>
                 </div>
@@ -207,7 +213,7 @@
                 {{-- Live 1-line readable summary --}}
                 <div class="rounded-xl border border-lms-primary/30 bg-lms-primary-soft/55 px-3.5 py-2.5 text-xs leading-relaxed text-brand-navy">
                     <span class="font-extrabold text-lms-primary-strong">Alur Aktif:</span>
-                    Mulai <strong>{{ $levelLabel($initialLevel) }}</strong> &middot;
+                    Mulai <strong>{{ $levelLabel($initialLevel) }}</strong>{{ $syncStartLevelFromProfile ? ' (sesi lanjut ikut profil)' : '' }} &middot;
                     <strong>{{ $promoteToMediumStreak }}x</strong> benar (Mudah&rarr;Sedang) &middot;
                     <strong>{{ $promoteToHardStreak }}x</strong> benar (Sedang&rarr;Sulit) &middot;
                     <strong>{{ $masterAtHardStreak }}x</strong> benar di Sulit = Tuntas &middot;
@@ -288,6 +294,27 @@
                         </label>
                     </div>
                 </fieldset>
+
+                {{-- A2 Bidirectional Profile Sync toggle --}}
+                <label
+                    for="rule-sync-start-level"
+                    class="flex min-h-12 items-start gap-3 rounded-xl border-[1.5px] p-3.5 text-xs transition-colors {{ $syncStartLevelFromProfile ? 'border-lms-primary bg-lms-primary-soft/55' : 'border-border bg-brand-off-white hover:border-lms-primary/60' }}"
+                >
+                    <input
+                        id="rule-sync-start-level"
+                        type="checkbox"
+                        wire:model.live="syncStartLevelFromProfile"
+                        class="mt-0.5 size-4 shrink-0 rounded accent-lms-primary"
+                    >
+                    <span>
+                        <span class="block font-extrabold text-brand-navy">
+                            Sinkronkan Level Awal dari Profil Siswa (Fitur A2)
+                        </span>
+                        <span class="mt-0.5 block leading-relaxed text-muted-foreground">
+                            Sesi pertama tetap mulai di Level Awal; sesi lanjutan otomatis menyesuaikan rating siswa (Sudah Dikuasai &rarr; Sulit, Berkembang &rarr; Sedang, Perlu Perhatian &rarr; Mudah).
+                        </span>
+                    </span>
+                </label>
 
                 {{-- Numeric transition thresholds --}}
                 <div class="grid gap-3.5 sm:grid-cols-2">

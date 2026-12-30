@@ -20,6 +20,7 @@ class LmsSettingsService
         'adaptive.master_at_hard_streak' => 'int',
         'adaptive.demote_on_wrong_count' => 'int',
         'adaptive.demote_mode' => 'string',
+        'adaptive.sync_start_level_from_profile' => 'bool',
         'adaptive.stop_for_remedial_wrong_count' => 'int',
         'mastery.mastered_min_score' => 'int',
         'mastery.developing_min_score' => 'int',

@@ -8,6 +8,8 @@ use App\Models\Classroom;
 use App\Models\Skill;
 use App\Models\Subject;
 use App\Models\User;
+use App\Services\Mastery\StudentProfileService;
+use App\Services\Settings\LmsSettingsService;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Facades\Gate;
 use Livewire\Attributes\Title;
@@ -23,6 +25,10 @@ class ClassDashboard extends Component
     public string $search = '';
 
     public bool $onlyNeedsAttention = false;
+
+    public ?int $inspectedStudentId = null;
+
+    public ?string $statusBanner = null;
 
     public function selectClassroom(int $classroomId): void
     {
@@ -40,7 +46,45 @@ class ClassDashboard extends Component
         $this->onlyNeedsAttention = false;
     }
 
-    public function render(): View
+    public function inspectStudentProfile(int $studentId): void
+    {
+        /** @var User|null $viewer */
+        $viewer = auth()->user();
+        abort_if($viewer === null, 403);
+
+        if (! $viewer->hasRole(UserRole::Admin->value)) {
+            $canInspect = Classroom::query()
+                ->whereHas('tutors', static fn ($q) => $q->where('users.id', $viewer->id))
+                ->whereHas('students', static fn ($q) => $q->where('users.id', $studentId))
+                ->exists();
+            abort_unless($canInspect, 403);
+        }
+
+        $this->inspectedStudentId = $studentId;
+    }
+
+    public function closeStudentProfile(): void
+    {
+        $this->inspectedStudentId = null;
+    }
+
+    public function toggleProfileSync(LmsSettingsService $settings): void
+    {
+        /** @var User|null $viewer */
+        $viewer = auth()->user();
+        abort_unless($viewer !== null && $viewer->hasAnyRole([UserRole::Tutor->value, UserRole::Admin->value]), 403);
+
+        $nextState = ! (bool) config('lms.adaptive.sync_start_level_from_profile', false);
+        $settings->saveMany([
+            'adaptive.sync_start_level_from_profile' => $nextState,
+        ]);
+
+        $this->statusBanner = $nextState
+            ? 'Sinkronisasi A2 diaktifkan: sesi latihan lanjutan siswa otomatis menyesuaikan level awal dari rating profilnya.'
+            : 'Sinkronisasi A2 dinonaktifkan: semua sesi latihan kembali dimulai dari level awal standar.';
+    }
+
+    public function render(StudentProfileService $profileService): View
     {
         /** @var User|null $user */
         $user = auth()->user();
@@ -142,6 +186,10 @@ class ClassDashboard extends Component
             })->values();
         }
 
+        $inspectedStudent = $this->inspectedStudentId
+            ? User::query()->find($this->inspectedStudentId)
+            : null;
+
         return view('livewire.tutor.class-dashboard', [
             'classrooms' => $classrooms,
             'activeClassroom' => $activeClassroom,
@@ -150,6 +198,8 @@ class ClassDashboard extends Component
             'students' => $students,
             'skillAverages' => $skillAverages,
             'masteredThreshold' => (int) config('lms.mastery.mastered_min_score', 75),
+            'syncEnabled' => (bool) config('lms.adaptive.sync_start_level_from_profile', false),
+            'inspectedProfile' => $inspectedStudent ? $profileService->buildFor($inspectedStudent) : null,
         ]);
     }
 }

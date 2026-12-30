@@ -75,9 +75,19 @@
                             </p>
                             <ul class="mt-2 divide-y divide-border">
                                 @forelse ($classroom->students as $student)
-                                    <li class="flex items-center justify-between gap-2 py-2 first:pt-0 last:pb-0">
-                                        <span class="font-semibold text-brand-navy">{{ $student->name }}</span>
-                                        <span class="font-mono text-xs text-muted-foreground">{{ $student->student_code ?? '-' }}</span>
+                                    <li class="flex flex-wrap items-center justify-between gap-2 py-2 first:pt-0 last:pb-0">
+                                        <div>
+                                            <span class="block font-semibold text-brand-navy">{{ $student->name }}</span>
+                                            <span class="font-mono text-xs text-muted-foreground">{{ $student->student_code ?? '-' }}</span>
+                                        </div>
+                                        <button
+                                            type="button"
+                                            wire:click="inspectStudentProfile({{ $student->id }})"
+                                            class="inline-flex min-h-11 items-center gap-1.5 rounded-full border border-border bg-brand-off-white px-3.5 text-xs font-bold text-lms-primary-strong transition-colors hover:border-lms-primary hover:bg-lms-primary-soft"
+                                        >
+                                            <x-lms.icon name="target" class="size-3.5" />
+                                            <span>Kartu Profil</span>
+                                        </button>
                                     </li>
                                 @empty
                                     <li class="py-2 text-muted-foreground">Belum ada siswa di kelas ini.</li>
@@ -126,4 +136,53 @@
             </table>
         </div>
     </x-lms.card>
+
+    {{-- Native <dialog> modal displaying the FIFA/PES Konstanta Pro Card for Admin inspection --}}
+    <dialog
+        id="admin-student-profile-dialog"
+        wire:ignore.self
+        closedby="any"
+        aria-labelledby="admin-profile-dialog-title"
+        class="lms-modal-dialog lms-modal-dialog-wide"
+        x-data="{ open: @entangle('inspectedStudentId') }"
+        x-effect="
+            if (open) {
+                if (!$el.open) { $el.showModal(); }
+            } else if ($el.open) {
+                $el.close();
+            }
+        "
+        x-on:close="if (open) { $wire.closeStudentProfile(); }"
+    >
+        @if ($inspectedProfile)
+            <div class="flex items-center justify-between gap-3 border-b border-border px-5 py-4 sm:px-6">
+                <div>
+                    <p class="text-xs font-bold uppercase tracking-wider text-lms-primary-strong">
+                        Inspeksi Profil Kompetensi Individu
+                    </p>
+                    <h2 id="admin-profile-dialog-title" class="text-base font-extrabold text-brand-navy sm:text-lg">
+                        Kartu Profil {{ $inspectedProfile['student']->name }}
+                    </h2>
+                </div>
+                <button
+                    type="button"
+                    wire:click="closeStudentProfile"
+                    aria-label="Tutup kartu profil siswa"
+                    class="inline-flex size-11 shrink-0 items-center justify-center rounded-xl border border-border bg-white text-brand-navy hover:border-lms-primary hover:text-lms-primary-strong"
+                >
+                    <x-lms.icon name="x" class="size-4" />
+                </button>
+            </div>
+
+            <div class="overflow-y-auto bg-lms-canvas p-4 sm:p-6">
+                <x-lms.student-profile-card :profile="$inspectedProfile" :show-practice-cta="false" />
+            </div>
+
+            <div class="flex justify-end border-t border-border bg-brand-off-white px-5 py-3.5 sm:px-6">
+                <x-lms.button type="button" variant="surface" size="sm" wire:click="closeStudentProfile">
+                    Tutup
+                </x-lms.button>
+            </div>
+        @endif
+    </dialog>
 </div>

@@ -24,6 +24,19 @@ class MasteryService
         $result = $this->calculator->calculate($attempts);
         $lastAttempt = $attempts->last();
 
+        $existing = StudentSkillMastery::query()
+            ->where('student_id', $student->id)
+            ->where('skill_id', $skill->id)
+            ->first();
+
+        $previousScore = $existing !== null ? (float) $existing->score : null;
+        $scoreDelta = $previousScore !== null ? round($result['score'] - $previousScore, 2) : null;
+
+        $meta = array_merge($result['meta'], [
+            'previous_score' => $previousScore,
+            'score_delta' => $scoreDelta,
+        ]);
+
         return StudentSkillMastery::query()->updateOrCreate(
             [
                 'student_id' => $student->id,
@@ -34,7 +47,7 @@ class MasteryService
                 'status' => $result['status'],
                 'total_attempts' => $result['total_attempts'],
                 'last_assessed_at' => $lastAttempt?->answered_at,
-                'calculation_meta_json' => $result['meta'],
+                'calculation_meta_json' => $meta,
             ]
         );
     }

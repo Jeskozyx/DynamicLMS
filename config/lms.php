@@ -8,6 +8,7 @@ return [
         'master_at_hard_streak' => 4,
         'demote_on_wrong_count' => 1,
         'demote_mode' => 'stepwise',
+        'sync_start_level_from_profile' => false,
         'stop_for_remedial_wrong_count' => 6,
         'allow_skip' => false,
         'default_time_limit_seconds' => 90,

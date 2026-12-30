@@ -208,6 +208,8 @@ class AdaptivePracticePlayer extends Component
             'transition_reason' => (string) $result['transition_reason'],
             'remedial_created' => (bool) $result['remedial_created'],
             'mastery_score' => $result['mastery']?->score,
+            'previous_mastery_score' => $result['previous_mastery_score'] ?? null,
+            'mastery_delta' => $result['mastery_delta'] ?? null,
             'mastery_status' => $result['mastery']?->status?->value,
         ];
     }

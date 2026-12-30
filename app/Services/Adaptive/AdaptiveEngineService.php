@@ -43,6 +43,21 @@ class AdaptiveEngineService
 
         $initialLevel = DifficultyLevel::from((string) config('lms.adaptive.initial_level', 'medium'));
 
+        if ((bool) config('lms.adaptive.sync_start_level_from_profile', false)) {
+            $mastery = StudentSkillMastery::query()
+                ->where('student_id', $student->id)
+                ->where('skill_id', $skill->id)
+                ->first();
+
+            if ($mastery !== null && $mastery->total_attempts > 0) {
+                $initialLevel = match ($mastery->status) {
+                    MasteryStatus::Mastered => DifficultyLevel::Hard,
+                    MasteryStatus::Developing => DifficultyLevel::Medium,
+                    MasteryStatus::NeedsAttention => DifficultyLevel::Easy,
+                };
+            }
+        }
+
         return PracticeSession::query()->create([
             'student_id' => $student->id,
             'skill_id' => $skill->id,
@@ -262,6 +277,8 @@ class AdaptiveEngineService
                 $remedialCreated = $this->createPendingRemedialIfTriggered($session, $primarySkill, $mastery, $totalWrong);
             }
 
+            $meta = is_array($mastery?->calculation_meta_json) ? $mastery->calculation_meta_json : [];
+
             return [
                 'attempt' => $attempt,
                 'is_correct' => $isCorrect,
@@ -271,6 +288,8 @@ class AdaptiveEngineService
                 'session_status' => $newStatus,
                 'transition_reason' => $transitionReason,
                 'mastery' => $mastery,
+                'previous_mastery_score' => isset($meta['previous_score']) ? (float) $meta['previous_score'] : null,
+                'mastery_delta' => isset($meta['score_delta']) ? (float) $meta['score_delta'] : null,
                 'streak_at_level' => $streakAtLevel,
                 'total_wrong' => $totalWrong,
                 'remedial_created' => $remedialCreated,
