@@ -18,12 +18,12 @@
     $scenarioHints = [
         'admin@konstanta.test' => 'Kelola ELC',
         'tutor@konstanta.test' => '12 ELC A',
-        'ortu@konstanta.test' => 'Ortu Siswa 2',
-        'siswa1@konstanta.test' => 'Unggul',
-        'siswa2@konstanta.test' => 'Remedial',
-        'siswa3@konstanta.test' => 'Berkembang',
-        'siswa4@konstanta.test' => 'Empty State',
-        'siswa5@konstanta.test' => 'Tugas Campur',
+        'ortu@konstanta.test' => 'Ortu Bima',
+        'siswa1@konstanta.test' => 'Nadia Kusuma',
+        'siswa2@konstanta.test' => 'Bima (Anak Ortu)',
+        'siswa3@konstanta.test' => 'Rani Puspita',
+        'siswa4@konstanta.test' => 'Galih Saputra',
+        'siswa5@konstanta.test' => 'Aulia Rahma',
     ];
 @endphp
 
