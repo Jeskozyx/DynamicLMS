@@ -73,9 +73,25 @@
 
     {{-- Q-Matrix reserve readiness per skill with direct per-difficulty create links --}}
     <x-lms.card
-        title="Kecukupan Cadangan Soal per Keterampilan (Q-Matrix)"
-        subtitle="Target minimal cadangan adalah {{ $minReserve }} soal per level. Klik tombol + di kolom Mudah, Sedang, atau Sulit untuk langsung menambah soal di level tersebut."
+        title="Kecukupan Cadangan Soal per Submateri (Q-Matrix)"
+        subtitle="Target minimal {{ $minReserve }} soal per level. Pilih Materi UTBK-SNBT di kanan untuk melihat seluruh {{ $totalSkillCount }} submateri dan menambah soal langsung per level."
     >
+        <x-slot:headerActions>
+            <div class="w-full sm:w-64">
+                <label for="coverage-topic-filter" class="sr-only">Filter materi cakupan Q-Matrix</label>
+                <select id="coverage-topic-filter" wire:model.live="coverageTopicFilter" class="field-input-lms">
+                    <option value="with_questions">Submateri Berisi Soal</option>
+                    <option value="all">Semua Submateri ({{ $totalSkillCount }})</option>
+                    @foreach ($subjects as $subject)
+                        <optgroup label="{{ $subject->name }}">
+                            @foreach ($subject->topics as $topic)
+                                <option value="{{ $topic->code }}">{{ $topic->code }} - {{ $topic->name }} ({{ $topic->skills_count }})</option>
+                            @endforeach
+                        </optgroup>
+                    @endforeach
+                </select>
+            </div>
+        </x-slot:headerActions>
         <div class="overflow-x-auto">
             <table class="w-full min-w-[42rem] border-collapse text-left text-sm">
                 <thead>
@@ -176,11 +192,15 @@
                     >
                 </div>
                 <div>
-                    <label for="tutor-topic-filter" class="mb-1 block text-xs font-bold text-brand-navy">Topik</label>
+                    <label for="tutor-topic-filter" class="mb-1 block text-xs font-bold text-brand-navy">Materi (Subtes)</label>
                     <select id="tutor-topic-filter" wire:model.live="topicFilter" class="field-input-lms">
-                        <option value="all">Semua Topik</option>
-                        @foreach ($topics as $topic)
-                            <option value="{{ $topic->code }}">{{ $topic->name }}</option>
+                        <option value="all">Semua Materi</option>
+                        @foreach ($subjects as $subject)
+                            <optgroup label="{{ $subject->name }}">
+                                @foreach ($subject->topics as $topic)
+                                    <option value="{{ $topic->code }}">{{ $topic->code }} - {{ $topic->name }}</option>
+                                @endforeach
+                            </optgroup>
                         @endforeach
                     </select>
                 </div>

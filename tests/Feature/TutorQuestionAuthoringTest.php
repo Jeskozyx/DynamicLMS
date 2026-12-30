@@ -42,7 +42,7 @@ class TutorQuestionAuthoringTest extends TestCase
         $this->actingAs($parent)->get(route('tutor.questions.create'))->assertForbidden();
         $this->actingAs($parent)->get(route('tutor.questions.template'))->assertForbidden();
 
-        $this->actingAs($tutor)->get(route('tutor.questions.create'))->assertOk()->assertSee('Buat Soal Baru per Tingkat Kesulitan');
+        $this->actingAs($tutor)->get(route('tutor.questions.create'))->assertOk()->assertSee('Buat Soal Baru per Materi');
         $this->actingAs($admin)->get(route('tutor.questions.create'))->assertOk();
     }
 
@@ -74,12 +74,17 @@ class TutorQuestionAuthoringTest extends TestCase
 
         $this->assertSame($beforeCount + 3, Question::query()->count());
         $this->assertDatabaseHas('questions', [
-            'external_id' => 'TUTOR-MUDAH-001',
+            'external_id' => 'ELC-PU-SBK-001',
             'source' => QuestionSource::Local->value,
             'difficulty' => DifficultyLevel::Easy->value,
         ]);
         $this->assertDatabaseHas('questions', [
-            'external_id' => 'TUTOR-SULIT-001',
+            'external_id' => 'ELC-PK-ALJ-007',
+            'source' => QuestionSource::Local->value,
+            'difficulty' => DifficultyLevel::Medium->value,
+        ]);
+        $this->assertDatabaseHas('questions', [
+            'external_id' => 'ELC-PM-STD-009',
             'source' => QuestionSource::Local->value,
             'difficulty' => DifficultyLevel::Hard->value,
             'type' => QuestionType::TrueFalseMatrix->value,
@@ -89,22 +94,23 @@ class TutorQuestionAuthoringTest extends TestCase
     public function test_tutor_can_create_edit_and_delete_local_questions_using_templates(): void
     {
         $tutor = User::query()->where('email', 'tutor@konstanta.test')->firstOrFail();
-        $statSkill = Skill::query()->where('code', 'MAT-STAT-01')->firstOrFail();
-        $statSkill2 = Skill::query()->where('code', 'MAT-STAT-02')->firstOrFail();
+        $statSkill = Skill::query()->where('code', 'PM-STD')->firstOrFail();
+        $statSkill2 = Skill::query()->where('code', 'PK-STP')->firstOrFail();
 
         Livewire::actingAs($tutor)
             ->test(QuestionForm::class)
+            ->set('selectedTopicId', $statSkill->topic_id)
             ->set('primarySkillId', $statSkill->id)
+            ->assertSet('externalId', 'ELC-PM-STD-009')
             ->set('secondarySkillIds', [$statSkill2->id])
             ->call('applyTemplate', 'easy_mcq')
-            ->set('externalId', 'UJI-TUTOR-01')
             ->set('stem', 'Berapakah titik tengah dari kelas interval 71 sampai 80?')
             ->set('options.2.content', '75,5')
             ->call('save', false)
             ->assertHasNoErrors()
             ->assertRedirect(route('tutor.questions'));
 
-        $created = Question::query()->where('external_id', 'UJI-TUTOR-01')->with(['options', 'skills'])->firstOrFail();
+        $created = Question::query()->where('external_id', 'ELC-PM-STD-009')->with(['options', 'skills'])->firstOrFail();
         $this->assertSame(QuestionSource::Local, $created->source);
         $this->assertSame(DifficultyLevel::Easy, $created->difficulty);
         $this->assertSame(QuestionType::Mcq, $created->type);
@@ -147,21 +153,20 @@ class TutorQuestionAuthoringTest extends TestCase
     {
         $tutor = User::query()->where('email', 'tutor@konstanta.test')->firstOrFail();
         $student = User::query()->where('email', 'siswa2@konstanta.test')->firstOrFail();
-        $skill = Skill::query()->where('code', 'MAT-SPLTV-01')->firstOrFail();
-
-        // Deactivate existing medium questions on this skill so the newly authored medium question is served first.
-        Question::query()->where('difficulty', DifficultyLevel::Medium->value)->update(['is_active' => false]);
+        $skill = Skill::query()->where('code', 'PU-SBK')->firstOrFail();
 
         Livewire::actingAs($tutor)
             ->test(QuestionForm::class)
+            ->set('selectedTopicId', $skill->topic_id)
             ->set('primarySkillId', $skill->id)
+            ->assertSet('externalId', 'ELC-PU-SBK-001')
             ->call('applyTemplate', 'medium_mcq')
-            ->set('externalId', 'TUTOR-LIVE-MED-01')
-            ->set('stem', 'Jika x + y + z = 12 dan x + y = 7, berapakah nilai z?')
-            ->set('options.1.content', '5')
+            ->set('stem', 'Jika semua siswa ELC rajin berlatih dan Bima siswa ELC, maka?')
+            ->set('options.1.content', 'Bima rajin berlatih.')
             ->call('save', true)
             ->assertHasNoErrors()
-            ->assertSee('TUTOR-LIVE-MED-01')
+            ->assertSee('ELC-PU-SBK-001')
+            ->assertSet('externalId', 'ELC-PU-SBK-002')
             ->assertSet('stem', '')
             ->assertSet('difficulty', 'medium');
 
@@ -170,7 +175,7 @@ class TutorQuestionAuthoringTest extends TestCase
         $next = $engine->nextQuestion($session);
 
         $this->assertNotNull($next);
-        $this->assertSame('TUTOR-LIVE-MED-01', $next->external_id);
+        $this->assertSame('ELC-PU-SBK-001', $next->external_id);
         $this->assertTrue($engine->evaluateAnswer($next, 'B'));
         $this->assertFalse($engine->evaluateAnswer($next, 'A'));
     }

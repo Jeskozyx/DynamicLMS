@@ -37,12 +37,12 @@ class LmsCoreSeeder extends Seeder
         $siswa5 = User::query()->where('email', 'siswa5@konstanta.test')->firstOrFail();
 
         $skills = Skill::query()->get()->keyBy('code');
-        $skillStat01 = $skills->get('MAT-STAT-01');
-        $skillStat02 = $skills->get('MAT-STAT-02');
-        $skillBrsd01 = $skills->get('MAT-BRSD-01');
-        $skillBrsd02 = $skills->get('MAT-BRSD-02');
-        $skillSpltv01 = $skills->get('MAT-SPLTV-01');
-        $skillSpltv02 = $skills->get('MAT-SPLTV-02');
+        $skillStat01 = $skills->get('PM-STD');
+        $skillStat02 = $skills->get('PK-STP');
+        $skillBrsd01 = $skills->get('PM-BDR');
+        $skillBrsd02 = $skills->get('PK-GEO');
+        $skillSpltv01 = $skills->get('PM-PPT');
+        $skillSpltv02 = $skills->get('PK-ALJ');
 
         $materialStat = LearningMaterial::query()->where('skill_id', $skillStat01->id)->firstOrFail();
         $materialBrsd = LearningMaterial::query()->where('skill_id', $skillBrsd02->id)->firstOrFail();

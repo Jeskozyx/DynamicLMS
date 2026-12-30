@@ -33,7 +33,7 @@ class AdminAdaptiveRulesTest extends TestCase
     {
         $admin = User::query()->where('email', 'admin@konstanta.test')->firstOrFail();
         $student = User::query()->where('email', 'siswa2@konstanta.test')->firstOrFail();
-        $skill = Skill::query()->where('code', 'MAT-STAT-01')->firstOrFail();
+        $skill = Skill::query()->where('code', 'PM-STD')->firstOrFail();
 
         Livewire::actingAs($admin)
             ->test(SystemOverview::class)

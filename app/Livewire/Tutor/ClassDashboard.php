@@ -6,6 +6,7 @@ use App\Enums\MasteryStatus;
 use App\Enums\UserRole;
 use App\Models\Classroom;
 use App\Models\Skill;
+use App\Models\Subject;
 use App\Models\User;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Facades\Gate;
@@ -16,6 +17,8 @@ use Livewire\Component;
 class ClassDashboard extends Component
 {
     public ?int $selectedClassroomId = null;
+
+    public string $selectedTopicCode = 'with_questions';
 
     public string $search = '';
 
@@ -64,9 +67,28 @@ class ClassDashboard extends Component
             $this->selectedClassroomId = $activeClassroom->id;
         }
 
+        $subjects = Subject::query()
+            ->with(['topics' => static fn ($query) => $query->withCount('skills')->orderBy('sort_order')])
+            ->orderBy('id')
+            ->get();
+
         $skills = Skill::query()
             ->with('topic')
-            ->orderBy('code')
+            ->when($this->selectedTopicCode === 'with_questions', static function ($query): void {
+                $query->where(static function ($sub): void {
+                    $sub->has('questions')->orHas('studentMasteries');
+                });
+            })
+            ->when(
+                ! in_array($this->selectedTopicCode, ['all', 'with_questions'], true),
+                function ($query): void {
+                    $query->whereHas('topic', function ($sub): void {
+                        $sub->where('topics.code', $this->selectedTopicCode);
+                    });
+                }
+            )
+            ->orderBy('topic_id')
+            ->orderBy('sort_order')
             ->get();
 
         $students = collect();
@@ -123,6 +145,7 @@ class ClassDashboard extends Component
         return view('livewire.tutor.class-dashboard', [
             'classrooms' => $classrooms,
             'activeClassroom' => $activeClassroom,
+            'subjects' => $subjects,
             'skills' => $skills,
             'students' => $students,
             'skillAverages' => $skillAverages,

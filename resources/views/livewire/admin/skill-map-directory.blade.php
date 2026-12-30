@@ -3,16 +3,37 @@
         <div>
             <h1 class="lms-page-title">Struktur Kurikulum dan Skill Map</h1>
             <p class="mt-1 text-sm text-muted-foreground">
-                Hierarki 3 tingkat (Mata Pelajaran, Topik, Unit Keterampilan), relasi prasyarat, serta sebaran bank soal per level kesulitan.
+                Hierarki 3 tingkat UTBK-SNBT 2026 (Kelompok Tes, 7 Materi, 51 Submateri), relasi prasyarat, serta sebaran bank soal per level kesulitan.
             </p>
         </div>
-        <x-lms.button variant="surface" :href="route('admin.dashboard')">
-            <x-lms.icon name="chevron-left" class="size-4" />
-            <span>Kembali ke Ringkasan</span>
-        </x-lms.button>
+        <div class="flex flex-wrap items-end gap-2">
+            <div class="w-full sm:w-64">
+                <label for="admin-skillmap-topic-filter" class="sr-only">Filter materi UTBK-SNBT</label>
+                <select id="admin-skillmap-topic-filter" wire:model.live="topicFilter" class="field-input-lms">
+                    <option value="all">Semua Materi (7 Subtes)</option>
+                    @foreach ($subjects as $subject)
+                        <optgroup label="{{ $subject->name }}">
+                            @foreach ($subject->topics as $topic)
+                                <option value="{{ $topic->code }}">{{ $topic->code }} - {{ $topic->name }}</option>
+                            @endforeach
+                        </optgroup>
+                    @endforeach
+                </select>
+            </div>
+            <x-lms.button variant="surface" :href="route('admin.dashboard')">
+                <x-lms.icon name="chevron-left" class="size-4" />
+                <span>Kembali ke Ringkasan</span>
+            </x-lms.button>
+        </div>
     </div>
 
     @forelse ($subjects as $subject)
+        @php
+            $visibleTopics = $subject->topics->filter(fn ($topic): bool => $topicFilter === 'all' || $topic->code === $topicFilter);
+        @endphp
+        @if ($visibleTopics->isEmpty())
+            @continue
+        @endif
         <section class="space-y-4">
             <div class="flex flex-wrap items-center justify-between gap-2">
                 <div>
@@ -25,7 +46,7 @@
             </div>
 
             <div class="space-y-4">
-                @foreach ($subject->topics as $topic)
+                @foreach ($visibleTopics as $topic)
                     <x-lms.card :title="$topic->name" :subtitle="$topic->code.' · '.$topic->description">
                         <div class="divide-y divide-border">
                             @foreach ($topic->skills as $skill)

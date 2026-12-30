@@ -5,6 +5,7 @@ namespace App\Services\QuestionSync;
 use App\Models\Question;
 use App\Models\Skill;
 use App\Models\Subject;
+use App\Support\QuestionCodeGenerator;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use InvalidArgumentException;
@@ -37,9 +38,17 @@ class QuestionUpsertService
                 }
 
                 $source = (string) ($item['source'] ?? 'dummy_json');
-                $externalId = isset($item['external_id']) && $item['external_id'] !== ''
-                    ? (string) $item['external_id']
+                $skillCodes = is_array($item['skill_codes'] ?? null) ? $item['skill_codes'] : [];
+                $externalId = isset($item['external_id']) && trim((string) $item['external_id']) !== ''
+                    ? strtoupper(trim((string) $item['external_id']))
                     : null;
+
+                if ($externalId === null && isset($skillCodes[0], $skillsByCode[$skillCodes[0]])) {
+                    $primarySkill = Skill::query()->find($skillsByCode[$skillCodes[0]]);
+                    if ($primarySkill !== null) {
+                        $externalId = QuestionCodeGenerator::forSkill($primarySkill);
+                    }
+                }
 
                 $explanation = is_array($item['explanation'] ?? null) ? $item['explanation'] : [];
 

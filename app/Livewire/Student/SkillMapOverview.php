@@ -15,6 +15,8 @@ class SkillMapOverview extends Component
 {
     public string $statusFilter = 'all';
 
+    public string $topicFilter = 'all';
+
     public function setStatusFilter(string $status): void
     {
         $this->statusFilter = $status;
@@ -26,10 +28,16 @@ class SkillMapOverview extends Component
 
         $subjects = Subject::query()
             ->with([
-                'topics.skills.prerequisites',
-                'topics.skills.learningMaterials',
+                'topics' => static fn ($query) => $query
+                    ->with([
+                        'skills' => static fn ($sq) => $sq
+                            ->with(['prerequisites', 'learningMaterials'])
+                            ->withCount(['questions' => static fn ($qq) => $qq->where('is_active', true)])
+                            ->orderBy('sort_order'),
+                    ])
+                    ->orderBy('sort_order'),
             ])
-            ->orderBy('name')
+            ->orderBy('id')
             ->get();
 
         $masteries = $student
@@ -47,7 +55,11 @@ class SkillMapOverview extends Component
 
         $allSkills = $subjects->flatMap(static fn (Subject $subject) => $subject->topics->flatMap->skills);
 
-        $prioritySkill = $allSkills
+        // Prefer skills that have active questions so the hero CTA always enters a ready adaptive session.
+        $playableSkills = $allSkills->filter(static fn ($skill): bool => (int) $skill->questions_count > 0);
+        $priorityPool = $playableSkills->isNotEmpty() ? $playableSkills : $allSkills;
+
+        $prioritySkill = $priorityPool
             ->sortBy(static function ($skill) use ($masteries): float {
                 $mastery = $masteries->get($skill->id);
 
@@ -60,6 +72,7 @@ class SkillMapOverview extends Component
             'developing' => $masteries->where('status', MasteryStatus::Developing)->count(),
             'needs_attention' => $masteries->where('status', MasteryStatus::NeedsAttention)->count(),
             'total_skills' => $allSkills->count(),
+            'playable_skills' => $playableSkills->count(),
         ];
 
         $classrooms = $student ? $student->classrooms()->get() : collect();

@@ -32,7 +32,7 @@ class GelombangDuaFlowTest extends TestCase
     public function test_adaptive_practice_player_records_attempt_and_shows_transition_feedback(): void
     {
         $student = User::query()->where('email', 'siswa1@konstanta.test')->firstOrFail();
-        $skill = Skill::query()->where('code', 'MAT-STAT-01')->firstOrFail();
+        $skill = Skill::query()->where('code', 'PM-STD')->firstOrFail();
 
         $this->actingAs($student)
             ->get(route('student.practice', $skill))

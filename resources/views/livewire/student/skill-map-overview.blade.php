@@ -79,8 +79,8 @@
         </section>
     @endif
 
-    {{-- 3-category mastery summary and status filter --}}
-    <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+    {{-- 3-category mastery summary, status filter, and Materi filter --}}
+    <div class="flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between">
         <div class="flex flex-wrap items-center gap-2" role="group" aria-label="Filter status penguasaan keterampilan">
             @php
                 $filterTabs = [
@@ -102,13 +102,44 @@
             @endforeach
         </div>
 
-        <p wire:loading class="text-xs font-semibold text-lms-primary-strong" aria-live="polite">
-            Memperbarui tampilan peta keterampilan...
-        </p>
+        <div class="w-full lg:w-72">
+            <label for="student-topic-filter" class="mb-1 block text-xs font-bold text-brand-navy">
+                Filter Materi UTBK-SNBT
+            </label>
+            <select id="student-topic-filter" wire:model.live="topicFilter" class="field-input-lms">
+                <option value="all">Semua Materi (7 Subtes)</option>
+                <option value="playable">Hanya Submateri Siap Dilatih ({{ $summary['playable_skills'] }})</option>
+                @foreach ($subjects as $subject)
+                    <optgroup label="{{ $subject->name }}">
+                        @foreach ($subject->topics as $topic)
+                            <option value="{{ $topic->code }}">{{ $topic->code }} - {{ $topic->name }}</option>
+                        @endforeach
+                    </optgroup>
+                @endforeach
+            </select>
+        </div>
     </div>
+
+    <p wire:loading class="text-xs font-semibold text-lms-primary-strong" aria-live="polite">
+        Memperbarui tampilan peta keterampilan...
+    </p>
 
     {{-- 3-Level Skill Map: Subject -> Topic -> Skill --}}
     @forelse ($subjects as $subject)
+        @php
+            $matchingTopics = $subject->topics->filter(function ($topic): bool {
+                if (in_array($this->topicFilter, ['all', 'playable'], true)) {
+                    return true;
+                }
+
+                return $topic->code === $this->topicFilter;
+            });
+        @endphp
+
+        @if ($matchingTopics->isEmpty())
+            @continue
+        @endif
+
         <div class="space-y-4">
             <div class="flex flex-wrap items-baseline justify-between gap-2">
                 <h2 class="lms-section-title">{{ $subject->name }}</h2>
@@ -118,9 +149,13 @@
             @php $visibleTopicCount = 0; @endphp
 
             <div class="space-y-4">
-                @foreach ($subject->topics as $topic)
+                @foreach ($matchingTopics as $topic)
                     @php
                         $filteredSkills = $topic->skills->filter(function ($skill) use ($masteries): bool {
+                            if ($this->topicFilter === 'playable' && (int) $skill->questions_count === 0) {
+                                return false;
+                            }
+
                             if ($this->statusFilter === 'all') {
                                 return true;
                             }
@@ -212,14 +247,20 @@
                                                 $hasApprovedRemedial = $approvedRemedials->contains('skill_id', $skill->id);
                                                 $needsPriorityAction = $hasApprovedRemedial || ($mastery && $mastery->status === \App\Enums\MasteryStatus::NeedsAttention);
                                             @endphp
-                                            <x-lms.button
-                                                variant="{{ $needsPriorityAction ? 'primary' : 'surface' }}"
-                                                size="sm"
-                                                :href="route('student.practice', $skill)"
-                                            >
-                                                <span>{{ $hasApprovedRemedial ? 'Mulai Remedial' : 'Latih Keterampilan Ini' }}</span>
-                                                <x-lms.icon name="arrow-right" class="size-3.5" />
-                                            </x-lms.button>
+                                            @if ((int) $skill->questions_count > 0)
+                                                <x-lms.button
+                                                    variant="{{ $needsPriorityAction ? 'primary' : 'surface' }}"
+                                                    size="sm"
+                                                    :href="route('student.practice', $skill)"
+                                                >
+                                                    <span>{{ $hasApprovedRemedial ? 'Mulai Remedial' : 'Latih ('.$skill->questions_count.' soal)' }}</span>
+                                                    <x-lms.icon name="arrow-right" class="size-3.5" />
+                                                </x-lms.button>
+                                            @else
+                                                <span class="inline-flex min-h-10 items-center rounded-full border border-border bg-brand-off-white px-3.5 text-xs font-semibold text-muted-foreground">
+                                                    Belum ada soal
+                                                </span>
+                                            @endif
                                         </div>
                                     </div>
                                 @endforeach

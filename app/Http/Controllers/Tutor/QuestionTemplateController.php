@@ -4,87 +4,94 @@ namespace App\Http\Controllers\Tutor;
 
 use App\Http\Controllers\Controller;
 use App\Models\Skill;
-use App\Models\Subject;
 use Illuminate\Http\Response;
 
 class QuestionTemplateController extends Controller
 {
     public function __invoke(): Response
     {
-        $subjectCode = Subject::query()->orderBy('id')->value('code') ?? 'MAT-TKA';
-        $skillCodes = Skill::query()->orderBy('code')->pluck('code')->all();
+        $skills = Skill::query()->with('topic.subject')->get()->keyBy('code');
 
-        $easySkill = $skillCodes[0] ?? 'MAT-STAT-01';
-        $mediumSkill = $skillCodes[1] ?? $easySkill;
-        $hardSkill = $skillCodes[2] ?? $easySkill;
+        $easySkill = $skills->get('PU-SBK') ?? $skills->first();
+        $mediumSkill = $skills->get('PK-ALJ') ?? $easySkill;
+        $hardSkill = $skills->get('PM-STD') ?? $easySkill;
 
+        $easyCode = $easySkill?->code ?? 'PU-SBK';
+        $mediumCode = $mediumSkill?->code ?? 'PK-ALJ';
+        $hardCode = $hardSkill?->code ?? 'PM-STD';
+
+        $easySubject = $easySkill?->topic?->subject?->code ?? 'TPS';
+        $mediumSubject = $mediumSkill?->topic?->subject?->code ?? 'TPS';
+        $hardSubject = $hardSkill?->topic?->subject?->code ?? 'LIT';
+
+        // Leave external_id blank so QuestionUpsertService auto-generates ELC-{MATERI}-{SUBMATERI}-{NNN}.
         $template = [
             [
-                'external_id' => 'TUTOR-MUDAH-001',
+                'external_id' => '',
                 'source' => 'local',
-                'subject_code' => $subjectCode,
+                'subject_code' => $easySubject,
                 'difficulty' => 'easy',
                 'type' => 'mcq',
                 'time_limit_seconds' => 90,
-                'passage_text' => 'Tuliskan stimulus atau data pengantar soal level Mudah (opsional, boleh dikosongkan).',
-                'stem' => 'Contoh soal Mudah: Tentukan nilai titik tengah dari kelas interval 61-70 pada tabel distribusi frekuensi.',
+                'passage_text' => 'Setiap kali curah hujan di hulu meningkat tajam, debit air sungai utama naik dalam dua jam. Sore ini curah hujan di hulu meningkat tajam.',
+                'stem' => 'Contoh soal Mudah (Penalaran Umum): Manakah akibat yang paling tepat berdasarkan pernyataan di atas?',
                 'options' => [
-                    ['label' => 'A', 'content' => '64,5', 'is_correct' => false],
-                    ['label' => 'B', 'content' => '65,0', 'is_correct' => false],
-                    ['label' => 'C', 'content' => '65,5', 'is_correct' => true],
-                    ['label' => 'D', 'content' => '66,0', 'is_correct' => false],
-                    ['label' => 'E', 'content' => '66,5', 'is_correct' => false],
+                    ['label' => 'A', 'content' => 'Debit air sungai utama akan menurun drastis.', 'is_correct' => false],
+                    ['label' => 'B', 'content' => 'Debit air sungai utama naik dalam dua jam.', 'is_correct' => true],
+                    ['label' => 'C', 'content' => 'Hujan di hilir pasti berhenti pada malam hari.', 'is_correct' => false],
+                    ['label' => 'D', 'content' => 'Sungai utama tidak terpengaruh oleh kondisi hulu.', 'is_correct' => false],
+                    ['label' => 'E', 'content' => 'Tidak ada hubungan antara hujan dan debit air.', 'is_correct' => false],
                 ],
                 'explanation' => [
-                    'key_concept' => 'Titik tengah kelas adalah setengah dari jumlah batas bawah dan batas atas.',
-                    'solution_steps' => "1. Batas bawah = 61 dan batas atas = 70.\n2. Titik tengah = (61 + 70) / 2 = 131 / 2 = 65,5.",
-                    'quick_trick' => 'Jumlahkan ujung interval lalu bagi dua.',
+                    'key_concept' => 'Hubungan sebab-akibat langsung (jika P maka Q; karena P terjadi, maka Q terjadi).',
+                    'solution_steps' => "1. Identifikasi sebab (P): curah hujan di hulu meningkat tajam.\n2. Identifikasi akibat (Q): debit air sungai utama naik dalam dua jam.\n3. Karena P terjadi sore ini, maka akibat Q berlaku (opsi B).",
+                    'quick_trick' => 'Cocokkan langsung syarat sebab di kalimat pertama dengan fakta di kalimat kedua.',
                 ],
-                'skill_codes' => [$easySkill],
+                'skill_codes' => [$easyCode],
             ],
             [
-                'external_id' => 'TUTOR-SEDANG-001',
+                'external_id' => '',
                 'source' => 'local',
-                'subject_code' => $subjectCode,
+                'subject_code' => $mediumSubject,
                 'difficulty' => 'medium',
                 'type' => 'mcq',
                 'time_limit_seconds' => 120,
-                'passage_text' => 'Sebuah kelas memiliki dua kelompok belajar: 10 siswa dengan rata-rata 72 dan 15 siswa dengan rata-rata 82.',
-                'stem' => 'Contoh soal Sedang: Berapakah nilai rata-rata gabungan seluruh 25 siswa tersebut?',
+                'passage_text' => 'Diketahui fungsi linear f(x) = 3x - 4 untuk bilangan real x.',
+                'stem' => 'Contoh soal Sedang (Pengetahuan Kuantitatif): Jika f(a) = 11, berapakah nilai dari 2a + 1?',
                 'options' => [
-                    ['label' => 'A', 'content' => '76,0', 'is_correct' => false],
-                    ['label' => 'B', 'content' => '77,0', 'is_correct' => false],
-                    ['label' => 'C', 'content' => '78,0', 'is_correct' => true],
-                    ['label' => 'D', 'content' => '79,0', 'is_correct' => false],
-                    ['label' => 'E', 'content' => '80,0', 'is_correct' => false],
+                    ['label' => 'A', 'content' => '9', 'is_correct' => false],
+                    ['label' => 'B', 'content' => '10', 'is_correct' => false],
+                    ['label' => 'C', 'content' => '11', 'is_correct' => true],
+                    ['label' => 'D', 'content' => '12', 'is_correct' => false],
+                    ['label' => 'E', 'content' => '15', 'is_correct' => false],
                 ],
                 'explanation' => [
-                    'key_concept' => 'Rata-rata gabungan adalah jumlah total nilai seluruh kelompok dibagi total frekuensi.',
-                    'solution_steps' => "1. Total nilai = 10(72) + 15(82) = 720 + 1230 = 1950.\n2. Total siswa = 10 + 15 = 25.\n3. Rata-rata gabungan = 1950 / 25 = 78,0.",
-                    'quick_trick' => 'Bandingkan rasio siswa 2:3; geser 3/5 dari selisih 10 mulai dari 72 -> 72 + 6 = 78.',
+                    'key_concept' => 'Substitusi nilai variabel pada fungsi linear untuk mencari nilai peubah terlebih dahulu.',
+                    'solution_steps' => "1. 3a - 4 = 11 -> 3a = 15 -> a = 5.\n2. Substitusi ke pertanyaan: 2a + 1 = 2(5) + 1 = 11.",
+                    'quick_trick' => 'Jangan berhenti di nilai a = 5; periksa kembali ekspresi akhir yang ditanyakan (2a + 1).',
                 ],
-                'skill_codes' => [$mediumSkill],
+                'skill_codes' => [$mediumCode],
             ],
             [
-                'external_id' => 'TUTOR-SULIT-001',
+                'external_id' => '',
                 'source' => 'local',
-                'subject_code' => $subjectCode,
+                'subject_code' => $hardSubject,
                 'difficulty' => 'hard',
                 'type' => 'true_false_matrix',
                 'time_limit_seconds' => 150,
-                'passage_text' => 'Diketahui kubus ABCD.EFGH dengan panjang rusuk 6 cm.',
-                'stem' => 'Contoh soal Sulit (Matriks Benar/Salah): Tentukan kebenaran setiap pernyataan berikut.',
+                'passage_text' => 'Nilai ujian 5 siswa kelas ELC adalah 70, 75, 80, 80, dan 95.',
+                'stem' => 'Contoh soal Sulit (Penalaran Matematika): Tentukan kebenaran setiap pernyataan berikut berdasarkan data tersebut.',
                 'options' => [
-                    ['label' => '1', 'content' => 'Panjang diagonal sisi AC adalah 6 akar 2 cm.', 'is_correct' => true],
-                    ['label' => '2', 'content' => 'Panjang diagonal ruang AG adalah 6 akar 2 cm.', 'is_correct' => false],
-                    ['label' => '3', 'content' => 'Luas permukaan seluruh kubus adalah 216 cm persegi.', 'is_correct' => true],
+                    ['label' => '1', 'content' => 'Rata-rata nilai kelima siswa tersebut adalah 80.', 'is_correct' => true],
+                    ['label' => '2', 'content' => 'Median data tersebut lebih kecil daripada modusnya.', 'is_correct' => false],
+                    ['label' => '3', 'content' => 'Jangkauan (selisih nilai terbesar dan terkecil) adalah 25.', 'is_correct' => true],
                 ],
                 'explanation' => [
-                    'key_concept' => 'Pada kubus rusuk s, diagonal sisi = s akar 2, diagonal ruang = s akar 3, dan luas permukaan = 6s^2.',
-                    'solution_steps' => "1. Diagonal sisi = 6 akar 2 cm (Benar).\n2. Diagonal ruang seharusnya 6 akar 3 cm (Salah).\n3. Luas permukaan = 6 x 36 = 216 cm persegi (Benar).",
-                    'quick_trick' => 'Hafal tiga pola cepat kubus: sisi s akar 2, ruang s akar 3, luas 6s^2.',
+                    'key_concept' => 'Mean = jumlah data / banyak data, median = nilai tengah terurut, modus = nilai tersering, jangkauan = maks - min.',
+                    'solution_steps' => "1. Mean = (70+75+80+80+95)/5 = 400/5 = 80 (Benar).\n2. Median = 80 dan modus = 80, jadi keduanya sama bukan lebih kecil (Salah).\n3. Jangkauan = 95 - 70 = 25 (Benar).",
+                    'quick_trick' => 'Urutkan data lebih dulu agar median, modus, dan jangkauan terbaca dalam sekali lihat.',
                 ],
-                'skill_codes' => array_values(array_unique([$hardSkill, $easySkill])),
+                'skill_codes' => array_values(array_unique([$hardCode, $mediumCode])),
             ],
         ];
 

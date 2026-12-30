@@ -12,18 +12,36 @@
         </x-lms.button>
     </div>
 
-    {{-- Classroom tabs --}}
-    <div class="flex flex-wrap items-center gap-2" role="group" aria-label="Pilih kelas ELC">
-        @foreach ($classrooms as $classroom)
-            <button
-                type="button"
-                wire:click="selectClassroom({{ $classroom->id }})"
-                aria-pressed="{{ $activeClassroom && $activeClassroom->id === $classroom->id ? 'true' : 'false' }}"
-                class="min-h-11 rounded-xl border px-4 py-2 text-xs font-bold transition-colors sm:text-sm {{ $activeClassroom && $activeClassroom->id === $classroom->id ? 'border-[#082E36] bg-[#082E36] text-white' : 'border-border bg-white text-brand-navy hover:bg-lms-primary-soft/40' }}"
-            >
-                {{ $classroom->name }} ({{ $classroom->students_count }} siswa)
-            </button>
-        @endforeach
+    {{-- Classroom & Materi filter bar --}}
+    <div class="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+        <div class="flex flex-wrap items-center gap-2" role="group" aria-label="Pilih kelas ELC">
+            @foreach ($classrooms as $classroom)
+                <button
+                    type="button"
+                    wire:click="selectClassroom({{ $classroom->id }})"
+                    aria-pressed="{{ $activeClassroom && $activeClassroom->id === $classroom->id ? 'true' : 'false' }}"
+                    class="min-h-11 rounded-xl border px-4 py-2 text-xs font-bold transition-colors sm:text-sm {{ $activeClassroom && $activeClassroom->id === $classroom->id ? 'border-[#082E36] bg-[#082E36] text-white' : 'border-border bg-white text-brand-navy hover:bg-lms-primary-soft/40' }}"
+                >
+                    {{ $classroom->name }} ({{ $classroom->students_count }} siswa)
+                </button>
+            @endforeach
+        </div>
+
+        <div class="w-full sm:w-72">
+            <label for="class-topic-filter" class="mb-1 block text-xs font-bold text-brand-navy">
+                Filter Materi UTBK-SNBT
+            </label>
+            <select id="class-topic-filter" wire:model.live="selectedTopicCode" class="field-input-lms">
+                <option value="with_questions">Submateri Aktif (Ada Soal / Nilai)</option>
+                @foreach ($subjects as $subject)
+                    <optgroup label="{{ $subject->name }}">
+                        @foreach ($subject->topics as $topic)
+                            <option value="{{ $topic->code }}">{{ $topic->code }} - {{ $topic->name }} ({{ $topic->skills_count }})</option>
+                        @endforeach
+                    </optgroup>
+                @endforeach
+            </select>
+        </div>
     </div>
 
     @if (! $activeClassroom)

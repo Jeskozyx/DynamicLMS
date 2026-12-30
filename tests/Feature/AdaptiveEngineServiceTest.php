@@ -29,7 +29,7 @@ class AdaptiveEngineServiceTest extends TestCase
     public function test_medium_to_hard_to_mastered_progression_follows_config_thresholds(): void
     {
         $student = User::factory()->role(UserRole::Student)->create();
-        $skill = Skill::query()->where('code', 'MAT-STAT-01')->firstOrFail();
+        $skill = Skill::query()->where('code', 'PM-STD')->firstOrFail();
         $engine = app(AdaptiveEngineService::class);
 
         $session = $engine->startOrResumeSession($student, $skill);
@@ -72,7 +72,7 @@ class AdaptiveEngineServiceTest extends TestCase
     public function test_wrong_answer_demotes_and_easy_streak_recovers_to_medium(): void
     {
         $student = User::factory()->role(UserRole::Student)->create();
-        $skill = Skill::query()->where('code', 'MAT-BRSD-01')->firstOrFail();
+        $skill = Skill::query()->where('code', 'PM-BDR')->firstOrFail();
         $engine = app(AdaptiveEngineService::class);
 
         $session = $engine->startOrResumeSession($student, $skill);
@@ -99,7 +99,7 @@ class AdaptiveEngineServiceTest extends TestCase
     public function test_six_wrong_answers_stop_session_and_generate_pending_remedial(): void
     {
         $student = User::factory()->role(UserRole::Student)->create();
-        $skill = Skill::query()->where('code', 'MAT-SPLTV-01')->firstOrFail();
+        $skill = Skill::query()->where('code', 'PM-PPT')->firstOrFail();
         $engine = app(AdaptiveEngineService::class);
 
         $session = $engine->startOrResumeSession($student, $skill);

@@ -28,7 +28,7 @@ class CleanStartSeederTest extends TestCase
 
         $this->assertSame(8, User::query()->count());
         $this->assertSame(3, Classroom::query()->count());
-        $this->assertSame(6, Skill::query()->count());
+        $this->assertSame(51, Skill::query()->count());
         $this->assertSame(3, LearningMaterial::query()->count());
         $this->assertSame(45, Question::query()->count());
 
@@ -50,7 +50,7 @@ class CleanStartSeederTest extends TestCase
         $tutor = User::query()->where('email', 'tutor@konstanta.test')->firstOrFail();
         $student = User::query()->where('email', 'siswa2@konstanta.test')->firstOrFail();
         $parent = User::query()->where('email', 'ortu@konstanta.test')->firstOrFail();
-        $skill = Skill::query()->orderBy('code')->firstOrFail();
+        $skill = Skill::query()->where('code', 'PM-STD')->firstOrFail();
 
         $this->actingAs($admin)->get('/admin')->assertOk();
         $this->actingAs($admin)->get('/admin/kelas')->assertOk();
@@ -61,7 +61,7 @@ class CleanStartSeederTest extends TestCase
         $this->actingAs($tutor)->get('/tutor/bank-soal')->assertOk();
 
         $this->actingAs($student)->get('/siswa')->assertOk()->assertSee('N/A');
-        $this->actingAs($student)->get('/siswa/katalog-soal')->assertOk()->assertSee('TKA-MAT-001');
+        $this->actingAs($student)->get('/siswa/katalog-soal')->assertOk()->assertSee('ELC-PM-STD-001');
         $this->actingAs($student)->get('/siswa/rapor')->assertOk();
         $this->actingAs($student)->get(route('student.practice', $skill))->assertOk();
 

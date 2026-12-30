@@ -11,15 +11,21 @@ use Livewire\Component;
 #[Title('Struktur Skill Map')]
 class SkillMapDirectory extends Component
 {
+    public string $topicFilter = 'all';
+
     public function render(): View
     {
         $subjects = Subject::query()
             ->with([
-                'topics.skills.prerequisites',
-                'topics.skills.questions',
-                'topics.skills.learningMaterials',
+                'topics' => static fn ($query) => $query
+                    ->with([
+                        'skills' => static fn ($sq) => $sq
+                            ->with(['prerequisites', 'questions', 'learningMaterials'])
+                            ->orderBy('sort_order'),
+                    ])
+                    ->orderBy('sort_order'),
             ])
-            ->orderBy('name')
+            ->orderBy('id')
             ->get();
 
         return view('livewire.admin.skill-map-directory', [

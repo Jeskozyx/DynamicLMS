@@ -3,10 +3,10 @@
     <section class="rounded-panel bg-linear-to-br from-[#062E36] via-[#094750] to-[#0D6E68] px-5 py-7 text-white shadow-soft sm:px-7 sm:py-9">
         <div class="max-w-3xl space-y-3">
             <h1 class="text-2xl font-extrabold leading-tight sm:text-3xl">
-                Katalog Bank Soal Matematika TKA
+                Katalog Bank Soal UTBK-SNBT
             </h1>
             <p class="text-sm leading-relaxed text-white/90">
-                Cari butir soal berdasarkan topik, tingkat kesulitan, atau kode soal. Setiap butir dilengkapi konsep kunci, langkah penyelesaian, dan trik cepat Konstanta.
+                Cari butir soal berdasarkan materi, tingkat kesulitan, atau kode soal. Setiap butir dilengkapi konsep kunci, langkah penyelesaian, dan trik cepat Konstanta.
             </p>
 
             <div class="pt-2">
@@ -34,7 +34,7 @@
                 </div>
                 <div class="rounded-2xl border border-white/15 bg-white/10 px-3 py-2.5 text-center">
                     <p class="text-lg font-black tabular-nums sm:text-xl">{{ $topics->count() }}</p>
-                    <p class="text-xs text-white/85">Topik TKA</p>
+                    <p class="text-xs text-white/85">Materi UTBK</p>
                 </div>
                 <div class="rounded-2xl border border-white/15 bg-white/10 px-3 py-2.5 text-center">
                     <p class="text-lg font-black tabular-nums sm:text-xl">3</p>
@@ -49,7 +49,7 @@
         <div class="space-y-2.5">
             <div class="flex items-center gap-2.5">
                 <span class="flex size-8 items-center justify-center rounded-xl bg-[#082E36] text-xs font-extrabold text-brand-yellow">1</span>
-                <h2 class="text-sm font-bold text-brand-navy">Pilih Topik Matematika</h2>
+                <h2 class="text-sm font-bold text-brand-navy">Pilih Materi UTBK-SNBT</h2>
             </div>
             <div class="flex flex-wrap gap-2">
                 <button
@@ -58,7 +58,7 @@
                     aria-pressed="{{ $selectedTopic === 'all' ? 'true' : 'false' }}"
                     class="inline-flex min-h-10 items-center gap-2 rounded-2xl border px-4 py-2 text-xs font-bold transition-colors sm:text-sm {{ $selectedTopic === 'all' ? 'border-[#082E36] bg-[#082E36] text-white' : 'border-border bg-white text-brand-navy hover:bg-lms-primary-soft/50' }}"
                 >
-                    <span>Semua Topik</span>
+                    <span>Semua Materi</span>
                 </button>
                 @foreach ($topics as $topic)
                     <button

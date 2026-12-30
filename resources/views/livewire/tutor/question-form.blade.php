@@ -2,13 +2,13 @@
     <div class="flex flex-wrap items-end justify-between gap-4">
         <div>
             <p class="text-xs font-bold uppercase tracking-wider text-lms-primary-strong">
-                {{ $isEditing ? 'Sunting Butir Soal' : 'Authoring Soal & Template Q-Matrix' }}
+                {{ $isEditing ? 'Sunting Butir Soal' : 'Authoring Soal UTBK-SNBT & Q-Matrix' }}
             </p>
             <h1 class="lms-page-title mt-1">
-                {{ $isEditing ? 'Edit Soal '.$externalId : 'Buat Soal Baru per Tingkat Kesulitan' }}
+                {{ $isEditing ? 'Edit Soal '.$externalId : 'Buat Soal Baru per Materi & Kesulitan' }}
             </h1>
             <p class="mt-1 text-sm text-muted-foreground">
-                Soal yang disimpan langsung masuk ke Bank Soal dan otomatis dipakai oleh mesin Latihan Adaptif sesuai level kesulitan dan keterampilan Q-Matrix.
+                Pilih Materi dan Submateri UTBK-SNBT 2026; kode soal dibuat otomatis berformat ELC-MATERI-SUBMATERI-NOMOR.
             </p>
         </div>
 
@@ -51,7 +51,7 @@
     @unless ($isEditing)
         <x-lms.card
             title="Template Cepat per Tingkat Kesulitan"
-            subtitle="Pilih salah satu template untuk mengisi kerangka soal, batas waktu, pilihan jawaban, dan format pembahasan 3 bagian secara otomatis."
+            subtitle="Pilih salah satu template untuk mengisi kerangka soal, batas waktu, pilihan jawaban, dan pembahasan 3 bagian secara otomatis."
         >
             <div class="grid gap-3 md:grid-cols-3">
                 <button
@@ -77,7 +77,7 @@
                         <span>Template Sedang</span>
                     </span>
                     <span class="text-sm font-bold text-brand-navy">Pilihan Ganda Aplikasi &middot; 120 dtk</span>
-                    <span class="text-xs text-muted-foreground">Penerapan rumus dengan wacana atau tabel data.</span>
+                    <span class="text-xs text-muted-foreground">Penerapan konsep dengan wacana atau tabel data.</span>
                 </button>
 
                 <button
@@ -106,13 +106,13 @@
         >
             <h2 id="question-form-heading" class="sr-only">Formulir Pembuatan Soal Tutor</h2>
 
-            {{-- Section 1: Difficulty, Type, & Q-Matrix Classification --}}
+            {{-- Section 1: Difficulty, Type, & Cascading UTBK-SNBT Classification --}}
             <x-lms.card
-                title="1. Klasifikasi Kesulitan, Tipe Soal & Pemetaan Q-Matrix"
-                subtitle="Tentukan tingkat kesulitan dan keterampilan agar mesin adaptif dapat menyajikan soal pada level yang tepat."
+                title="1. Klasifikasi Materi, Kesulitan & Pemetaan Q-Matrix"
+                subtitle="Tentukan tingkat kesulitan, Materi (subtes), dan Submateri agar kode soal dan latihan adaptif tersinkronisasi."
             >
                 <div class="space-y-5">
-                    {{-- Difficulty radio group (3 mutually exclusive choices -> visible radios) --}}
+                    {{-- Difficulty radio group --}}
                     <fieldset>
                         <legend class="mb-2 text-xs font-extrabold uppercase tracking-wider text-brand-navy">
                             Tingkat Kesulitan <span aria-hidden="true" class="text-destructive">*</span>
@@ -120,7 +120,7 @@
                         <div class="grid gap-2.5 sm:grid-cols-3">
                             @foreach ([
                                 ['value' => 'easy', 'label' => 'Mudah', 'hint' => 'Konsep dasar (90 dtk)', 'tone' => 'border-lms-primary bg-lms-primary-soft/60 text-lms-primary-strong'],
-                                ['value' => 'medium', 'label' => 'Sedang', 'hint' => 'Aplikasi rumus (120 dtk)', 'tone' => 'border-amber-500 bg-lms-secondary-soft text-brand-navy'],
+                                ['value' => 'medium', 'label' => 'Sedang', 'hint' => 'Aplikasi konsep (120 dtk)', 'tone' => 'border-amber-500 bg-lms-secondary-soft text-brand-navy'],
                                 ['value' => 'hard', 'label' => 'Sulit', 'hint' => 'Penalaran HOTS (150 dtk)', 'tone' => 'border-pink-500 bg-priority-bg text-priority-text'],
                             ] as $diffItem)
                                 @php $isSelected = $difficulty === $diffItem['value']; @endphp
@@ -148,7 +148,7 @@
                         @enderror
                     </fieldset>
 
-                    {{-- Question type radio group (2 choices -> visible radios) --}}
+                    {{-- Question type radio group --}}
                     <fieldset>
                         <legend class="mb-2 text-xs font-extrabold uppercase tracking-wider text-brand-navy">
                             Tipe Soal <span aria-hidden="true" class="text-destructive">*</span>
@@ -180,10 +180,36 @@
                         </div>
                     </fieldset>
 
-                    <div class="grid gap-4 sm:grid-cols-3">
-                        <div class="min-w-0 sm:col-span-2">
+                    {{-- Cascading Dropdowns: Materi (Subtes) -> Submateri (Q-Matrix) --}}
+                    <div class="grid gap-4 sm:grid-cols-2">
+                        <div class="min-w-0">
+                            <label for="selected-topic-id" class="mb-1.5 block text-xs font-extrabold uppercase tracking-wider text-brand-navy">
+                                Materi (Subtes UTBK-SNBT) <span aria-hidden="true" class="text-destructive">*</span>
+                            </label>
+                            <select
+                                id="selected-topic-id"
+                                name="selected_topic_id"
+                                wire:model.live="selectedTopicId"
+                                required
+                                @error('selectedTopicId') aria-invalid="true" aria-describedby="selected-topic-error" @enderror
+                                class="field-input-lms max-w-full"
+                            >
+                                @foreach ($subjects as $subject)
+                                    <optgroup label="{{ $subject->name }}">
+                                        @foreach ($subject->topics as $topic)
+                                            <option value="{{ $topic->id }}">{{ $topic->code }} - {{ $topic->name }}</option>
+                                        @endforeach
+                                    </optgroup>
+                                @endforeach
+                            </select>
+                            @error('selectedTopicId')
+                                <p id="selected-topic-error" class="mt-1.5 text-xs font-semibold text-destructive-text">{{ $message }}</p>
+                            @enderror
+                        </div>
+
+                        <div class="min-w-0">
                             <label for="primary-skill-id" class="mb-1.5 block text-xs font-extrabold uppercase tracking-wider text-brand-navy">
-                                Keterampilan Utama (Q-Matrix) <span aria-hidden="true" class="text-destructive">*</span>
+                                Submateri Utama (Q-Matrix) <span aria-hidden="true" class="text-destructive">*</span>
                             </label>
                             <select
                                 id="primary-skill-id"
@@ -193,21 +219,36 @@
                                 @error('primarySkillId') aria-invalid="true" aria-describedby="primary-skill-error" @enderror
                                 class="field-input-lms max-w-full"
                             >
-                                <option value="">Pilih keterampilan utama...</option>
-                                @foreach ($topics as $topic)
-                                    <optgroup label="{{ $topic->name }}">
-                                        @foreach ($topic->skills as $skill)
-                                            <option value="{{ $skill->id }}">{{ $skill->code }} - {{ $skill->name }}</option>
-                                        @endforeach
-                                    </optgroup>
+                                @foreach ($submateriOptions as $skill)
+                                    <option value="{{ $skill->id }}">{{ $skill->code }} - {{ $skill->name }}</option>
                                 @endforeach
                             </select>
                             @error('primarySkillId')
                                 <p id="primary-skill-error" class="mt-1.5 text-xs font-semibold text-destructive-text">{{ $message }}</p>
                             @enderror
                         </div>
+                    </div>
 
-                        <div>
+                    {{-- Auto-generated Code + Time Limit --}}
+                    <div class="grid gap-4 sm:grid-cols-2">
+                        <div class="min-w-0">
+                            <label for="auto-question-code" class="mb-1.5 block text-xs font-extrabold uppercase tracking-wider text-brand-navy">
+                                Kode Soal (Otomatis)
+                            </label>
+                            <input
+                                id="auto-question-code"
+                                type="text"
+                                value="{{ $externalId !== '' ? $externalId : 'Pilih submateri terlebih dahulu' }}"
+                                readonly
+                                aria-readonly="true"
+                                class="field-input-lms bg-brand-off-white font-mono font-bold text-lms-primary-strong"
+                            >
+                            <p class="mt-1 text-xs text-muted-foreground">
+                                Format otomatis: <span class="font-mono font-semibold text-brand-navy">ELC-MATERI-SUBMATERI-NOMOR</span>.
+                            </p>
+                        </div>
+
+                        <div class="min-w-0">
                             <label for="time-limit-seconds" class="mb-1.5 block text-xs font-extrabold uppercase tracking-wider text-brand-navy">
                                 Batas Waktu (detik) <span aria-hidden="true" class="text-destructive">*</span>
                             </label>
@@ -230,54 +271,46 @@
                         </div>
                     </div>
 
-                    <div class="grid gap-4 sm:grid-cols-2">
-                        <div class="min-w-0">
-                            <label for="external-id" class="mb-1.5 block text-xs font-extrabold uppercase tracking-wider text-brand-navy">
-                                Kode Soal (Opsional)
+                    {{-- Secondary Q-Matrix skills (same Materi by default, optional cross-Materi toggle) --}}
+                    <fieldset class="min-w-0">
+                        <div class="mb-1.5 flex flex-wrap items-center justify-between gap-2">
+                            <legend class="text-xs font-extrabold uppercase tracking-wider text-brand-navy">
+                                Submateri Tambahan Q-Matrix (Opsional)
+                            </legend>
+                            <label for="toggle-all-secondary" class="inline-flex min-h-8 items-center gap-1.5 text-xs font-semibold text-lms-primary-strong">
+                                <input
+                                    id="toggle-all-secondary"
+                                    type="checkbox"
+                                    wire:model.live="showAllSecondarySkills"
+                                    class="size-4 rounded accent-lms-primary"
+                                >
+                                <span>Tampilkan lintas materi</span>
                             </label>
-                            <input
-                                id="external-id"
-                                name="external_id"
-                                type="text"
-                                wire:model.blur="externalId"
-                                autocapitalize="characters"
-                                spellcheck="false"
-                                placeholder="Misal: ELC-LOKAL-001"
-                                @error('externalId') aria-invalid="true" aria-describedby="external-id-error" @enderror
-                                class="field-input-lms font-mono"
-                            >
-                            <p class="mt-1 text-xs text-muted-foreground">Kosongkan bila ingin nomor kode dibuat otomatis.</p>
-                            @error('externalId')
-                                <p id="external-id-error" class="mt-1 text-xs font-semibold text-destructive-text">{{ $message }}</p>
-                            @enderror
                         </div>
 
-                        <fieldset class="min-w-0">
-                            <legend class="mb-1.5 text-xs font-extrabold uppercase tracking-wider text-brand-navy">
-                                Keterampilan Tambahan (Opsional)
-                            </legend>
-                            <div class="max-h-32 space-y-1.5 overflow-y-auto rounded-xl border border-border bg-brand-off-white p-2.5">
-                                @foreach ($allSkills as $skill)
-                                    @if ($skill->id !== (int) $primarySkillId)
-                                        <label
-                                            for="secondary-skill-{{ $skill->id }}"
-                                            class="flex min-h-8 items-center gap-2 rounded-lg px-2 py-1 text-xs hover:bg-white"
+                        <div class="max-h-36 space-y-1 overflow-y-auto rounded-xl border border-border bg-brand-off-white p-2.5">
+                            @foreach ($secondaryCandidateSkills as $skill)
+                                @if ($skill->id !== (int) $primarySkillId)
+                                    <label
+                                        for="secondary-skill-{{ $skill->id }}"
+                                        class="flex min-h-9 items-center gap-2 rounded-lg px-2 py-1 text-xs hover:bg-white"
+                                    >
+                                        <input
+                                            id="secondary-skill-{{ $skill->id }}"
+                                            type="checkbox"
+                                            value="{{ $skill->id }}"
+                                            wire:model.live="secondarySkillIds"
+                                            class="size-4 shrink-0 rounded accent-lms-primary"
                                         >
-                                            <input
-                                                id="secondary-skill-{{ $skill->id }}"
-                                                type="checkbox"
-                                                value="{{ $skill->id }}"
-                                                wire:model.live="secondarySkillIds"
-                                                class="size-4 rounded accent-lms-primary"
-                                            >
-                                            <span class="font-mono font-bold text-brand-navy">{{ $skill->code }}</span>
-                                            <span class="truncate text-muted-foreground">{{ $skill->name }}</span>
-                                        </label>
-                                    @endif
-                                @endforeach
-                            </div>
-                        </fieldset>
-                    </div>
+                                        <span class="shrink-0 whitespace-nowrap rounded bg-white px-1.5 py-0.5 font-mono font-bold text-brand-navy ring-1 ring-border">
+                                            {{ $skill->code }}
+                                        </span>
+                                        <span class="truncate text-muted-foreground">{{ $skill->name }}</span>
+                                    </label>
+                                @endif
+                            @endforeach
+                        </div>
+                    </fieldset>
                 </div>
             </x-lms.card>
 
@@ -296,7 +329,7 @@
                             name="passage_text"
                             rows="3"
                             wire:model.live.debounce.300ms="passageText"
-                            placeholder="Contoh: Diketahui tabel distribusi frekuensi nilai 20 siswa kelas 12 ELC..."
+                            placeholder="Contoh: Bacalah paragraf atau tabel data berikut dengan saksama..."
                             class="field-input-lms min-h-[5.5rem] py-2.5"
                         ></textarea>
                     </div>
@@ -450,7 +483,7 @@
                             rows="2"
                             wire:model.live.debounce.300ms="keyConcept"
                             required
-                            placeholder="Rumus inti atau definisi utama yang mendasari soal ini..."
+                            placeholder="Rumus inti atau kaidah utama yang mendasari soal ini..."
                             @error('keyConcept') aria-invalid="true" aria-describedby="key-concept-error" @enderror
                             class="field-input-lms min-h-[4.5rem] py-2.5"
                         ></textarea>
@@ -469,7 +502,7 @@
                             rows="4"
                             wire:model.live.debounce.300ms="solutionSteps"
                             required
-                            placeholder="1. Tulis langkah pertama...&#10;2. Lanjutkan perhitungan...&#10;3. Simpulkan jawaban akhir."
+                            placeholder="1. Tulis langkah pertama...&#10;2. Lanjutkan analisis...&#10;3. Simpulkan jawaban akhir."
                             @error('solutionSteps') aria-invalid="true" aria-describedby="solution-steps-error" @enderror
                             class="field-input-lms min-h-[7rem] font-mono text-xs py-2.5"
                         ></textarea>
@@ -487,7 +520,7 @@
                             name="quick_trick"
                             rows="2"
                             wire:model.live.debounce.300ms="quickTrick"
-                            placeholder="Tips cepat eliminasi atau pola pintar untuk soal UTBK/TKA..."
+                            placeholder="Tips cepat eliminasi atau pola pintar untuk soal UTBK-SNBT..."
                             class="field-input-lms min-h-[4.5rem] py-2.5"
                         ></textarea>
                     </div>
@@ -526,6 +559,15 @@
         <aside aria-label="Pratinjau tampilan soal siswa" class="min-w-0 lg:sticky lg:top-20">
             <x-lms.card title="Pratinjau Langsung Siswa" subtitle="Tampilan soal saat muncul di Latihan Adaptif.">
                 <div class="space-y-4 text-sm">
+                    @if ($externalId !== '')
+                        <p class="font-mono text-xs font-extrabold text-lms-primary-strong">
+                            {{ $externalId }}
+                            @if ($activeTopic)
+                                &middot; {{ $activeTopic->name }}
+                            @endif
+                        </p>
+                    @endif
+
                     <div class="flex flex-wrap items-center gap-1.5">
                         @php
                             $diffBadge = match ($difficulty) {

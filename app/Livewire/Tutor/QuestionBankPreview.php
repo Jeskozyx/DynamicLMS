@@ -8,7 +8,6 @@ use App\Enums\QuestionType;
 use App\Models\Question;
 use App\Models\Skill;
 use App\Models\Subject;
-use App\Models\Topic;
 use App\Services\QuestionSync\QuestionUpsertService;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Facades\Validator;
@@ -25,6 +24,8 @@ class QuestionBankPreview extends Component
     public string $search = '';
 
     public string $topicFilter = 'all';
+
+    public string $coverageTopicFilter = 'with_questions';
 
     public string $difficultyFilter = 'all';
 
@@ -193,7 +194,12 @@ class QuestionBankPreview extends Component
 
     public function render(): View
     {
-        $topics = Topic::query()->orderBy('sort_order')->get();
+        $subjects = Subject::query()
+            ->with(['topics' => static fn ($query) => $query->withCount('skills')->orderBy('sort_order')])
+            ->orderBy('id')
+            ->get();
+
+        $topics = $subjects->flatMap->topics;
 
         $baseQuery = Question::query()
             ->with(['options', 'skills.topic'])
@@ -232,7 +238,19 @@ class QuestionBankPreview extends Component
 
         $skillCoverage = Skill::query()
             ->with(['topic', 'questions'])
-            ->orderBy('code')
+            ->when($this->coverageTopicFilter === 'with_questions', static function ($query): void {
+                $query->has('questions');
+            })
+            ->when(
+                ! in_array($this->coverageTopicFilter, ['all', 'with_questions'], true),
+                function ($query): void {
+                    $query->whereHas('topic', function ($sub): void {
+                        $sub->where('topics.code', $this->coverageTopicFilter);
+                    });
+                }
+            )
+            ->orderBy('topic_id')
+            ->orderBy('sort_order')
             ->get()
             ->map(static function (Skill $skill) use ($minReserve): array {
                 $easy = $skill->questions->where('difficulty', DifficultyLevel::Easy)->count();
@@ -258,12 +276,14 @@ class QuestionBankPreview extends Component
             : null;
 
         return view('livewire.tutor.question-bank-preview', [
+            'subjects' => $subjects,
             'topics' => $topics,
             'questions' => $questions,
             'difficultyCounts' => $difficultyCounts,
             'difficulties' => DifficultyLevel::cases(),
             'types' => QuestionType::cases(),
             'skillCoverage' => $skillCoverage,
+            'totalSkillCount' => Skill::query()->count(),
             'minReserve' => $minReserve,
             'selectedQuestion' => $selectedQuestion,
             'deletingQuestion' => $deletingQuestion,

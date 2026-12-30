@@ -7,7 +7,9 @@ use App\Enums\QuestionSource;
 use App\Enums\QuestionType;
 use App\Models\Question;
 use App\Models\Skill;
+use App\Models\Subject;
 use App\Models\Topic;
+use App\Support\QuestionCodeGenerator;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
@@ -22,10 +24,14 @@ class QuestionForm extends Component
 
     public string $externalId = '';
 
+    public ?int $selectedTopicId = null;
+
     public ?int $primarySkillId = null;
 
     /** @var list<int> */
     public array $secondarySkillIds = [];
+
+    public bool $showAllSecondarySkills = false;
 
     public string $difficulty = 'medium';
 
@@ -55,7 +61,7 @@ class QuestionForm extends Component
         if ($question !== null && $question->exists) {
             abort_if($question->source->isReadOnly(), 403, 'Soal dari sumber sinkronisasi eksternal bersifat baca-saja.');
 
-            $question->load(['options', 'skills']);
+            $question->load(['options', 'skills.topic']);
             $this->questionId = $question->id;
             $this->externalId = (string) ($question->external_id ?? '');
             $this->difficulty = $question->difficulty->value;
@@ -71,12 +77,21 @@ class QuestionForm extends Component
                 ?? $question->skills->first();
 
             $this->primarySkillId = $primary?->id;
-            $this->secondarySkillIds = $question->skills
-                ->filter(static fn (Skill $skill): bool => $primary === null || $skill->id !== $primary->id)
+            $this->selectedTopicId = $primary?->topic_id;
+
+            $secondarySkills = $question->skills
+                ->filter(static fn (Skill $skill): bool => $primary === null || $skill->id !== $primary->id);
+
+            $this->secondarySkillIds = $secondarySkills
                 ->pluck('id')
                 ->map(static fn (mixed $id): int => (int) $id)
                 ->values()
                 ->all();
+
+            // Expand cross-topic secondary list automatically if the edited question tags skills from another Materi.
+            $this->showAllSecondarySkills = $secondarySkills->contains(
+                fn (Skill $skill): bool => $skill->topic_id !== $this->selectedTopicId
+            );
 
             $this->options = $question->options
                 ->map(static fn ($option): array => [
@@ -103,16 +118,80 @@ class QuestionForm extends Component
         if ($requestedSkillCode !== '') {
             $matchedSkill = Skill::query()->where('code', $requestedSkillCode)->first();
             if ($matchedSkill !== null) {
+                $this->selectedTopicId = $matchedSkill->topic_id;
                 $this->primarySkillId = $matchedSkill->id;
             }
         }
 
-        if ($this->primarySkillId === null) {
-            $this->primarySkillId = Skill::query()->orderBy('code')->value('id');
+        $requestedTopicCode = (string) request()->query('topic', '');
+        if ($this->selectedTopicId === null && $requestedTopicCode !== '') {
+            $matchedTopic = Topic::query()->where('code', $requestedTopicCode)->first();
+            if ($matchedTopic !== null) {
+                $this->selectedTopicId = $matchedTopic->id;
+                $this->primarySkillId = $matchedTopic->skills()->orderBy('sort_order')->value('id');
+            }
         }
 
-        $this->externalId = $this->generateNextLocalCode();
+        if ($this->selectedTopicId === null) {
+            $defaultTopic = Topic::query()->orderBy('sort_order')->first();
+            $this->selectedTopicId = $defaultTopic?->id;
+            $this->primarySkillId = $defaultTopic?->skills()->orderBy('sort_order')->value('id');
+        }
+
+        $this->refreshAutoCode();
         $this->options = $this->defaultOptionsForType($this->type);
+    }
+
+    public function updatedSelectedTopicId(mixed $value): void
+    {
+        $topicId = $value !== '' && $value !== null ? (int) $value : null;
+        $this->selectedTopicId = $topicId;
+
+        if ($topicId === null) {
+            $this->primarySkillId = null;
+            if ($this->questionId === null) {
+                $this->externalId = '';
+            }
+
+            return;
+        }
+
+        $firstSkill = Skill::query()
+            ->where('topic_id', $topicId)
+            ->orderBy('sort_order')
+            ->first();
+
+        $this->primarySkillId = $firstSkill?->id;
+        $this->secondarySkillIds = array_values(array_filter(
+            $this->secondarySkillIds,
+            fn (int $id): bool => $id !== $this->primarySkillId
+        ));
+
+        if ($this->questionId === null) {
+            $this->refreshAutoCode();
+        }
+    }
+
+    public function updatedPrimarySkillId(mixed $value): void
+    {
+        $skillId = $value !== '' && $value !== null ? (int) $value : null;
+        $this->primarySkillId = $skillId;
+
+        if ($skillId !== null) {
+            $skill = Skill::query()->find($skillId);
+            if ($skill !== null) {
+                $this->selectedTopicId = $skill->topic_id;
+            }
+        }
+
+        $this->secondarySkillIds = array_values(array_filter(
+            $this->secondarySkillIds,
+            fn (int $id): bool => $id !== $this->primarySkillId
+        ));
+
+        if ($this->questionId === null) {
+            $this->refreshAutoCode();
+        }
     }
 
     public function updatedDifficulty(string $value): void
@@ -159,14 +238,15 @@ class QuestionForm extends Component
     public function applyTemplate(string $preset): void
     {
         $selectedSkill = $this->primarySkillId ? Skill::query()->with('topic')->find($this->primarySkillId) : null;
-        $skillLabel = $selectedSkill?->name ?? 'Matematika TKA';
+        $skillLabel = $selectedSkill?->name ?? 'UTBK-SNBT';
+        $topicLabel = $selectedSkill?->topic?->name ?? 'Materi Pilihan';
 
         if ($preset === 'easy_mcq') {
             $this->difficulty = DifficultyLevel::Easy->value;
             $this->type = QuestionType::Mcq->value;
             $this->timeLimitSeconds = 90;
-            $this->passageText = "Data latihan dasar untuk keterampilan {$skillLabel}: [tuliskan angka atau tabel singkat di sini].";
-            $this->stem = "Berdasarkan informasi di atas, berapakah nilai utama yang ditanyakan pada konsep {$skillLabel}?";
+            $this->passageText = "Stimulus dasar {$topicLabel} ({$skillLabel}): [tuliskan bacaan singkat, pernyataan, atau data di sini].";
+            $this->stem = "Berdasarkan informasi di atas, manakah jawaban yang paling tepat untuk konsep {$skillLabel}?";
             $this->options = [
                 ['label' => 'A', 'content' => 'Pilihan A (pengecoh umum 1)', 'is_correct' => false],
                 ['label' => 'B', 'content' => 'Pilihan B (pengecoh umum 2)', 'is_correct' => false],
@@ -175,16 +255,16 @@ class QuestionForm extends Component
                 ['label' => 'E', 'content' => 'Pilihan E (pengecoh umum 4)', 'is_correct' => false],
             ];
             $this->correctOptionIndex = 2;
-            $this->keyConcept = "Konsep dasar {$skillLabel} yang wajib diingat siswa sebelum menghitung.";
-            $this->solutionSteps = "1. Identifikasi informasi yang diketahui dari soal.\n2. Substitusikan ke rumus dasar {$skillLabel}.\n3. Sederhanakan untuk memperoleh jawaban akhir (C).";
-            $this->quickTrick = 'Tulis trik pengecekan cepat atau eliminasi opsi untuk soal level Mudah.';
-            $this->statusNotice = 'Template soal Mudah (Pilihan Ganda) diterapkan. Silakan ubah teks soal dan opsi sesuai kebutuhan.';
+            $this->keyConcept = "Konsep dasar {$skillLabel} pada materi {$topicLabel}.";
+            $this->solutionSteps = "1. Identifikasi kata kunci atau data utama pada stimulus.\n2. Terapkan kaidah dasar {$skillLabel}.\n3. Cocokkan hasil dengan opsi jawaban benar (C).";
+            $this->quickTrick = 'Gunakan eliminasi opsi yang bertentangan langsung dengan stimulus untuk menghemat waktu.';
+            $this->statusNotice = 'Template soal Mudah (Pilihan Ganda) diterapkan. Silakan sesuaikan teks soal dan pilihan jawaban.';
         } elseif ($preset === 'medium_mcq') {
             $this->difficulty = DifficultyLevel::Medium->value;
             $this->type = QuestionType::Mcq->value;
             $this->timeLimitSeconds = 120;
-            $this->passageText = "Studi kasus penerapan {$skillLabel}: [tuliskan skenario atau perbandingan dua kondisi di sini].";
-            $this->stem = 'Jika kondisi tambahan tersebut diterapkan, berapakah hasil akhir yang tepat?';
+            $this->passageText = "Studi kasus {$topicLabel} ({$skillLabel}): [tuliskan paragraf analisis atau perbandingan dua kondisi di sini].";
+            $this->stem = 'Berdasarkan hubungan informasi tersebut, manakah kesimpulan atau nilai akhir yang paling tepat?';
             $this->options = [
                 ['label' => 'A', 'content' => 'Pilihan A', 'is_correct' => false],
                 ['label' => 'B', 'content' => 'Pilihan B (jawaban benar)', 'is_correct' => true],
@@ -193,15 +273,15 @@ class QuestionForm extends Component
                 ['label' => 'E', 'content' => 'Pilihan E', 'is_correct' => false],
             ];
             $this->correctOptionIndex = 1;
-            $this->keyConcept = "Penerapan rumus dan hubungan antar-besaran pada {$skillLabel}.";
-            $this->solutionSteps = "1. Susun model atau persamaan dari stimulus.\n2. Lakukan perhitungan bertahap dengan teliti.\n3. Cocokkan hasil akhir dengan opsi jawaban (B).";
-            $this->quickTrick = 'Gunakan estimasi atau perbandingan rasio agar pengerjaan di bawah 2 menit.';
-            $this->statusNotice = 'Template soal Sedang (Pilihan Ganda) diterapkan. Silakan sesuaikan konten soal.';
+            $this->keyConcept = "Penerapan konsep dan penalaran bertahap pada {$skillLabel}.";
+            $this->solutionSteps = "1. Hubungkan informasi utama dan syarat tambahan pada stimulus.\n2. Lakukan analisis atau perhitungan bertahap.\n3. Pastikan hasil akhir sesuai dengan opsi benar (B).";
+            $this->quickTrick = 'Periksa kembali apa yang ditanyakan pada kalimat terakhir sebelum memilih opsi.';
+            $this->statusNotice = 'Template soal Sedang (Pilihan Ganda) diterapkan. Silakan sesuaikan isi soal.';
         } elseif ($preset === 'hard_tf') {
             $this->difficulty = DifficultyLevel::Hard->value;
             $this->type = QuestionType::TrueFalseMatrix->value;
             $this->timeLimitSeconds = 150;
-            $this->passageText = "Stimulus penalaran HOTS untuk {$skillLabel}: [tuliskan kondisi multi-langkah atau data analisis di sini].";
+            $this->passageText = "Stimulus penalaran HOTS {$topicLabel} ({$skillLabel}): [tuliskan teks mendalam atau data multi-variabel di sini].";
             $this->stem = 'Tentukan apakah setiap pernyataan berikut Benar atau Salah berdasarkan stimulus tersebut.';
             $this->options = [
                 ['label' => '1', 'content' => 'Pernyataan 1 (isi pernyataan yang bernilai Benar).', 'is_correct' => true],
@@ -209,8 +289,8 @@ class QuestionForm extends Component
                 ['label' => '3', 'content' => 'Pernyataan 3 (isi kesimpulan analisis bernilai Benar).', 'is_correct' => true],
             ];
             $this->keyConcept = "Analisis mendalam dan verifikasi syarat batas pada {$skillLabel}.";
-            $this->solutionSteps = "1. Uji pernyataan 1 menggunakan data stimulus (Benar).\n2. Periksa jebakan pada pernyataan 2 (Salah).\n3. Verifikasi pernyataan 3 dengan langkah penutup (Benar).";
-            $this->quickTrick = 'Uji pernyataan paling sederhana lebih dulu untuk menghemat waktu analisis matriks.';
+            $this->solutionSteps = "1. Uji pernyataan 1 menggunakan fakta stimulus (Benar).\n2. Periksa pengecoh pada pernyataan 2 (Salah).\n3. Verifikasi pernyataan 3 dengan penalaran penutup (Benar).";
+            $this->quickTrick = 'Evaluasi pernyataan paling singkat lebih dulu untuk menghemat waktu pengerjaan matriks.';
             $this->statusNotice = 'Template soal Sulit (Matriks Benar/Salah) diterapkan. Silakan sesuaikan pernyataan dan kunci.';
         }
 
@@ -294,32 +374,46 @@ class QuestionForm extends Component
             ];
         }
 
-        $code = trim($this->externalId) !== '' ? strtoupper(trim($this->externalId)) : $this->generateNextLocalCode();
-
-        $savedQuestion = DB::transaction(function () use ($subjectId, $code, $normalizedOptions): Question {
-            $attributes = [
-                'subject_id' => $subjectId,
-                'external_id' => $code,
-                'type' => $this->type,
-                'difficulty' => $this->difficulty,
-                'passage_text' => trim($this->passageText) !== '' ? trim($this->passageText) : null,
-                'stem' => trim($this->stem),
-                'time_limit_seconds' => $this->timeLimitSeconds,
-                'key_concept' => trim($this->keyConcept),
-                'solution_steps' => trim($this->solutionSteps),
-                'quick_trick' => trim($this->quickTrick) !== '' ? trim($this->quickTrick) : null,
-                'is_active' => true,
-            ];
-
+        $savedQuestion = DB::transaction(function () use ($subjectId, $primarySkill, $normalizedOptions): Question {
             if ($this->questionId !== null) {
                 $question = Question::query()->findOrFail($this->questionId);
                 abort_if($question->source->isReadOnly(), 403);
-                $question->update($attributes);
+
+                $code = trim((string) $question->external_id) !== ''
+                    ? (string) $question->external_id
+                    : QuestionCodeGenerator::forSkill($primarySkill);
+
+                $question->update([
+                    'subject_id' => $subjectId,
+                    'external_id' => $code,
+                    'type' => $this->type,
+                    'difficulty' => $this->difficulty,
+                    'passage_text' => trim($this->passageText) !== '' ? trim($this->passageText) : null,
+                    'stem' => trim($this->stem),
+                    'time_limit_seconds' => $this->timeLimitSeconds,
+                    'key_concept' => trim($this->keyConcept),
+                    'solution_steps' => trim($this->solutionSteps),
+                    'quick_trick' => trim($this->quickTrick) !== '' ? trim($this->quickTrick) : null,
+                    'is_active' => true,
+                ]);
             } else {
+                // Always generate the latest ELC-{MATERI}-{SUBMATERI}-{NNN} code at commit time.
+                $code = QuestionCodeGenerator::forSkill($primarySkill);
+
                 $question = Question::query()->create([
-                    ...$attributes,
+                    'subject_id' => $subjectId,
                     'source' => QuestionSource::Local,
+                    'external_id' => $code,
                     'synced_at' => Carbon::now(),
+                    'type' => $this->type,
+                    'difficulty' => $this->difficulty,
+                    'passage_text' => trim($this->passageText) !== '' ? trim($this->passageText) : null,
+                    'stem' => trim($this->stem),
+                    'time_limit_seconds' => $this->timeLimitSeconds,
+                    'key_concept' => trim($this->keyConcept),
+                    'solution_steps' => trim($this->solutionSteps),
+                    'quick_trick' => trim($this->quickTrick) !== '' ? trim($this->quickTrick) : null,
+                    'is_active' => true,
                 ]);
             }
 
@@ -342,7 +436,7 @@ class QuestionForm extends Component
         $difficultyLabel = DifficultyLevel::from($this->difficulty)->label();
 
         if ($createAnother && $this->questionId === null) {
-            $this->externalId = $this->generateNextLocalCode();
+            $this->refreshAutoCode();
             $this->passageText = '';
             $this->stem = '';
             $this->options = $this->defaultOptionsForType($this->type);
@@ -350,7 +444,7 @@ class QuestionForm extends Component
             $this->keyConcept = '';
             $this->solutionSteps = '';
             $this->quickTrick = '';
-            $this->statusNotice = "Soal {$savedQuestion->external_id} (level {$difficultyLabel}) tersimpan dan langsung aktif di bank soal. Form siap untuk soal berikutnya.";
+            $this->statusNotice = "Soal {$savedQuestion->external_id} (level {$difficultyLabel}) tersimpan dan langsung aktif di bank soal. Kode berikutnya siap: {$this->externalId}.";
 
             return null;
         }
@@ -369,14 +463,7 @@ class QuestionForm extends Component
         $maxOptionIndex = max(0, count($this->options) - 1);
 
         $rules = [
-            'externalId' => [
-                'nullable',
-                'string',
-                'max:60',
-                Rule::unique('questions', 'external_id')
-                    ->where(static fn ($query) => $query->where('source', QuestionSource::Local->value)->whereNull('deleted_at'))
-                    ->ignore($this->questionId),
-            ],
+            'selectedTopicId' => ['required', 'integer', 'exists:topics,id'],
             'primarySkillId' => ['required', 'integer', 'exists:skills,id'],
             'secondarySkillIds' => ['array'],
             'secondarySkillIds.*' => ['integer', 'exists:skills,id'],
@@ -407,8 +494,8 @@ class QuestionForm extends Component
     protected function messages(): array
     {
         return [
-            'externalId.unique' => 'Kode soal lokal ini sudah dipakai. Gunakan kode lain atau kosongkan agar dibuat otomatis.',
-            'primarySkillId.required' => 'Pilih keterampilan utama (Q-Matrix) untuk soal ini.',
+            'selectedTopicId.required' => 'Pilih materi (subtes) terlebih dahulu.',
+            'primarySkillId.required' => 'Pilih submateri utama (Q-Matrix) untuk soal ini.',
             'stem.required' => 'Pertanyaan utama soal wajib diisi.',
             'stem.min' => 'Pertanyaan utama minimal 10 karakter agar jelas bagi siswa.',
             'options.min' => 'Minimal harus ada 2 pilihan atau pernyataan.',
@@ -416,6 +503,12 @@ class QuestionForm extends Component
             'keyConcept.required' => 'Konsep kunci pembahasan wajib diisi.',
             'solutionSteps.required' => 'Langkah penyelesaian wajib diisi agar siswa memahami pembahasan.',
         ];
+    }
+
+    private function refreshAutoCode(): void
+    {
+        $skill = $this->primarySkillId ? Skill::query()->find($this->primarySkillId) : null;
+        $this->externalId = $skill !== null ? QuestionCodeGenerator::forSkill($skill) : '';
     }
 
     private function recommendedTimeForDifficulty(string $difficulty): int
@@ -449,39 +542,37 @@ class QuestionForm extends Component
         ];
     }
 
-    private function generateNextLocalCode(): string
-    {
-        $existingCount = Question::withTrashed()
-            ->where('source', QuestionSource::Local->value)
-            ->count();
-
-        $sequence = $existingCount + 1;
-        do {
-            $candidate = sprintf('ELC-LOKAL-%03d', $sequence);
-            $exists = Question::withTrashed()
-                ->where('source', QuestionSource::Local->value)
-                ->where('external_id', $candidate)
-                ->exists();
-            $sequence++;
-        } while ($exists);
-
-        return $candidate;
-    }
-
     public function render(): View
     {
-        $topics = Topic::query()
-            ->with(['skills' => static fn ($query) => $query->orderBy('sort_order')])
-            ->orderBy('sort_order')
+        $subjects = Subject::query()
+            ->with([
+                'topics' => static fn ($query) => $query
+                    ->with(['skills' => static fn ($sq) => $sq->orderBy('sort_order')])
+                    ->orderBy('sort_order'),
+            ])
+            ->orderBy('id')
             ->get();
 
-        $allSkills = $topics->flatMap->skills;
+        $allTopics = $subjects->flatMap->topics;
+        $allSkills = $allTopics->flatMap->skills;
+
+        $activeTopic = $this->selectedTopicId
+            ? $allTopics->firstWhere('id', $this->selectedTopicId)
+            : $allTopics->first();
+
+        $submateriOptions = $activeTopic ? $activeTopic->skills : collect();
         $selectedPrimarySkill = $allSkills->firstWhere('id', $this->primarySkillId);
         $selectedSecondarySkills = $allSkills->whereIn('id', $this->secondarySkillIds)->values();
 
+        $secondaryCandidateSkills = $this->showAllSecondarySkills
+            ? $allSkills
+            : $submateriOptions;
+
         return view('livewire.tutor.question-form', [
-            'topics' => $topics,
-            'allSkills' => $allSkills,
+            'subjects' => $subjects,
+            'activeTopic' => $activeTopic,
+            'submateriOptions' => $submateriOptions,
+            'secondaryCandidateSkills' => $secondaryCandidateSkills,
             'selectedPrimarySkill' => $selectedPrimarySkill,
             'selectedSecondarySkills' => $selectedSecondarySkills,
             'difficulties' => DifficultyLevel::cases(),
