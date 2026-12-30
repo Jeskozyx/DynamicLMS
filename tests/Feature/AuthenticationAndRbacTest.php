@@ -27,14 +27,23 @@ class AuthenticationAndRbacTest extends TestCase
 
     public function test_login_screen_renders_and_public_registration_is_disabled(): void
     {
-        $this->get('/login')
+        $response = $this->get('/login')
             ->assertOk()
             ->assertSee('Masuk')
             ->assertSee('My KE')
             ->assertSee('Email')
             ->assertSee('Password')
+            ->assertSee('images/brand/konstanta-logo-icon.png')
             ->assertDontSee('Daftar Akun')
             ->assertDontSee('Login Cepat (Mode Lokal)');
+
+        $this->assertFileExists(public_path('images/brand/konstanta-logo-icon.png'));
+
+        foreach (['ui', 'ugm', 'itb', 'ipb', 'unj', 'unair', 'its', 'undip', 'uns', 'ub', 'unpad', 'upi'] as $ptnSlug) {
+            $relativePath = "images/ptn/{$ptnSlug}.png";
+            $response->assertSee($relativePath);
+            $this->assertFileExists(public_path($relativePath));
+        }
 
         $this->get('/register')->assertNotFound();
     }

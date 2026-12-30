@@ -1,6 +1,20 @@
 @php
-    $innerPtn = ['UI', 'UGM', 'ITB', 'IPB', 'UNJ'];
-    $outerPtn = ['UNAIR', 'ITS', 'UNDIP', 'UNS', 'UB', 'UNPAD', 'UPI'];
+    $innerPtn = [
+        ['code' => 'UI', 'name' => 'Universitas Indonesia', 'logo' => 'images/ptn/ui.png'],
+        ['code' => 'UGM', 'name' => 'Universitas Gadjah Mada', 'logo' => 'images/ptn/ugm.png'],
+        ['code' => 'ITB', 'name' => 'Institut Teknologi Bandung', 'logo' => 'images/ptn/itb.png'],
+        ['code' => 'IPB', 'name' => 'IPB University', 'logo' => 'images/ptn/ipb.png'],
+        ['code' => 'UNJ', 'name' => 'Universitas Negeri Jakarta', 'logo' => 'images/ptn/unj.png'],
+    ];
+    $outerPtn = [
+        ['code' => 'UNAIR', 'name' => 'Universitas Airlangga', 'logo' => 'images/ptn/unair.png'],
+        ['code' => 'ITS', 'name' => 'Institut Teknologi Sepuluh Nopember', 'logo' => 'images/ptn/its.png'],
+        ['code' => 'UNDIP', 'name' => 'Universitas Diponegoro', 'logo' => 'images/ptn/undip.png'],
+        ['code' => 'UNS', 'name' => 'Universitas Sebelas Maret', 'logo' => 'images/ptn/uns.png'],
+        ['code' => 'UB', 'name' => 'Universitas Brawijaya', 'logo' => 'images/ptn/ub.png'],
+        ['code' => 'UNPAD', 'name' => 'Universitas Padjadjaran', 'logo' => 'images/ptn/unpad.png'],
+        ['code' => 'UPI', 'name' => 'Universitas Pendidikan Indonesia', 'logo' => 'images/ptn/upi.png'],
+    ];
     $scenarioHints = [
         'admin@konstanta.test' => 'Kelola ELC',
         'tutor@konstanta.test' => '12 ELC A',
@@ -61,7 +75,7 @@
                     </p>
                 </div>
 
-                {{-- 3D Orbital Stage with accessible pause control and reduced-motion support --}}
+                {{-- 3D Orbital Stage with official PTN emblems, pause control, and reduced-motion support --}}
                 <div class="ptn-3d-stage my-2" aria-hidden="true">
                     <div class="ptn-orbit-plane">
                         {{-- Inner ring: 5 PTN --}}
@@ -69,10 +83,19 @@
                             @foreach ($innerPtn as $index => $ptn)
                                 @php $angle = ($index * 72); @endphp
                                 <div
-                                    class="absolute left-1/2 top-1/2"
-                                    style="transform: rotateZ({{ $angle }}deg) translateX(7.25rem) rotateZ(-{{ $angle }}deg);"
+                                    class="ptn-orbit-slot absolute left-1/2 top-1/2"
+                                    style="transform: rotateZ({{ $angle }}deg) translateX(7.75rem) rotateZ(-{{ $angle }}deg);"
                                 >
-                                    <span class="ptn-orbit-node ptn-orbit-node-inner">{{ $ptn }}</span>
+                                    <span class="ptn-orbit-node ptn-orbit-node-inner" title="{{ $ptn['name'] }}">
+                                        <img
+                                            src="{{ asset($ptn['logo']) }}"
+                                            alt=""
+                                            width="42"
+                                            height="42"
+                                            decoding="async"
+                                            class="size-10 object-contain"
+                                        >
+                                    </span>
                                 </div>
                             @endforeach
                         </div>
@@ -82,19 +105,34 @@
                             @foreach ($outerPtn as $index => $ptn)
                                 @php $angle = round($index * (360 / 7), 1); @endphp
                                 <div
-                                    class="absolute left-1/2 top-1/2"
-                                    style="transform: rotateZ({{ $angle }}deg) translateX(11.25rem) rotateZ(-{{ $angle }}deg);"
+                                    class="ptn-orbit-slot absolute left-1/2 top-1/2"
+                                    style="transform: rotateZ({{ $angle }}deg) translateX(12rem) rotateZ(-{{ $angle }}deg);"
                                 >
-                                    <span class="ptn-orbit-node ptn-orbit-node-outer">{{ $ptn }}</span>
+                                    <span class="ptn-orbit-node ptn-orbit-node-outer" title="{{ $ptn['name'] }}">
+                                        <img
+                                            src="{{ asset($ptn['logo']) }}"
+                                            alt=""
+                                            width="44"
+                                            height="44"
+                                            decoding="async"
+                                            class="size-11 object-contain"
+                                        >
+                                    </span>
                                 </div>
                             @endforeach
                         </div>
                     </div>
 
                     {{-- Center Konstanta Core --}}
-                    <div class="pointer-events-none absolute flex size-24 flex-col items-center justify-center rounded-full border-[3px] border-lms-secondary bg-white text-brand-navy shadow-[0_14px_30px_rgba(8,47,73,0.35)]">
-                        <span class="text-xl font-extrabold tracking-tight text-lms-primary-strong">KE</span>
-                        <span class="text-[10px] font-bold uppercase tracking-wider text-brand-navy">Konstanta</span>
+                    <div class="pointer-events-none absolute flex size-24 items-center justify-center rounded-full border-[3px] border-lms-secondary bg-white p-3 shadow-[0_14px_30px_rgba(8,47,73,0.35)]">
+                        <img
+                            src="{{ asset('images/brand/konstanta-logo-icon.png') }}"
+                            alt=""
+                            width="64"
+                            height="64"
+                            fetchpriority="high"
+                            class="size-full object-contain"
+                        >
                     </div>
                 </div>
 

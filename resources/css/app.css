@@ -489,7 +489,7 @@
 
   .ptn-3d-stage {
     position: relative;
-    height: 22rem;
+    height: 24.5rem;
     width: 100%;
     perspective: 1100px;
     display: flex;
@@ -515,16 +515,16 @@
   }
 
   .ptn-orbit-ring-inner {
-    width: 14.5rem;
-    height: 14.5rem;
-    margin: -7.25rem 0 0 -7.25rem;
+    width: 15.5rem;
+    height: 15.5rem;
+    margin: -7.75rem 0 0 -7.75rem;
     animation: ptn-orbit-cw 34s linear infinite;
   }
 
   .ptn-orbit-ring-outer {
-    width: 22.5rem;
-    height: 22.5rem;
-    margin: -11.25rem 0 0 -11.25rem;
+    width: 24rem;
+    height: 24rem;
+    margin: -12rem 0 0 -12rem;
     animation: ptn-orbit-ccw 48s linear infinite;
   }
 
@@ -535,31 +535,37 @@
     animation-play-state: paused !important;
   }
 
+  .ptn-orbit-slot {
+    transform-style: preserve-3d;
+  }
+
   .ptn-orbit-node {
     position: absolute;
     top: 50%;
     left: 50%;
-    width: 3.35rem;
-    height: 3.35rem;
-    margin: -1.675rem 0 0 -1.675rem;
     display: flex;
     align-items: center;
     justify-content: center;
-    border-radius: 0.9rem;
+    padding: 0.45rem;
+    border-radius: 1rem;
     background-color: #ffffff;
-    color: #102a43;
     border: 1.5px solid rgba(16, 42, 67, 0.16);
-    box-shadow: 0 8px 20px rgba(8, 47, 73, 0.28);
-    font-size: 0.72rem;
-    font-weight: 800;
-    letter-spacing: 0.02em;
+    box-shadow: 0 10px 22px rgba(8, 47, 73, 0.28);
+    transform-style: preserve-3d;
+    transform: rotateZ(5deg) rotateX(-44deg);
   }
 
   .ptn-orbit-node-inner {
+    width: 3.5rem;
+    height: 3.5rem;
+    margin: -1.75rem 0 0 -1.75rem;
     animation: ptn-counter-cw 34s linear infinite;
   }
 
   .ptn-orbit-node-outer {
+    width: 3.75rem;
+    height: 3.75rem;
+    margin: -1.875rem 0 0 -1.875rem;
     animation: ptn-counter-ccw 48s linear infinite;
   }
 }
@@ -575,13 +581,13 @@
 }
 
 @keyframes ptn-counter-cw {
-  from { transform: rotateZ(0deg) rotateX(-44deg); }
-  to { transform: rotateZ(-360deg) rotateX(-44deg); }
+  from { transform: rotateZ(5deg) rotateX(-44deg); }
+  to { transform: rotateZ(-355deg) rotateX(-44deg); }
 }
 
 @keyframes ptn-counter-ccw {
-  from { transform: rotateZ(-360deg) rotateX(-44deg); }
-  to { transform: rotateZ(0deg) rotateX(-44deg); }
+  from { transform: rotateZ(-355deg) rotateX(-44deg); }
+  to { transform: rotateZ(5deg) rotateX(-44deg); }
 }
 
 @media (prefers-reduced-motion: reduce) {
