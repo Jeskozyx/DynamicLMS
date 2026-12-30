@@ -21,9 +21,14 @@ use App\Models\User;
 use App\Services\Mastery\MasteryService;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\DB;
 
 class LmsCoreSeeder extends Seeder
 {
+    /** @var array<int, Collection<int, Question>> */
+    private array $questionsBySkillId = [];
+
     public function run(MasteryService $masteryService): void
     {
         $this->call(CleanStartSeeder::class);
@@ -85,7 +90,7 @@ class LmsCoreSeeder extends Seeder
             ]
         );
 
-        // Siswa 1 (Nadia Kusuma): tinggi / unggul pada seluruh tugas.
+        // Siswa 1 (Nadia Kusuma): unggul pada seluruh tugas.
         AssignmentSubmission::query()->updateOrCreate(
             ['assignment_id' => $assignmentStat->id, 'student_id' => $siswa1->id],
             [
@@ -133,7 +138,7 @@ class LmsCoreSeeder extends Seeder
             ]
         );
 
-        // Siswa 3 (Rani Puspita): profil Sedang Berkembang.
+        // Siswa 3 (Rani Puspita): Sedang Berkembang.
         AssignmentSubmission::query()->updateOrCreate(
             ['assignment_id' => $assignmentStat->id, 'student_id' => $siswa3->id],
             [
@@ -155,7 +160,7 @@ class LmsCoreSeeder extends Seeder
             ]
         );
 
-        // Siswa 4 (Galih Saputra): profil Nilai Rendah & Remedial Aktif.
+        // Siswa 4 (Galih Saputra): Nilai Rendah & Remedial Aktif.
         AssignmentSubmission::query()->updateOrCreate(
             ['assignment_id' => $assignmentStat->id, 'student_id' => $siswa4->id],
             [
@@ -177,7 +182,7 @@ class LmsCoreSeeder extends Seeder
             ]
         );
 
-        // Siswa 5 (Aulia Rahma): mix of on-time and late submission.
+        // Siswa 5 (Aulia Rahma): tepat waktu dan terlambat.
         AssignmentSubmission::query()->updateOrCreate(
             ['assignment_id' => $assignmentStat->id, 'student_id' => $siswa5->id],
             [
@@ -196,56 +201,104 @@ class LmsCoreSeeder extends Seeder
         );
 
         if (PracticeSession::query()->count() === 0) {
-            // 1. Siswa 1 (Nadia Kusuma) -> TINGGI / UNGGUL di seluruh 7 Materi (OVR ~88, delta positif).
-            $this->seedProgressiveSkill($siswa1, $skills['PU-SBK'], [true, true, false, true], [true, true, true, true, true], $masteryService, 6);
-            $this->seedProgressiveSkill($siswa1, $skills['PPU-SIN'], [true, true, true, false], [true, true, true, true, true], $masteryService, 5);
-            $this->seedProgressiveSkill($siswa1, $skills['PBM-KEF'], [true, false, true, true], [true, true, true, true, true], $masteryService, 4);
-            $this->seedProgressiveSkill($siswa1, $skills['PK-BIL'], [true, true, true, false], [true, true, true, true, true], $masteryService, 3);
-            $this->seedProgressiveSkill($siswa1, $skills['LBI-MTU'], [true, true, true, true], [true, true, true, true, true], $masteryService, 3);
-            $this->seedProgressiveSkill($siswa1, $skills['LBE-MTU'], [true, true, false, true], [true, true, true, true, false], $masteryService, 2);
-            $this->seedProgressiveSkill($siswa1, $skills['PM-STD'], [true, true, false, true], [true, true, true, true, true], $masteryService, 1);
+            // Each student gets 18 assessed skills (2-3 per Materi across all 7 UTBK-SNBT subtests).
+            $high = [[true, true, false, true], [true, true, true, true, true]];       // 75 -> 89 (+14) Tuntas
+            $veryHigh = [[true, true, true, true], [true, true, true, true, true]];    // 100 -> 100 (0) Tuntas
+            $good = [[true, false, true, true], [true, true, true, true, false]];      // 75 -> 78 (+3) Tuntas
+            $midUp = [[true, false, true, false], [true, true, true, false, true]];    // 50 -> 67 (+17) Berkembang
+            $midSteady = [[true, false, true, false], [true, false, true, true, false]]; // 50 -> 56 (+6) Berkembang
+            $midDip = [[true, true, false, true], [true, false, false, true, false]];  // 75 -> 56 (-19) Berkembang
+            $low = [[true, false, false, false], [false, false, true, false, false]];  // 25 -> 22 (-3) Perlu Perhatian
+            $lowMid = [[false, true, false, true], [false, true, false, false, true]]; // 50 -> 44 (-6) Perlu Perhatian
+            $veryLow = [[false, true, false, false], [false, false, false, true, false, false]]; // 25 -> 20 (-5) Perlu Perhatian
 
-            // 2. Siswa 2 (Bima Mahendra, ortu@konstanta.test) -> CAMPURAN (Tinggi di PPU/LBI, Sedang di PU/PBM/LBE, Rendah + Remedial di PM/PK).
-            $this->seedProgressiveSkill($siswa2, $skills['PPU-SIN'], [true, false, true, true], [true, true, true, true, true], $masteryService, 6);
-            $this->seedProgressiveSkill($siswa2, $skills['LBI-MTU'], [true, true, false, true], [true, true, true, true, false], $masteryService, 5);
-            $this->seedProgressiveSkill($siswa2, $skills['PU-SBK'], [true, false, true, false], [true, true, true, false], $masteryService, 4);
-            $this->seedProgressiveSkill($siswa2, $skills['PBM-KEF'], [true, false, false, true], [true, true, false, true], $masteryService, 3);
-            $this->seedProgressiveSkill($siswa2, $skills['LBE-MTU'], [true, false, true, false], [true, true, false, true], $masteryService, 3);
-            $bimaStatSession = $this->seedProgressiveSkill($siswa2, $skills['PM-STD'], [false, true, false, false], [false, false, false, true, false, false], $masteryService, 2);
-            $bimaSpltvSession = $this->seedProgressiveSkill($siswa2, $skills['PK-ALJ'], [true, false, false, false], [false, false, false, false, true], $masteryService, 1);
+            $plans = [
+                // 1. Nadia Kusuma (siswa1): Unggul merata (16/18 tuntas, 2 berkembang).
+                [$siswa1, [
+                    'PU-SBK' => $high, 'PU-KSP' => $good, 'PU-ANL' => $midUp,
+                    'PPU-SIN' => $veryHigh, 'PPU-IDP' => $high,
+                    'PBM-KEF' => $high, 'PBM-EJK' => $good, 'PBM-SMP' => $high,
+                    'PK-BIL' => $high, 'PK-ALJ' => $good,
+                    'LBI-MTU' => $veryHigh, 'LBI-MKK' => $high, 'LBI-ISB' => $good,
+                    'LBE-MTU' => $good, 'LBE-MKK' => $high,
+                    'PM-STD' => $high, 'PM-BIL' => $good, 'PM-PLG' => $midUp,
+                ]],
+                // 2. Bima Mahendra (siswa2): Campuran Tinggi/Sedang/Rendah + Remedial Approved & Pending.
+                [$siswa2, [
+                    'PU-SBK' => $good, 'PU-KSP' => $midUp, 'PU-ANL' => $midSteady,
+                    'PPU-SIN' => $high, 'PPU-IDP' => $good,
+                    'PBM-KEF' => $good, 'PBM-EJK' => $midUp, 'PBM-SMP' => $midSteady,
+                    'PK-BIL' => $midSteady, 'PK-ALJ' => $low,
+                    'LBI-MTU' => $high, 'LBI-MKK' => $good, 'LBI-ISB' => $midUp,
+                    'LBE-MTU' => $midUp, 'LBE-MKK' => $midSteady,
+                    'PM-BIL' => $midUp, 'PM-PRB' => $lowMid, 'PM-STD' => $veryLow,
+                ]],
+                // 3. Rani Puspita (siswa3): Sedang Berkembang dominan + beberapa tuntas dan 2 rendah.
+                [$siswa3, [
+                    'PU-SBK' => $midUp, 'PU-ANL' => $midSteady, 'PU-SML' => $midDip,
+                    'PPU-IDP' => $good, 'PPU-MBK' => $midUp,
+                    'PBM-EJK' => $high, 'PBM-KPW' => $good, 'PBM-KEF' => $midUp,
+                    'PK-BIL' => $midSteady, 'PK-GEO' => $lowMid,
+                    'LBI-MTU' => $good, 'LBI-ISB' => $midUp, 'LBI-TEK' => $midSteady,
+                    'LBE-ISB' => $midUp, 'LBE-MTU' => $midSteady,
+                    'PM-ARS' => $lowMid, 'PM-PBL' => $midSteady, 'PM-STD' => $midUp,
+                ]],
+                // 4. Galih Saputra (siswa4): Nilai Rendah & Remedial Aktif (1 tuntas, banyak Perlu Perhatian).
+                [$siswa4, [
+                    'PU-SML' => $low, 'PU-SBK' => $lowMid, 'PU-ARD' => $midSteady,
+                    'PPU-MBK' => $midSteady, 'PPU-KSW' => $lowMid,
+                    'PBM-SMP' => $good, 'PBM-EJK' => $midSteady, 'PBM-KEF' => $lowMid,
+                    'PK-BIL' => $veryLow, 'PK-ALJ' => $low,
+                    'LBI-TEK' => $lowMid, 'LBI-MTU' => $midSteady, 'LBI-BAR' => $low,
+                    'LBE-MKK' => $low, 'LBE-MTU' => $lowMid,
+                    'PM-PRB' => $veryLow, 'PM-BIL' => $lowMid, 'PM-HMP' => $low,
+                ]],
+                // 5. Aulia Rahma (siswa5): Kontras (Tinggi di Literasi/Verbal, Rendah + Remedial di Kuantitatif).
+                [$siswa5, [
+                    'PU-KSP' => $good, 'PU-SBK' => $midUp, 'PU-KNT' => $midDip,
+                    'PPU-HAP' => $high, 'PPU-SIN' => $good,
+                    'PBM-KPW' => $high, 'PBM-MBK' => $good, 'PBM-IDP' => $high,
+                    'PK-GEO' => $low, 'PK-STP' => $lowMid,
+                    'LBI-BAR' => $veryHigh, 'LBI-NTS' => $high, 'LBI-BUL' => $good,
+                    'LBE-BAR' => $high, 'LBE-TPI' => $good,
+                    'PM-BDR' => $low, 'PM-GSP' => $lowMid, 'PM-DKT' => $midSteady,
+                ]],
+            ];
 
-            // 3. Siswa 3 (Rani Puspita, ortu3@konstanta.test) -> SEDANG BERKEMBANG (50-74%) di mayoritas subtes + 1 Tuntas (PBM).
-            $this->seedProgressiveSkill($siswa3, $skills['PU-ANL'], [true, false, false, true], [true, true, true, false], $masteryService, 6);
-            $this->seedProgressiveSkill($siswa3, $skills['PPU-IDP'], [true, false, true, false], [true, true, false, true], $masteryService, 5);
-            $this->seedProgressiveSkill($siswa3, $skills['PBM-EJK'], [true, true, false, true], [true, true, true, true, false], $masteryService, 4);
-            $this->seedProgressiveSkill($siswa3, $skills['PK-BIL'], [false, true, true, false], [true, false, true, true], $masteryService, 3);
-            $this->seedProgressiveSkill($siswa3, $skills['LBI-ISB'], [true, false, true, false], [true, true, true, false], $masteryService, 2);
-            $this->seedProgressiveSkill($siswa3, $skills['LBE-ISB'], [true, false, true, false], [true, false, true, true], $masteryService, 2);
-            $this->seedProgressiveSkill($siswa3, $skills['PM-ARS'], [false, true, false, true], [true, false, true, false], $masteryService, 1);
+            // Pre-load 12 questions per used skill in one pass so seeding 180 sessions stays under 2 seconds.
+            $usedSkillIds = collect($plans)
+                ->flatMap(static fn (array $p): array => array_keys($p[1]))
+                ->unique()
+                ->map(static fn (string $code): int => (int) $skills[$code]->id)
+                ->values()
+                ->all();
 
-            // 4. Siswa 4 (Galih Saputra, ortu4@konstanta.test) -> RENDAH & REMEDIAL AKTIF di beberapa materi utama.
-            $galihPuSession = $this->seedProgressiveSkill($siswa4, $skills['PU-SML'], [false, true, false, false], [false, false, true, false, false], $masteryService, 6);
-            $this->seedProgressiveSkill($siswa4, $skills['PPU-MBK'], [false, true, false, true], [true, false, true, false], $masteryService, 5);
-            $this->seedProgressiveSkill($siswa4, $skills['PBM-SMP'], [true, false, true, false], [true, false, true, true], $masteryService, 4);
-            $galihPkSession = $this->seedProgressiveSkill($siswa4, $skills['PK-BIL'], [false, false, true, false], [false, false, false, false, true, false], $masteryService, 3);
-            $this->seedProgressiveSkill($siswa4, $skills['LBI-TEK'], [false, true, false, false], [true, false, false, true, false], $masteryService, 2);
-            $this->seedProgressiveSkill($siswa4, $skills['LBE-MKK'], [false, false, true, false], [false, true, false, false], $masteryService, 2);
-            $galihPmSession = $this->seedProgressiveSkill($siswa4, $skills['PM-PRB'], [false, true, false, false], [false, false, false, false, false, true], $masteryService, 1);
+            $this->preloadQuestionsForSkills($usedSkillIds);
 
-            // 5. Siswa 5 (Aulia Rahma, ortu5@konstanta.test) -> KONTRAS (Sangat Tinggi di Literasi, Rendah + Remedial di Kuantitatif).
-            $this->seedProgressiveSkill($siswa5, $skills['LBI-BAR'], [true, true, true, false], [true, true, true, true, true], $masteryService, 6);
-            $this->seedProgressiveSkill($siswa5, $skills['LBE-BAR'], [true, true, false, true], [true, true, true, true, true], $masteryService, 5);
-            $this->seedProgressiveSkill($siswa5, $skills['PBM-KPW'], [true, false, true, true], [true, true, true, true, false], $masteryService, 4);
-            $this->seedProgressiveSkill($siswa5, $skills['PPU-HAP'], [true, true, false, true], [true, true, true, true, false], $masteryService, 3);
-            $this->seedProgressiveSkill($siswa5, $skills['PU-KSP'], [true, false, true, false], [true, true, true, false], $masteryService, 3);
-            $auliaGeoSession = $this->seedProgressiveSkill($siswa5, $skills['PK-GEO'], [true, false, false, false], [false, false, false, true, false], $masteryService, 2);
-            $auliaBdrSession = $this->seedProgressiveSkill($siswa5, $skills['PM-BDR'], [false, true, false, false], [false, false, true, false, false], $masteryService, 1);
+            $trackedSessions = [];
+
+            foreach ($plans as [$student, $skillPlan]) {
+                $dayOffset = 1;
+                foreach ($skillPlan as $code => [$firstOutcomes, $secondOutcomes]) {
+                    $skill = $skills[$code];
+                    $latestSession = $this->seedProgressiveSkill(
+                        $student,
+                        $skill,
+                        $firstOutcomes,
+                        $secondOutcomes,
+                        $masteryService,
+                        ($dayOffset % 6) + 1
+                    );
+                    $trackedSessions[$student->id.'|'.$code] = $latestSession;
+                    $dayOffset++;
+                }
+            }
 
             // Remedial recommendations: mix of Approved, Adjusted (visible to Parents), and Pending (active Tutor Queue).
             RemedialRecommendation::query()->create([
                 'student_id' => $siswa2->id,
                 'skill_id' => $skills['PM-STD']->id,
-                'trigger_session_id' => $bimaStatSession?->id,
+                'trigger_session_id' => $trackedSessions[$siswa2->id.'|PM-STD']?->id,
                 'reason_text' => 'Skor penguasaan di bawah 50% (Perlu Perhatian); mayoritas jawaban terakhir pada Statistika Deskriptif masih keliru.',
                 'recommended_material_id' => $materialStat?->id,
                 'status' => RemedialStatus::Approved,
@@ -257,7 +310,7 @@ class LmsCoreSeeder extends Seeder
             RemedialRecommendation::query()->create([
                 'student_id' => $siswa2->id,
                 'skill_id' => $skills['PK-ALJ']->id,
-                'trigger_session_id' => $bimaSpltvSession?->id,
+                'trigger_session_id' => $trackedSessions[$siswa2->id.'|PK-ALJ']?->id,
                 'reason_text' => 'Skor penguasaan rendah (Perlu Perhatian); kesulitan memodelkan fungsi dan persamaan aljabar.',
                 'recommended_material_id' => $materialSpltv?->id,
                 'status' => RemedialStatus::Pending,
@@ -266,8 +319,8 @@ class LmsCoreSeeder extends Seeder
             RemedialRecommendation::query()->create([
                 'student_id' => $siswa4->id,
                 'skill_id' => $skills['PU-SML']->id,
-                'trigger_session_id' => $galihPuSession?->id,
-                'reason_text' => 'Skor penguasaan 33% (Perlu Perhatian); masih sering membalik arah implikasi pada soal silogisme logis.',
+                'trigger_session_id' => $trackedSessions[$siswa4->id.'|PU-SML']?->id,
+                'reason_text' => 'Skor penguasaan 22% (Perlu Perhatian); masih sering membalik arah implikasi pada soal silogisme logis.',
                 'recommended_material_id' => $materialPu?->id,
                 'status' => RemedialStatus::Approved,
                 'tutor_id' => $tutor->id,
@@ -278,7 +331,7 @@ class LmsCoreSeeder extends Seeder
             RemedialRecommendation::query()->create([
                 'student_id' => $siswa4->id,
                 'skill_id' => $skills['PK-BIL']->id,
-                'trigger_session_id' => $galihPkSession?->id,
+                'trigger_session_id' => $trackedSessions[$siswa4->id.'|PK-BIL']?->id,
                 'reason_text' => 'Melampaui batas kesalahan pada sesi adaptif Bilangan (Perlu Perhatian).',
                 'recommended_material_id' => $materialBil?->id,
                 'status' => RemedialStatus::Pending,
@@ -287,7 +340,7 @@ class LmsCoreSeeder extends Seeder
             RemedialRecommendation::query()->create([
                 'student_id' => $siswa4->id,
                 'skill_id' => $skills['PM-PRB']->id,
-                'trigger_session_id' => $galihPmSession?->id,
+                'trigger_session_id' => $trackedSessions[$siswa4->id.'|PM-PRB']?->id,
                 'reason_text' => 'Kesulitan membedakan perbandingan senilai dan berbalik nilai (Perlu Perhatian).',
                 'recommended_material_id' => $materialPrb?->id,
                 'status' => RemedialStatus::Pending,
@@ -296,7 +349,7 @@ class LmsCoreSeeder extends Seeder
             RemedialRecommendation::query()->create([
                 'student_id' => $siswa5->id,
                 'skill_id' => $skills['PK-GEO']->id,
-                'trigger_session_id' => $auliaGeoSession?->id,
+                'trigger_session_id' => $trackedSessions[$siswa5->id.'|PK-GEO']?->id,
                 'reason_text' => 'Skor penguasaan rendah pada Geometri (Perlu Perhatian); 4 dari 5 jawaban terakhir belum tepat.',
                 'recommended_material_id' => $materialBrsd?->id,
                 'status' => RemedialStatus::Pending,
@@ -305,7 +358,7 @@ class LmsCoreSeeder extends Seeder
             RemedialRecommendation::query()->create([
                 'student_id' => $siswa5->id,
                 'skill_id' => $skills['PM-BDR']->id,
-                'trigger_session_id' => $auliaBdrSession?->id,
+                'trigger_session_id' => $trackedSessions[$siswa5->id.'|PM-BDR']?->id,
                 'reason_text' => 'Skor penguasaan rendah pada Bangun Datar dan Bangun Ruang (Perlu Perhatian).',
                 'recommended_material_id' => $materialBrsd?->id,
                 'status' => RemedialStatus::Adjusted,
@@ -313,6 +366,46 @@ class LmsCoreSeeder extends Seeder
                 'tutor_note' => 'Mulai dari visualisasi segitiga bantu pada kubus dan limas sebelum masuk ke soal diagonal ruang.',
                 'decided_at' => Carbon::now()->subHours(4),
             ]);
+        }
+    }
+
+    /**
+     * @param  list<int>  $skillIds
+     */
+    private function preloadQuestionsForSkills(array $skillIds): void
+    {
+        $pivotRows = DB::table('question_skill')
+            ->whereIn('skill_id', $skillIds)
+            ->orderBy('question_id')
+            ->get(['skill_id', 'question_id'])
+            ->groupBy('skill_id');
+
+        $neededQuestionIds = [];
+        $idsPerSkill = [];
+
+        foreach ($skillIds as $skillId) {
+            $qIds = ($pivotRows->get($skillId) ?? collect())
+                ->pluck('question_id')
+                ->take(12)
+                ->map(static fn ($id): int => (int) $id)
+                ->all();
+            $idsPerSkill[$skillId] = $qIds;
+            foreach ($qIds as $qId) {
+                $neededQuestionIds[$qId] = true;
+            }
+        }
+
+        $questionsById = Question::query()
+            ->whereIn('id', array_keys($neededQuestionIds))
+            ->with('options')
+            ->get()
+            ->keyBy('id');
+
+        foreach ($idsPerSkill as $skillId => $qIds) {
+            $this->questionsBySkillId[$skillId] = collect($qIds)
+                ->map(static fn (int $qId) => $questionsById->get($qId))
+                ->filter()
+                ->values();
         }
     }
 
@@ -344,15 +437,9 @@ class LmsCoreSeeder extends Seeder
      */
     private function seedStudentAttempts(User $student, Skill $skill, array $outcomes, Carbon $when, int $offset = 0): ?PracticeSession
     {
-        $questions = Question::query()
-            ->whereHas('skills', static function ($query) use ($skill): void {
-                $query->where('skills.id', $skill->id);
-            })
-            ->with('options')
-            ->orderBy('id')
-            ->skip($offset)
-            ->limit(count($outcomes))
-            ->get();
+        $questions = ($this->questionsBySkillId[$skill->id] ?? collect())
+            ->slice($offset, count($outcomes))
+            ->values();
 
         if ($questions->isEmpty()) {
             return null;
@@ -371,24 +458,30 @@ class LmsCoreSeeder extends Seeder
             'finished_at' => $when,
         ]);
 
+        $rows = [];
+        $now = Carbon::now()->toDateTimeString();
+
         foreach ($questions as $index => $question) {
             $isCorrect = $outcomes[$index] ?? false;
             $pickedOption = $isCorrect
                 ? $question->options->firstWhere('is_correct', true)
                 : $question->options->firstWhere('is_correct', false);
 
-            QuestionAttempt::query()->create([
+            $rows[] = [
                 'session_id' => $session->id,
                 'student_id' => $student->id,
                 'question_id' => $question->id,
-                'difficulty_at_attempt' => $question->difficulty,
-                'selected_answer_json' => ['label' => $pickedOption?->label ?? 'A'],
+                'difficulty_at_attempt' => $question->difficulty->value,
+                'selected_answer_json' => json_encode(['label' => $pickedOption?->label ?? 'A']),
                 'is_correct' => $isCorrect,
                 'is_timeout' => false,
                 'duration_seconds' => 42 + ($index * 8),
-                'answered_at' => $when->copy()->subMinutes(count($outcomes) - $index),
-            ]);
+                'answered_at' => $when->copy()->subMinutes(count($outcomes) - $index)->toDateTimeString(),
+                'created_at' => $now,
+            ];
         }
+
+        QuestionAttempt::query()->insert($rows);
 
         return $session;
     }

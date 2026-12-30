@@ -64,8 +64,8 @@
             </h2>
             <p class="mt-0.5 text-xs text-white/85">
                 {{ $profile['student']->student_code ?? 'ELC' }} &middot;
-                <span class="tabular-nums">{{ $profile['total_attempts'] }}</span> percobaan &middot;
-                <span class="tabular-nums">{{ $profile['mastered_skills'] }}/{{ $profile['total_skills'] }}</span> tuntas
+                <span class="tabular-nums">{{ $profile['assessed_skills'] }}/{{ $profile['total_skills'] }}</span> diuji &middot;
+                <span class="tabular-nums">{{ $profile['mastered_skills'] }}</span> tuntas
             </p>
         </div>
 
