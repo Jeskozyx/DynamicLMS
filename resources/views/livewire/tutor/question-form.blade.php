@@ -469,7 +469,7 @@
 
             {{-- Section 3: 3-Part Explanation --}}
             <x-lms.card
-                title="3. Pembahasan 3 Bagian Konstanta"
+                title="3. Pembahasan "
                 subtitle="Muncul otomatis setelah siswa menjawab soal pada Latihan Adaptif maupun di Rapor Analisis Butir."
             >
                 <div class="space-y-4">
@@ -513,7 +513,7 @@
 
                     <div>
                         <label for="quick-trick" class="mb-1.5 block text-xs font-extrabold uppercase tracking-wider text-brand-navy">
-                            Trik Cepat Konstanta (Opsional)
+                            Trik Cepat (Opsional)
                         </label>
                         <textarea
                             id="quick-trick"

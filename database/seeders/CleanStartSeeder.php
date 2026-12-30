@@ -217,6 +217,28 @@ class CleanStartSeeder extends Seeder
             ]
         );
 
+        LearningMaterial::query()->updateOrCreate(
+            ['topic_id' => $topicsByCode['PK']->id, 'title' => 'Ringkasan Operasi Penjumlahan dan Pengurangan Bilangan'],
+            [
+                'skill_id' => $skillsByCode['PK-BIL']->id,
+                'created_by' => $tutor->id,
+                'type' => MaterialType::Article,
+                'content' => 'Uraikan bilangan dua digit menjadi puluhan dan satuan agar penjumlahan atau pengurangan lebih cepat, lalu cek angka satuannya untuk verifikasi.',
+                'sort_order' => 3,
+            ]
+        );
+
+        LearningMaterial::query()->updateOrCreate(
+            ['topic_id' => $topicsByCode['PPU']->id, 'title' => 'Panduan Cepat Menentukan Sinonim Berdasarkan Konteks Kalimat'],
+            [
+                'skill_id' => $skillsByCode['PPU-SIN']->id,
+                'created_by' => $tutor->id,
+                'type' => MaterialType::Article,
+                'content' => 'Uji setiap pilihan sinonim dengan memasukkannya ke dalam kalimat sederhana; pilih kata yang tidak mengubah makna maupun kelas kata aslinya.',
+                'sort_order' => 1,
+            ]
+        );
+
         $this->call(QuestionJsonSeeder::class);
     }
 }

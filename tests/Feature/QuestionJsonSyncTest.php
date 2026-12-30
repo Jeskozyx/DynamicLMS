@@ -16,15 +16,19 @@ class QuestionJsonSyncTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_dummy_questions_json_imports_45_valid_questions_idempotently(): void
+    public function test_dummy_questions_json_imports_135_valid_questions_idempotently(): void
     {
         $this->seed(LmsCoreSeeder::class);
 
-        $this->assertSame(45, Question::query()->count());
-        $this->assertSame(15, Question::query()->where('difficulty', DifficultyLevel::Easy->value)->count());
-        $this->assertSame(15, Question::query()->where('difficulty', DifficultyLevel::Medium->value)->count());
-        $this->assertSame(15, Question::query()->where('difficulty', DifficultyLevel::Hard->value)->count());
-        $this->assertSame(45, Question::query()->where('source', QuestionSource::DummyJson->value)->count());
+        $this->assertSame(135, Question::query()->count());
+        $this->assertSame(45, Question::query()->where('difficulty', DifficultyLevel::Easy->value)->count());
+        $this->assertSame(45, Question::query()->where('difficulty', DifficultyLevel::Medium->value)->count());
+        $this->assertSame(45, Question::query()->where('difficulty', DifficultyLevel::Hard->value)->count());
+        $this->assertSame(135, Question::query()->where('source', QuestionSource::DummyJson->value)->count());
+        $this->assertDatabaseHas('questions', ['external_id' => 'ELC-PK-BIL-001', 'difficulty' => DifficultyLevel::Easy->value]);
+        $this->assertDatabaseHas('questions', ['external_id' => 'ELC-PK-BIL-045', 'difficulty' => DifficultyLevel::Hard->value]);
+        $this->assertDatabaseHas('questions', ['external_id' => 'ELC-PPU-SIN-001', 'difficulty' => DifficultyLevel::Easy->value]);
+        $this->assertDatabaseHas('questions', ['external_id' => 'ELC-PPU-SIN-045', 'difficulty' => DifficultyLevel::Hard->value]);
 
         $this->assertGreaterThan(0, Question::query()->where('type', QuestionType::Mcq->value)->count());
         $this->assertGreaterThan(0, Question::query()->where('type', QuestionType::TrueFalseMatrix->value)->count());
@@ -42,7 +46,7 @@ class QuestionJsonSyncTest extends TestCase
         $result = app(QuestionUpsertService::class)->syncMany($importer->fetch());
 
         $this->assertSame(0, $result['created']);
-        $this->assertSame(45, $result['updated']);
-        $this->assertSame(45, Question::query()->count());
+        $this->assertSame(135, $result['updated']);
+        $this->assertSame(135, Question::query()->count());
     }
 }

@@ -1946,5 +1946,3605 @@
             "PM-PPT",
             "PK-ALJ"
         ]
+    },
+    {
+        "external_id": "ELC-PK-BIL-001",
+        "source": "dummy_json",
+        "subject_code": "TPS",
+        "difficulty": "easy",
+        "type": "mcq",
+        "time_limit_seconds": 90,
+        "passage_text": null,
+        "stem": "2 + 3 = …",
+        "options": [
+            {
+                "label": "A",
+                "content": "4",
+                "is_correct": false
+            },
+            {
+                "label": "B",
+                "content": "5",
+                "is_correct": true
+            },
+            {
+                "label": "C",
+                "content": "6",
+                "is_correct": false
+            },
+            {
+                "label": "D",
+                "content": "7",
+                "is_correct": false
+            }
+        ],
+        "explanation": {
+            "key_concept": "Penjumlahan berarti menggabungkan dua bilangan atau lebih.",
+            "solution_steps": "1. 2 + 3 = 5.\n2. Jadi jawabannya B. 5.",
+            "quick_trick": "Pakai jari: mulai dari 2, hitung maju 3 langkah."
+        },
+        "skill_codes": [
+            "PK-BIL"
+        ]
+    },
+    {
+        "external_id": "ELC-PK-BIL-002",
+        "source": "dummy_json",
+        "subject_code": "TPS",
+        "difficulty": "easy",
+        "type": "mcq",
+        "time_limit_seconds": 90,
+        "passage_text": null,
+        "stem": "7 − 4 = …",
+        "options": [
+            {
+                "label": "A",
+                "content": "3",
+                "is_correct": true
+            },
+            {
+                "label": "B",
+                "content": "2",
+                "is_correct": false
+            },
+            {
+                "label": "C",
+                "content": "4",
+                "is_correct": false
+            },
+            {
+                "label": "D",
+                "content": "5",
+                "is_correct": false
+            }
+        ],
+        "explanation": {
+            "key_concept": "Pengurangan berarti mengambil sebagian dari suatu bilangan.",
+            "solution_steps": "1. 7 − 4 = 3.\n2. Jadi jawabannya A. 3.",
+            "quick_trick": "Pakai jari: mulai dari 7, hitung mundur 4 langkah."
+        },
+        "skill_codes": [
+            "PK-BIL"
+        ]
+    },
+    {
+        "external_id": "ELC-PK-BIL-003",
+        "source": "dummy_json",
+        "subject_code": "TPS",
+        "difficulty": "easy",
+        "type": "mcq",
+        "time_limit_seconds": 90,
+        "passage_text": null,
+        "stem": "5 + 4 = …",
+        "options": [
+            {
+                "label": "A",
+                "content": "7",
+                "is_correct": false
+            },
+            {
+                "label": "B",
+                "content": "8",
+                "is_correct": false
+            },
+            {
+                "label": "C",
+                "content": "9",
+                "is_correct": true
+            },
+            {
+                "label": "D",
+                "content": "10",
+                "is_correct": false
+            }
+        ],
+        "explanation": {
+            "key_concept": "Penjumlahan berarti menggabungkan dua bilangan atau lebih.",
+            "solution_steps": "1. 5 + 4 = 9.\n2. Jadi jawabannya C. 9.",
+            "quick_trick": "Pakai jari: mulai dari 5, hitung maju 4 langkah."
+        },
+        "skill_codes": [
+            "PK-BIL"
+        ]
+    },
+    {
+        "external_id": "ELC-PK-BIL-004",
+        "source": "dummy_json",
+        "subject_code": "TPS",
+        "difficulty": "easy",
+        "type": "mcq",
+        "time_limit_seconds": 90,
+        "passage_text": null,
+        "stem": "9 − 3 = …",
+        "options": [
+            {
+                "label": "A",
+                "content": "4",
+                "is_correct": false
+            },
+            {
+                "label": "B",
+                "content": "5",
+                "is_correct": false
+            },
+            {
+                "label": "C",
+                "content": "7",
+                "is_correct": false
+            },
+            {
+                "label": "D",
+                "content": "6",
+                "is_correct": true
+            }
+        ],
+        "explanation": {
+            "key_concept": "Pengurangan berarti mengambil sebagian dari suatu bilangan.",
+            "solution_steps": "1. 9 − 3 = 6.\n2. Jadi jawabannya D. 6.",
+            "quick_trick": "Pakai jari: mulai dari 9, hitung mundur 3 langkah."
+        },
+        "skill_codes": [
+            "PK-BIL"
+        ]
+    },
+    {
+        "external_id": "ELC-PK-BIL-005",
+        "source": "dummy_json",
+        "subject_code": "TPS",
+        "difficulty": "easy",
+        "type": "mcq",
+        "time_limit_seconds": 90,
+        "passage_text": null,
+        "stem": "6 + 2 = …",
+        "options": [
+            {
+                "label": "A",
+                "content": "8",
+                "is_correct": true
+            },
+            {
+                "label": "B",
+                "content": "7",
+                "is_correct": false
+            },
+            {
+                "label": "C",
+                "content": "9",
+                "is_correct": false
+            },
+            {
+                "label": "D",
+                "content": "10",
+                "is_correct": false
+            }
+        ],
+        "explanation": {
+            "key_concept": "Penjumlahan berarti menggabungkan dua bilangan atau lebih.",
+            "solution_steps": "1. 6 + 2 = 8.\n2. Jadi jawabannya A. 8.",
+            "quick_trick": "Pakai jari: mulai dari 6, hitung maju 2 langkah."
+        },
+        "skill_codes": [
+            "PK-BIL"
+        ]
+    },
+    {
+        "external_id": "ELC-PK-BIL-006",
+        "source": "dummy_json",
+        "subject_code": "TPS",
+        "difficulty": "easy",
+        "type": "mcq",
+        "time_limit_seconds": 90,
+        "passage_text": null,
+        "stem": "4 + 4 = …",
+        "options": [
+            {
+                "label": "A",
+                "content": "6",
+                "is_correct": false
+            },
+            {
+                "label": "B",
+                "content": "7",
+                "is_correct": false
+            },
+            {
+                "label": "C",
+                "content": "8",
+                "is_correct": true
+            },
+            {
+                "label": "D",
+                "content": "9",
+                "is_correct": false
+            }
+        ],
+        "explanation": {
+            "key_concept": "Penjumlahan berarti menggabungkan dua bilangan atau lebih.",
+            "solution_steps": "1. 4 + 4 = 8.\n2. Jadi jawabannya C. 8.",
+            "quick_trick": "Pakai jari: mulai dari 4, hitung maju 4 langkah."
+        },
+        "skill_codes": [
+            "PK-BIL"
+        ]
+    },
+    {
+        "external_id": "ELC-PK-BIL-007",
+        "source": "dummy_json",
+        "subject_code": "TPS",
+        "difficulty": "easy",
+        "type": "mcq",
+        "time_limit_seconds": 90,
+        "passage_text": null,
+        "stem": "8 − 2 = …",
+        "options": [
+            {
+                "label": "A",
+                "content": "5",
+                "is_correct": false
+            },
+            {
+                "label": "B",
+                "content": "6",
+                "is_correct": true
+            },
+            {
+                "label": "C",
+                "content": "7",
+                "is_correct": false
+            },
+            {
+                "label": "D",
+                "content": "4",
+                "is_correct": false
+            }
+        ],
+        "explanation": {
+            "key_concept": "Pengurangan berarti mengambil sebagian dari suatu bilangan.",
+            "solution_steps": "1. 8 − 2 = 6.\n2. Jadi jawabannya B. 6.",
+            "quick_trick": "Pakai jari: mulai dari 8, hitung mundur 2 langkah."
+        },
+        "skill_codes": [
+            "PK-BIL"
+        ]
+    },
+    {
+        "external_id": "ELC-PK-BIL-008",
+        "source": "dummy_json",
+        "subject_code": "TPS",
+        "difficulty": "easy",
+        "type": "mcq",
+        "time_limit_seconds": 90,
+        "passage_text": null,
+        "stem": "1 + 6 = …",
+        "options": [
+            {
+                "label": "A",
+                "content": "5",
+                "is_correct": false
+            },
+            {
+                "label": "B",
+                "content": "6",
+                "is_correct": false
+            },
+            {
+                "label": "C",
+                "content": "8",
+                "is_correct": false
+            },
+            {
+                "label": "D",
+                "content": "7",
+                "is_correct": true
+            }
+        ],
+        "explanation": {
+            "key_concept": "Penjumlahan berarti menggabungkan dua bilangan atau lebih.",
+            "solution_steps": "1. 1 + 6 = 7.\n2. Jadi jawabannya D. 7.",
+            "quick_trick": "Pakai jari: mulai dari 1, hitung maju 6 langkah."
+        },
+        "skill_codes": [
+            "PK-BIL"
+        ]
+    },
+    {
+        "external_id": "ELC-PK-BIL-009",
+        "source": "dummy_json",
+        "subject_code": "TPS",
+        "difficulty": "easy",
+        "type": "mcq",
+        "time_limit_seconds": 90,
+        "passage_text": null,
+        "stem": "10 − 5 = …",
+        "options": [
+            {
+                "label": "A",
+                "content": "5",
+                "is_correct": true
+            },
+            {
+                "label": "B",
+                "content": "4",
+                "is_correct": false
+            },
+            {
+                "label": "C",
+                "content": "6",
+                "is_correct": false
+            },
+            {
+                "label": "D",
+                "content": "3",
+                "is_correct": false
+            }
+        ],
+        "explanation": {
+            "key_concept": "Pengurangan berarti mengambil sebagian dari suatu bilangan.",
+            "solution_steps": "1. 10 − 5 = 5.\n2. Jadi jawabannya A. 5.",
+            "quick_trick": "Pakai jari: mulai dari 10, hitung mundur 5 langkah."
+        },
+        "skill_codes": [
+            "PK-BIL"
+        ]
+    },
+    {
+        "external_id": "ELC-PK-BIL-010",
+        "source": "dummy_json",
+        "subject_code": "TPS",
+        "difficulty": "easy",
+        "type": "mcq",
+        "time_limit_seconds": 90,
+        "passage_text": null,
+        "stem": "3 + 3 = …",
+        "options": [
+            {
+                "label": "A",
+                "content": "5",
+                "is_correct": false
+            },
+            {
+                "label": "B",
+                "content": "9",
+                "is_correct": false
+            },
+            {
+                "label": "C",
+                "content": "6",
+                "is_correct": true
+            },
+            {
+                "label": "D",
+                "content": "7",
+                "is_correct": false
+            }
+        ],
+        "explanation": {
+            "key_concept": "Penjumlahan berarti menggabungkan dua bilangan atau lebih.",
+            "solution_steps": "1. 3 + 3 = 6.\n2. Jadi jawabannya C. 6.",
+            "quick_trick": "Pakai jari: mulai dari 3, hitung maju 3 langkah."
+        },
+        "skill_codes": [
+            "PK-BIL"
+        ]
+    },
+    {
+        "external_id": "ELC-PK-BIL-011",
+        "source": "dummy_json",
+        "subject_code": "TPS",
+        "difficulty": "easy",
+        "type": "mcq",
+        "time_limit_seconds": 90,
+        "passage_text": null,
+        "stem": "7 − 1 = …",
+        "options": [
+            {
+                "label": "A",
+                "content": "5",
+                "is_correct": false
+            },
+            {
+                "label": "B",
+                "content": "6",
+                "is_correct": true
+            },
+            {
+                "label": "C",
+                "content": "7",
+                "is_correct": false
+            },
+            {
+                "label": "D",
+                "content": "8",
+                "is_correct": false
+            }
+        ],
+        "explanation": {
+            "key_concept": "Pengurangan berarti mengambil sebagian dari suatu bilangan.",
+            "solution_steps": "1. 7 − 1 = 6.\n2. Jadi jawabannya B. 6.",
+            "quick_trick": "Pakai jari: mulai dari 7, hitung mundur 1 langkah."
+        },
+        "skill_codes": [
+            "PK-BIL"
+        ]
+    },
+    {
+        "external_id": "ELC-PK-BIL-012",
+        "source": "dummy_json",
+        "subject_code": "TPS",
+        "difficulty": "easy",
+        "type": "mcq",
+        "time_limit_seconds": 90,
+        "passage_text": null,
+        "stem": "5 + 5 = …",
+        "options": [
+            {
+                "label": "A",
+                "content": "8",
+                "is_correct": false
+            },
+            {
+                "label": "B",
+                "content": "9",
+                "is_correct": false
+            },
+            {
+                "label": "C",
+                "content": "11",
+                "is_correct": false
+            },
+            {
+                "label": "D",
+                "content": "10",
+                "is_correct": true
+            }
+        ],
+        "explanation": {
+            "key_concept": "Penjumlahan berarti menggabungkan dua bilangan atau lebih.",
+            "solution_steps": "1. 5 + 5 = 10.\n2. Jadi jawabannya D. 10.",
+            "quick_trick": "Pakai jari: mulai dari 5, hitung maju 5 langkah."
+        },
+        "skill_codes": [
+            "PK-BIL"
+        ]
+    },
+    {
+        "external_id": "ELC-PK-BIL-013",
+        "source": "dummy_json",
+        "subject_code": "TPS",
+        "difficulty": "easy",
+        "type": "mcq",
+        "time_limit_seconds": 90,
+        "passage_text": null,
+        "stem": "6 − 4 = …",
+        "options": [
+            {
+                "label": "A",
+                "content": "2",
+                "is_correct": true
+            },
+            {
+                "label": "B",
+                "content": "3",
+                "is_correct": false
+            },
+            {
+                "label": "C",
+                "content": "1",
+                "is_correct": false
+            },
+            {
+                "label": "D",
+                "content": "4",
+                "is_correct": false
+            }
+        ],
+        "explanation": {
+            "key_concept": "Pengurangan berarti mengambil sebagian dari suatu bilangan.",
+            "solution_steps": "1. 6 − 4 = 2.\n2. Jadi jawabannya A. 2.",
+            "quick_trick": "Pakai jari: mulai dari 6, hitung mundur 4 langkah."
+        },
+        "skill_codes": [
+            "PK-BIL"
+        ]
+    },
+    {
+        "external_id": "ELC-PK-BIL-014",
+        "source": "dummy_json",
+        "subject_code": "TPS",
+        "difficulty": "easy",
+        "type": "mcq",
+        "time_limit_seconds": 90,
+        "passage_text": null,
+        "stem": "8 + 1 = …",
+        "options": [
+            {
+                "label": "A",
+                "content": "7",
+                "is_correct": false
+            },
+            {
+                "label": "B",
+                "content": "8",
+                "is_correct": false
+            },
+            {
+                "label": "C",
+                "content": "10",
+                "is_correct": false
+            },
+            {
+                "label": "D",
+                "content": "9",
+                "is_correct": true
+            }
+        ],
+        "explanation": {
+            "key_concept": "Penjumlahan berarti menggabungkan dua bilangan atau lebih.",
+            "solution_steps": "1. 8 + 1 = 9.\n2. Jadi jawabannya D. 9.",
+            "quick_trick": "Pakai jari: mulai dari 8, hitung maju 1 langkah."
+        },
+        "skill_codes": [
+            "PK-BIL"
+        ]
+    },
+    {
+        "external_id": "ELC-PK-BIL-015",
+        "source": "dummy_json",
+        "subject_code": "TPS",
+        "difficulty": "easy",
+        "type": "mcq",
+        "time_limit_seconds": 90,
+        "passage_text": null,
+        "stem": "9 − 8 = …",
+        "options": [
+            {
+                "label": "A",
+                "content": "0",
+                "is_correct": false
+            },
+            {
+                "label": "B",
+                "content": "1",
+                "is_correct": true
+            },
+            {
+                "label": "C",
+                "content": "2",
+                "is_correct": false
+            },
+            {
+                "label": "D",
+                "content": "3",
+                "is_correct": false
+            }
+        ],
+        "explanation": {
+            "key_concept": "Pengurangan berarti mengambil sebagian dari suatu bilangan.",
+            "solution_steps": "1. 9 − 8 = 1.\n2. Jadi jawabannya B. 1.",
+            "quick_trick": "Pakai jari: mulai dari 9, hitung mundur 8 langkah."
+        },
+        "skill_codes": [
+            "PK-BIL"
+        ]
+    },
+    {
+        "external_id": "ELC-PK-BIL-016",
+        "source": "dummy_json",
+        "subject_code": "TPS",
+        "difficulty": "medium",
+        "type": "mcq",
+        "time_limit_seconds": 120,
+        "passage_text": null,
+        "stem": "12 + 7 = …",
+        "options": [
+            {
+                "label": "A",
+                "content": "18",
+                "is_correct": false
+            },
+            {
+                "label": "B",
+                "content": "20",
+                "is_correct": false
+            },
+            {
+                "label": "C",
+                "content": "19",
+                "is_correct": true
+            },
+            {
+                "label": "D",
+                "content": "17",
+                "is_correct": false
+            }
+        ],
+        "explanation": {
+            "key_concept": "Penjumlahan berarti menggabungkan dua bilangan atau lebih.",
+            "solution_steps": "1. 12 + 7 = 19.\n2. Jadi jawabannya C. 19.",
+            "quick_trick": "Cek angka satuan dulu: jawabannya harus berakhiran 9."
+        },
+        "skill_codes": [
+            "PK-BIL"
+        ]
+    },
+    {
+        "external_id": "ELC-PK-BIL-017",
+        "source": "dummy_json",
+        "subject_code": "TPS",
+        "difficulty": "medium",
+        "type": "mcq",
+        "time_limit_seconds": 120,
+        "passage_text": null,
+        "stem": "18 − 6 = …",
+        "options": [
+            {
+                "label": "A",
+                "content": "11",
+                "is_correct": false
+            },
+            {
+                "label": "B",
+                "content": "12",
+                "is_correct": true
+            },
+            {
+                "label": "C",
+                "content": "13",
+                "is_correct": false
+            },
+            {
+                "label": "D",
+                "content": "14",
+                "is_correct": false
+            }
+        ],
+        "explanation": {
+            "key_concept": "Pengurangan berarti mengambil sebagian dari suatu bilangan.",
+            "solution_steps": "1. 18 − 6 = 12.\n2. Jadi jawabannya B. 12.",
+            "quick_trick": "Cek angka satuan dulu: jawabannya harus berakhiran 2."
+        },
+        "skill_codes": [
+            "PK-BIL"
+        ]
+    },
+    {
+        "external_id": "ELC-PK-BIL-018",
+        "source": "dummy_json",
+        "subject_code": "TPS",
+        "difficulty": "medium",
+        "type": "mcq",
+        "time_limit_seconds": 120,
+        "passage_text": null,
+        "stem": "25 + 14 = …",
+        "options": [
+            {
+                "label": "A",
+                "content": "37",
+                "is_correct": false
+            },
+            {
+                "label": "B",
+                "content": "38",
+                "is_correct": false
+            },
+            {
+                "label": "C",
+                "content": "49",
+                "is_correct": false
+            },
+            {
+                "label": "D",
+                "content": "39",
+                "is_correct": true
+            }
+        ],
+        "explanation": {
+            "key_concept": "Penjumlahan berarti menggabungkan dua bilangan atau lebih.",
+            "solution_steps": "1. 25 + 10 = 35, lalu 35 + 4 = 39.\n2. Jadi jawabannya D. 39.",
+            "quick_trick": "Cek angka satuan dulu: jawabannya harus berakhiran 9."
+        },
+        "skill_codes": [
+            "PK-BIL"
+        ]
+    },
+    {
+        "external_id": "ELC-PK-BIL-019",
+        "source": "dummy_json",
+        "subject_code": "TPS",
+        "difficulty": "medium",
+        "type": "mcq",
+        "time_limit_seconds": 120,
+        "passage_text": null,
+        "stem": "30 − 10 = …",
+        "options": [
+            {
+                "label": "A",
+                "content": "20",
+                "is_correct": true
+            },
+            {
+                "label": "B",
+                "content": "10",
+                "is_correct": false
+            },
+            {
+                "label": "C",
+                "content": "30",
+                "is_correct": false
+            },
+            {
+                "label": "D",
+                "content": "40",
+                "is_correct": false
+            }
+        ],
+        "explanation": {
+            "key_concept": "Pengurangan berarti mengambil sebagian dari suatu bilangan.",
+            "solution_steps": "1. 30 − 10 = 20.\n2. Jadi jawabannya A. 20.",
+            "quick_trick": "Cek angka satuan dulu: jawabannya harus berakhiran 0."
+        },
+        "skill_codes": [
+            "PK-BIL"
+        ]
+    },
+    {
+        "external_id": "ELC-PK-BIL-020",
+        "source": "dummy_json",
+        "subject_code": "TPS",
+        "difficulty": "medium",
+        "type": "mcq",
+        "time_limit_seconds": 120,
+        "passage_text": null,
+        "stem": "23 + 15 = …",
+        "options": [
+            {
+                "label": "A",
+                "content": "37",
+                "is_correct": false
+            },
+            {
+                "label": "B",
+                "content": "38",
+                "is_correct": true
+            },
+            {
+                "label": "C",
+                "content": "39",
+                "is_correct": false
+            },
+            {
+                "label": "D",
+                "content": "48",
+                "is_correct": false
+            }
+        ],
+        "explanation": {
+            "key_concept": "Penjumlahan berarti menggabungkan dua bilangan atau lebih.",
+            "solution_steps": "1. 23 + 10 = 33, lalu 33 + 5 = 38.\n2. Jadi jawabannya B. 38.",
+            "quick_trick": "Cek angka satuan dulu: jawabannya harus berakhiran 8."
+        },
+        "skill_codes": [
+            "PK-BIL"
+        ]
+    },
+    {
+        "external_id": "ELC-PK-BIL-021",
+        "source": "dummy_json",
+        "subject_code": "TPS",
+        "difficulty": "medium",
+        "type": "mcq",
+        "time_limit_seconds": 120,
+        "passage_text": null,
+        "stem": "16 + 3 = …",
+        "options": [
+            {
+                "label": "A",
+                "content": "19",
+                "is_correct": true
+            },
+            {
+                "label": "B",
+                "content": "18",
+                "is_correct": false
+            },
+            {
+                "label": "C",
+                "content": "20",
+                "is_correct": false
+            },
+            {
+                "label": "D",
+                "content": "13",
+                "is_correct": false
+            }
+        ],
+        "explanation": {
+            "key_concept": "Penjumlahan berarti menggabungkan dua bilangan atau lebih.",
+            "solution_steps": "1. 16 + 3 = 19.\n2. Jadi jawabannya A. 19.",
+            "quick_trick": "Cek angka satuan dulu: jawabannya harus berakhiran 9."
+        },
+        "skill_codes": [
+            "PK-BIL"
+        ]
+    },
+    {
+        "external_id": "ELC-PK-BIL-022",
+        "source": "dummy_json",
+        "subject_code": "TPS",
+        "difficulty": "medium",
+        "type": "mcq",
+        "time_limit_seconds": 120,
+        "passage_text": null,
+        "stem": "29 − 8 = …",
+        "options": [
+            {
+                "label": "A",
+                "content": "20",
+                "is_correct": false
+            },
+            {
+                "label": "B",
+                "content": "22",
+                "is_correct": false
+            },
+            {
+                "label": "C",
+                "content": "21",
+                "is_correct": true
+            },
+            {
+                "label": "D",
+                "content": "19",
+                "is_correct": false
+            }
+        ],
+        "explanation": {
+            "key_concept": "Pengurangan berarti mengambil sebagian dari suatu bilangan.",
+            "solution_steps": "1. 29 − 8 = 21.\n2. Jadi jawabannya C. 21.",
+            "quick_trick": "Cek angka satuan dulu: jawabannya harus berakhiran 1."
+        },
+        "skill_codes": [
+            "PK-BIL"
+        ]
+    },
+    {
+        "external_id": "ELC-PK-BIL-023",
+        "source": "dummy_json",
+        "subject_code": "TPS",
+        "difficulty": "medium",
+        "type": "mcq",
+        "time_limit_seconds": 120,
+        "passage_text": null,
+        "stem": "41 + 26 = …",
+        "options": [
+            {
+                "label": "A",
+                "content": "57",
+                "is_correct": false
+            },
+            {
+                "label": "B",
+                "content": "66",
+                "is_correct": false
+            },
+            {
+                "label": "C",
+                "content": "68",
+                "is_correct": false
+            },
+            {
+                "label": "D",
+                "content": "67",
+                "is_correct": true
+            }
+        ],
+        "explanation": {
+            "key_concept": "Penjumlahan berarti menggabungkan dua bilangan atau lebih.",
+            "solution_steps": "1. 41 + 20 = 61, lalu 61 + 6 = 67.\n2. Jadi jawabannya D. 67.",
+            "quick_trick": "Cek angka satuan dulu: jawabannya harus berakhiran 7."
+        },
+        "skill_codes": [
+            "PK-BIL"
+        ]
+    },
+    {
+        "external_id": "ELC-PK-BIL-024",
+        "source": "dummy_json",
+        "subject_code": "TPS",
+        "difficulty": "medium",
+        "type": "mcq",
+        "time_limit_seconds": 120,
+        "passage_text": null,
+        "stem": "37 − 15 = …",
+        "options": [
+            {
+                "label": "A",
+                "content": "21",
+                "is_correct": false
+            },
+            {
+                "label": "B",
+                "content": "22",
+                "is_correct": true
+            },
+            {
+                "label": "C",
+                "content": "23",
+                "is_correct": false
+            },
+            {
+                "label": "D",
+                "content": "32",
+                "is_correct": false
+            }
+        ],
+        "explanation": {
+            "key_concept": "Pengurangan berarti mengambil sebagian dari suatu bilangan.",
+            "solution_steps": "1. 37 − 10 = 27, lalu 27 − 5 = 22.\n2. Jadi jawabannya B. 22.",
+            "quick_trick": "Cek angka satuan dulu: jawabannya harus berakhiran 2."
+        },
+        "skill_codes": [
+            "PK-BIL"
+        ]
+    },
+    {
+        "external_id": "ELC-PK-BIL-025",
+        "source": "dummy_json",
+        "subject_code": "TPS",
+        "difficulty": "medium",
+        "type": "mcq",
+        "time_limit_seconds": 120,
+        "passage_text": null,
+        "stem": "50 + 30 = …",
+        "options": [
+            {
+                "label": "A",
+                "content": "80",
+                "is_correct": true
+            },
+            {
+                "label": "B",
+                "content": "70",
+                "is_correct": false
+            },
+            {
+                "label": "C",
+                "content": "90",
+                "is_correct": false
+            },
+            {
+                "label": "D",
+                "content": "20",
+                "is_correct": false
+            }
+        ],
+        "explanation": {
+            "key_concept": "Penjumlahan berarti menggabungkan dua bilangan atau lebih.",
+            "solution_steps": "1. 50 + 30 = 80.\n2. Jadi jawabannya A. 80.",
+            "quick_trick": "Cek angka satuan dulu: jawabannya harus berakhiran 0."
+        },
+        "skill_codes": [
+            "PK-BIL"
+        ]
+    },
+    {
+        "external_id": "ELC-PK-BIL-026",
+        "source": "dummy_json",
+        "subject_code": "TPS",
+        "difficulty": "medium",
+        "type": "mcq",
+        "time_limit_seconds": 120,
+        "passage_text": null,
+        "stem": "48 − 24 = …",
+        "options": [
+            {
+                "label": "A",
+                "content": "22",
+                "is_correct": false
+            },
+            {
+                "label": "B",
+                "content": "23",
+                "is_correct": false
+            },
+            {
+                "label": "C",
+                "content": "24",
+                "is_correct": true
+            },
+            {
+                "label": "D",
+                "content": "26",
+                "is_correct": false
+            }
+        ],
+        "explanation": {
+            "key_concept": "Pengurangan berarti mengambil sebagian dari suatu bilangan.",
+            "solution_steps": "1. 48 − 20 = 28, lalu 28 − 4 = 24.\n2. Jadi jawabannya C. 24.",
+            "quick_trick": "Cek angka satuan dulu: jawabannya harus berakhiran 4."
+        },
+        "skill_codes": [
+            "PK-BIL"
+        ]
+    },
+    {
+        "external_id": "ELC-PK-BIL-027",
+        "source": "dummy_json",
+        "subject_code": "TPS",
+        "difficulty": "medium",
+        "type": "mcq",
+        "time_limit_seconds": 120,
+        "passage_text": null,
+        "stem": "33 + 22 = …",
+        "options": [
+            {
+                "label": "A",
+                "content": "54",
+                "is_correct": false
+            },
+            {
+                "label": "B",
+                "content": "55",
+                "is_correct": true
+            },
+            {
+                "label": "C",
+                "content": "56",
+                "is_correct": false
+            },
+            {
+                "label": "D",
+                "content": "45",
+                "is_correct": false
+            }
+        ],
+        "explanation": {
+            "key_concept": "Penjumlahan berarti menggabungkan dua bilangan atau lebih.",
+            "solution_steps": "1. 33 + 20 = 53, lalu 53 + 2 = 55.\n2. Jadi jawabannya B. 55.",
+            "quick_trick": "Cek angka satuan dulu: jawabannya harus berakhiran 5."
+        },
+        "skill_codes": [
+            "PK-BIL"
+        ]
+    },
+    {
+        "external_id": "ELC-PK-BIL-028",
+        "source": "dummy_json",
+        "subject_code": "TPS",
+        "difficulty": "medium",
+        "type": "mcq",
+        "time_limit_seconds": 120,
+        "passage_text": null,
+        "stem": "65 − 31 = …",
+        "options": [
+            {
+                "label": "A",
+                "content": "33",
+                "is_correct": false
+            },
+            {
+                "label": "B",
+                "content": "35",
+                "is_correct": false
+            },
+            {
+                "label": "C",
+                "content": "44",
+                "is_correct": false
+            },
+            {
+                "label": "D",
+                "content": "34",
+                "is_correct": true
+            }
+        ],
+        "explanation": {
+            "key_concept": "Pengurangan berarti mengambil sebagian dari suatu bilangan.",
+            "solution_steps": "1. 65 − 30 = 35, lalu 35 − 1 = 34.\n2. Jadi jawabannya D. 34.",
+            "quick_trick": "Cek angka satuan dulu: jawabannya harus berakhiran 4."
+        },
+        "skill_codes": [
+            "PK-BIL"
+        ]
+    },
+    {
+        "external_id": "ELC-PK-BIL-029",
+        "source": "dummy_json",
+        "subject_code": "TPS",
+        "difficulty": "medium",
+        "type": "mcq",
+        "time_limit_seconds": 120,
+        "passage_text": null,
+        "stem": "14 + 14 = …",
+        "options": [
+            {
+                "label": "A",
+                "content": "28",
+                "is_correct": true
+            },
+            {
+                "label": "B",
+                "content": "24",
+                "is_correct": false
+            },
+            {
+                "label": "C",
+                "content": "26",
+                "is_correct": false
+            },
+            {
+                "label": "D",
+                "content": "18",
+                "is_correct": false
+            }
+        ],
+        "explanation": {
+            "key_concept": "Penjumlahan berarti menggabungkan dua bilangan atau lebih.",
+            "solution_steps": "1. 14 + 10 = 24, lalu 24 + 4 = 28.\n2. Jadi jawabannya A. 28.",
+            "quick_trick": "Cek angka satuan dulu: jawabannya harus berakhiran 8."
+        },
+        "skill_codes": [
+            "PK-BIL"
+        ]
+    },
+    {
+        "external_id": "ELC-PK-BIL-030",
+        "source": "dummy_json",
+        "subject_code": "TPS",
+        "difficulty": "medium",
+        "type": "mcq",
+        "time_limit_seconds": 120,
+        "passage_text": null,
+        "stem": "70 − 40 = …",
+        "options": [
+            {
+                "label": "A",
+                "content": "20",
+                "is_correct": false
+            },
+            {
+                "label": "B",
+                "content": "40",
+                "is_correct": false
+            },
+            {
+                "label": "C",
+                "content": "30",
+                "is_correct": true
+            },
+            {
+                "label": "D",
+                "content": "10",
+                "is_correct": false
+            }
+        ],
+        "explanation": {
+            "key_concept": "Pengurangan berarti mengambil sebagian dari suatu bilangan.",
+            "solution_steps": "1. 70 − 40 = 30.\n2. Jadi jawabannya C. 30.",
+            "quick_trick": "Cek angka satuan dulu: jawabannya harus berakhiran 0."
+        },
+        "skill_codes": [
+            "PK-BIL"
+        ]
+    },
+    {
+        "external_id": "ELC-PK-BIL-031",
+        "source": "dummy_json",
+        "subject_code": "TPS",
+        "difficulty": "hard",
+        "type": "mcq",
+        "time_limit_seconds": 150,
+        "passage_text": null,
+        "stem": "27 + 18 = …",
+        "options": [
+            {
+                "label": "A",
+                "content": "35",
+                "is_correct": false
+            },
+            {
+                "label": "B",
+                "content": "44",
+                "is_correct": false
+            },
+            {
+                "label": "C",
+                "content": "45",
+                "is_correct": true
+            },
+            {
+                "label": "D",
+                "content": "46",
+                "is_correct": false
+            }
+        ],
+        "explanation": {
+            "key_concept": "Penjumlahan berarti menggabungkan dua bilangan atau lebih.",
+            "solution_steps": "1. 27 + 10 = 37, lalu 37 + 8 = 45.\n2. Jadi jawabannya C. 45.",
+            "quick_trick": "Cek angka satuan dulu: jawabannya harus berakhiran 5."
+        },
+        "skill_codes": [
+            "PK-BIL"
+        ]
+    },
+    {
+        "external_id": "ELC-PK-BIL-032",
+        "source": "dummy_json",
+        "subject_code": "TPS",
+        "difficulty": "hard",
+        "type": "mcq",
+        "time_limit_seconds": 150,
+        "passage_text": null,
+        "stem": "52 − 17 = …",
+        "options": [
+            {
+                "label": "A",
+                "content": "35",
+                "is_correct": true
+            },
+            {
+                "label": "B",
+                "content": "45",
+                "is_correct": false
+            },
+            {
+                "label": "C",
+                "content": "36",
+                "is_correct": false
+            },
+            {
+                "label": "D",
+                "content": "25",
+                "is_correct": false
+            }
+        ],
+        "explanation": {
+            "key_concept": "Pengurangan berarti mengambil sebagian dari suatu bilangan.",
+            "solution_steps": "1. 52 − 10 = 42, lalu 42 − 7 = 35.\n2. Jadi jawabannya A. 35.",
+            "quick_trick": "Cek angka satuan dulu: jawabannya harus berakhiran 5."
+        },
+        "skill_codes": [
+            "PK-BIL"
+        ]
+    },
+    {
+        "external_id": "ELC-PK-BIL-033",
+        "source": "dummy_json",
+        "subject_code": "TPS",
+        "difficulty": "hard",
+        "type": "mcq",
+        "time_limit_seconds": 150,
+        "passage_text": null,
+        "stem": "Budi punya 15 kelereng, diberi 9 lagi. Jumlahnya …",
+        "options": [
+            {
+                "label": "A",
+                "content": "23",
+                "is_correct": false
+            },
+            {
+                "label": "B",
+                "content": "24",
+                "is_correct": true
+            },
+            {
+                "label": "C",
+                "content": "25",
+                "is_correct": false
+            },
+            {
+                "label": "D",
+                "content": "26",
+                "is_correct": false
+            }
+        ],
+        "explanation": {
+            "key_concept": "Kata \"diberi lagi\" berarti dijumlahkan.",
+            "solution_steps": "1. 15 + 9 = 24.\n2. Jadi jawabannya B. 24.",
+            "quick_trick": "Cek angka satuan dulu: jawabannya harus berakhiran 4."
+        },
+        "skill_codes": [
+            "PK-BIL"
+        ]
+    },
+    {
+        "external_id": "ELC-PK-BIL-034",
+        "source": "dummy_json",
+        "subject_code": "TPS",
+        "difficulty": "hard",
+        "type": "mcq",
+        "time_limit_seconds": 150,
+        "passage_text": null,
+        "stem": "Siti punya 40 permen, dibagikan 12. Sisanya …",
+        "options": [
+            {
+                "label": "A",
+                "content": "32",
+                "is_correct": false
+            },
+            {
+                "label": "B",
+                "content": "30",
+                "is_correct": false
+            },
+            {
+                "label": "C",
+                "content": "52",
+                "is_correct": false
+            },
+            {
+                "label": "D",
+                "content": "28",
+                "is_correct": true
+            }
+        ],
+        "explanation": {
+            "key_concept": "Kata \"dibagikan\" di sini berarti dikurangi.",
+            "solution_steps": "1. 40 − 10 = 30, lalu 30 − 2 = 28.\n2. Jadi jawabannya D. 28.",
+            "quick_trick": "Cek angka satuan dulu: jawabannya harus berakhiran 8."
+        },
+        "skill_codes": [
+            "PK-BIL"
+        ]
+    },
+    {
+        "external_id": "ELC-PK-BIL-035",
+        "source": "dummy_json",
+        "subject_code": "TPS",
+        "difficulty": "hard",
+        "type": "mcq",
+        "time_limit_seconds": 150,
+        "passage_text": null,
+        "stem": "20 + 15 − 8 = …",
+        "options": [
+            {
+                "label": "A",
+                "content": "27",
+                "is_correct": true
+            },
+            {
+                "label": "B",
+                "content": "43",
+                "is_correct": false
+            },
+            {
+                "label": "C",
+                "content": "23",
+                "is_correct": false
+            },
+            {
+                "label": "D",
+                "content": "37",
+                "is_correct": false
+            }
+        ],
+        "explanation": {
+            "key_concept": "Penjumlahan dan pengurangan dikerjakan urut dari kiri ke kanan.",
+            "solution_steps": "1. 20 + 10 = 30, lalu 30 + 5 = 35.\n2. 35 − 8 = 27.\n3. Jadi jawabannya A. 27.",
+            "quick_trick": "Kerjakan dari kiri ke kanan, satu operasi demi satu."
+        },
+        "skill_codes": [
+            "PK-BIL"
+        ]
+    },
+    {
+        "external_id": "ELC-PK-BIL-036",
+        "source": "dummy_json",
+        "subject_code": "TPS",
+        "difficulty": "hard",
+        "type": "mcq",
+        "time_limit_seconds": 150,
+        "passage_text": null,
+        "stem": "36 + 47 = …",
+        "options": [
+            {
+                "label": "A",
+                "content": "73",
+                "is_correct": false
+            },
+            {
+                "label": "B",
+                "content": "83",
+                "is_correct": true
+            },
+            {
+                "label": "C",
+                "content": "82",
+                "is_correct": false
+            },
+            {
+                "label": "D",
+                "content": "84",
+                "is_correct": false
+            }
+        ],
+        "explanation": {
+            "key_concept": "Penjumlahan berarti menggabungkan dua bilangan atau lebih.",
+            "solution_steps": "1. 36 + 40 = 76, lalu 76 + 7 = 83.\n2. Jadi jawabannya B. 83.",
+            "quick_trick": "Cek angka satuan dulu: jawabannya harus berakhiran 3."
+        },
+        "skill_codes": [
+            "PK-BIL"
+        ]
+    },
+    {
+        "external_id": "ELC-PK-BIL-037",
+        "source": "dummy_json",
+        "subject_code": "TPS",
+        "difficulty": "hard",
+        "type": "mcq",
+        "time_limit_seconds": 150,
+        "passage_text": null,
+        "stem": "81 − 36 = …",
+        "options": [
+            {
+                "label": "A",
+                "content": "55",
+                "is_correct": false
+            },
+            {
+                "label": "B",
+                "content": "46",
+                "is_correct": false
+            },
+            {
+                "label": "C",
+                "content": "45",
+                "is_correct": true
+            },
+            {
+                "label": "D",
+                "content": "35",
+                "is_correct": false
+            }
+        ],
+        "explanation": {
+            "key_concept": "Pengurangan berarti mengambil sebagian dari suatu bilangan.",
+            "solution_steps": "1. 81 − 30 = 51, lalu 51 − 6 = 45.\n2. Jadi jawabannya C. 45.",
+            "quick_trick": "Cek angka satuan dulu: jawabannya harus berakhiran 5."
+        },
+        "skill_codes": [
+            "PK-BIL"
+        ]
+    },
+    {
+        "external_id": "ELC-PK-BIL-038",
+        "source": "dummy_json",
+        "subject_code": "TPS",
+        "difficulty": "hard",
+        "type": "mcq",
+        "time_limit_seconds": 150,
+        "passage_text": null,
+        "stem": "58 + 29 = …",
+        "options": [
+            {
+                "label": "A",
+                "content": "77",
+                "is_correct": false
+            },
+            {
+                "label": "B",
+                "content": "86",
+                "is_correct": false
+            },
+            {
+                "label": "C",
+                "content": "88",
+                "is_correct": false
+            },
+            {
+                "label": "D",
+                "content": "87",
+                "is_correct": true
+            }
+        ],
+        "explanation": {
+            "key_concept": "Penjumlahan berarti menggabungkan dua bilangan atau lebih.",
+            "solution_steps": "1. 58 + 20 = 78, lalu 78 + 9 = 87.\n2. Jadi jawabannya D. 87.",
+            "quick_trick": "Cek angka satuan dulu: jawabannya harus berakhiran 7."
+        },
+        "skill_codes": [
+            "PK-BIL"
+        ]
+    },
+    {
+        "external_id": "ELC-PK-BIL-039",
+        "source": "dummy_json",
+        "subject_code": "TPS",
+        "difficulty": "hard",
+        "type": "mcq",
+        "time_limit_seconds": 150,
+        "passage_text": null,
+        "stem": "100 − 45 = …",
+        "options": [
+            {
+                "label": "A",
+                "content": "55",
+                "is_correct": true
+            },
+            {
+                "label": "B",
+                "content": "65",
+                "is_correct": false
+            },
+            {
+                "label": "C",
+                "content": "45",
+                "is_correct": false
+            },
+            {
+                "label": "D",
+                "content": "56",
+                "is_correct": false
+            }
+        ],
+        "explanation": {
+            "key_concept": "Pengurangan berarti mengambil sebagian dari suatu bilangan.",
+            "solution_steps": "1. 100 − 40 = 60, lalu 60 − 5 = 55.\n2. Jadi jawabannya A. 55.",
+            "quick_trick": "Cek angka satuan dulu: jawabannya harus berakhiran 5."
+        },
+        "skill_codes": [
+            "PK-BIL"
+        ]
+    },
+    {
+        "external_id": "ELC-PK-BIL-040",
+        "source": "dummy_json",
+        "subject_code": "TPS",
+        "difficulty": "hard",
+        "type": "mcq",
+        "time_limit_seconds": 150,
+        "passage_text": null,
+        "stem": "45 − 20 + 13 = …",
+        "options": [
+            {
+                "label": "A",
+                "content": "37",
+                "is_correct": false
+            },
+            {
+                "label": "B",
+                "content": "38",
+                "is_correct": true
+            },
+            {
+                "label": "C",
+                "content": "12",
+                "is_correct": false
+            },
+            {
+                "label": "D",
+                "content": "28",
+                "is_correct": false
+            }
+        ],
+        "explanation": {
+            "key_concept": "Penjumlahan dan pengurangan dikerjakan urut dari kiri ke kanan.",
+            "solution_steps": "1. 45 − 20 = 25.\n2. 25 + 10 = 35, lalu 35 + 3 = 38.\n3. Jadi jawabannya B. 38.",
+            "quick_trick": "Kerjakan dari kiri ke kanan, satu operasi demi satu."
+        },
+        "skill_codes": [
+            "PK-BIL"
+        ]
+    },
+    {
+        "external_id": "ELC-PK-BIL-041",
+        "source": "dummy_json",
+        "subject_code": "TPS",
+        "difficulty": "hard",
+        "type": "mcq",
+        "time_limit_seconds": 150,
+        "passage_text": null,
+        "stem": "Ani punya 24 pensil, membeli 18 lagi. Jumlahnya …",
+        "options": [
+            {
+                "label": "A",
+                "content": "32",
+                "is_correct": false
+            },
+            {
+                "label": "B",
+                "content": "41",
+                "is_correct": false
+            },
+            {
+                "label": "C",
+                "content": "42",
+                "is_correct": true
+            },
+            {
+                "label": "D",
+                "content": "43",
+                "is_correct": false
+            }
+        ],
+        "explanation": {
+            "key_concept": "Kata \"membeli lagi\" berarti dijumlahkan.",
+            "solution_steps": "1. 24 + 10 = 34, lalu 34 + 8 = 42.\n2. Jadi jawabannya C. 42.",
+            "quick_trick": "Cek angka satuan dulu: jawabannya harus berakhiran 2."
+        },
+        "skill_codes": [
+            "PK-BIL"
+        ]
+    },
+    {
+        "external_id": "ELC-PK-BIL-042",
+        "source": "dummy_json",
+        "subject_code": "TPS",
+        "difficulty": "hard",
+        "type": "mcq",
+        "time_limit_seconds": 150,
+        "passage_text": null,
+        "stem": "Ada 63 apel, 28 sudah terjual. Sisanya …",
+        "options": [
+            {
+                "label": "A",
+                "content": "45",
+                "is_correct": false
+            },
+            {
+                "label": "B",
+                "content": "36",
+                "is_correct": false
+            },
+            {
+                "label": "C",
+                "content": "34",
+                "is_correct": false
+            },
+            {
+                "label": "D",
+                "content": "35",
+                "is_correct": true
+            }
+        ],
+        "explanation": {
+            "key_concept": "Kata \"terjual\" berarti dikurangi.",
+            "solution_steps": "1. 63 − 20 = 43, lalu 43 − 8 = 35.\n2. Jadi jawabannya D. 35.",
+            "quick_trick": "Cek angka satuan dulu: jawabannya harus berakhiran 5."
+        },
+        "skill_codes": [
+            "PK-BIL"
+        ]
+    },
+    {
+        "external_id": "ELC-PK-BIL-043",
+        "source": "dummy_json",
+        "subject_code": "TPS",
+        "difficulty": "hard",
+        "type": "mcq",
+        "time_limit_seconds": 150,
+        "passage_text": null,
+        "stem": "17 + 8 + 5 = …",
+        "options": [
+            {
+                "label": "A",
+                "content": "30",
+                "is_correct": true
+            },
+            {
+                "label": "B",
+                "content": "29",
+                "is_correct": false
+            },
+            {
+                "label": "C",
+                "content": "31",
+                "is_correct": false
+            },
+            {
+                "label": "D",
+                "content": "25",
+                "is_correct": false
+            }
+        ],
+        "explanation": {
+            "key_concept": "Penjumlahan berarti menggabungkan dua bilangan atau lebih.",
+            "solution_steps": "1. 17 + 8 = 25.\n2. 25 + 5 = 30.\n3. Jadi jawabannya A. 30.",
+            "quick_trick": "Kerjakan dari kiri ke kanan, satu operasi demi satu."
+        },
+        "skill_codes": [
+            "PK-BIL"
+        ]
+    },
+    {
+        "external_id": "ELC-PK-BIL-044",
+        "source": "dummy_json",
+        "subject_code": "TPS",
+        "difficulty": "hard",
+        "type": "mcq",
+        "time_limit_seconds": 150,
+        "passage_text": null,
+        "stem": "… + 15 = 40",
+        "options": [
+            {
+                "label": "A",
+                "content": "55",
+                "is_correct": false
+            },
+            {
+                "label": "B",
+                "content": "25",
+                "is_correct": true
+            },
+            {
+                "label": "C",
+                "content": "35",
+                "is_correct": false
+            },
+            {
+                "label": "D",
+                "content": "20",
+                "is_correct": false
+            }
+        ],
+        "explanation": {
+            "key_concept": "Bilangan yang hilang = hasil − bilangan yang diketahui.",
+            "solution_steps": "1. Hitung 40 − 15 = 25.\n2. Cek: 25 + 15 = 40.\n3. Jadi jawabannya B. 25.",
+            "quick_trick": "Masukkan pilihan ke titik-titik, lalu cek hasilnya."
+        },
+        "skill_codes": [
+            "PK-BIL"
+        ]
+    },
+    {
+        "external_id": "ELC-PK-BIL-045",
+        "source": "dummy_json",
+        "subject_code": "TPS",
+        "difficulty": "hard",
+        "type": "mcq",
+        "time_limit_seconds": 150,
+        "passage_text": null,
+        "stem": "72 − … = 50",
+        "options": [
+            {
+                "label": "A",
+                "content": "28",
+                "is_correct": false
+            },
+            {
+                "label": "B",
+                "content": "32",
+                "is_correct": false
+            },
+            {
+                "label": "C",
+                "content": "22",
+                "is_correct": true
+            },
+            {
+                "label": "D",
+                "content": "12",
+                "is_correct": false
+            }
+        ],
+        "explanation": {
+            "key_concept": "Bilangan pengurang = bilangan awal − sisa.",
+            "solution_steps": "1. Hitung 72 − 50 = 22.\n2. Cek: 72 − 22 = 50.\n3. Jadi jawabannya C. 22.",
+            "quick_trick": "Masukkan pilihan ke titik-titik, lalu cek hasilnya."
+        },
+        "skill_codes": [
+            "PK-BIL"
+        ]
+    },
+    {
+        "external_id": "ELC-PPU-SIN-001",
+        "source": "dummy_json",
+        "subject_code": "TPS",
+        "difficulty": "easy",
+        "type": "mcq",
+        "time_limit_seconds": 90,
+        "passage_text": null,
+        "stem": "Sinonim \"pintar\":",
+        "options": [
+            {
+                "label": "A",
+                "content": "malas",
+                "is_correct": false
+            },
+            {
+                "label": "B",
+                "content": "pandai",
+                "is_correct": true
+            },
+            {
+                "label": "C",
+                "content": "lambat",
+                "is_correct": false
+            },
+            {
+                "label": "D",
+                "content": "takut",
+                "is_correct": false
+            }
+        ],
+        "explanation": {
+            "key_concept": "Sinonim adalah kata yang maknanya sama atau mirip.",
+            "solution_steps": "1. \"pintar\" berarti cepat mengerti dan cakap.\n2. Cari pilihan dengan makna paling dekat, yaitu \"pandai\".\n3. Jadi jawabannya B. pandai.",
+            "quick_trick": "Ganti \"pintar\" dengan \"pandai\" dalam kalimat; maknanya tetap sama."
+        },
+        "skill_codes": [
+            "PPU-SIN"
+        ]
+    },
+    {
+        "external_id": "ELC-PPU-SIN-002",
+        "source": "dummy_json",
+        "subject_code": "TPS",
+        "difficulty": "easy",
+        "type": "mcq",
+        "time_limit_seconds": 90,
+        "passage_text": null,
+        "stem": "Sinonim \"senang\":",
+        "options": [
+            {
+                "label": "A",
+                "content": "gembira",
+                "is_correct": true
+            },
+            {
+                "label": "B",
+                "content": "sedih",
+                "is_correct": false
+            },
+            {
+                "label": "C",
+                "content": "marah",
+                "is_correct": false
+            },
+            {
+                "label": "D",
+                "content": "lelah",
+                "is_correct": false
+            }
+        ],
+        "explanation": {
+            "key_concept": "Sinonim adalah kata yang maknanya sama atau mirip.",
+            "solution_steps": "1. \"senang\" berarti perasaan suka hati.\n2. Cari pilihan dengan makna paling dekat, yaitu \"gembira\".\n3. Jadi jawabannya A. gembira.",
+            "quick_trick": "Ganti \"senang\" dengan \"gembira\" dalam kalimat; maknanya tetap sama."
+        },
+        "skill_codes": [
+            "PPU-SIN"
+        ]
+    },
+    {
+        "external_id": "ELC-PPU-SIN-003",
+        "source": "dummy_json",
+        "subject_code": "TPS",
+        "difficulty": "easy",
+        "type": "mcq",
+        "time_limit_seconds": 90,
+        "passage_text": null,
+        "stem": "Sinonim \"besar\":",
+        "options": [
+            {
+                "label": "A",
+                "content": "kecil",
+                "is_correct": false
+            },
+            {
+                "label": "B",
+                "content": "tipis",
+                "is_correct": false
+            },
+            {
+                "label": "C",
+                "content": "raya",
+                "is_correct": true
+            },
+            {
+                "label": "D",
+                "content": "pendek",
+                "is_correct": false
+            }
+        ],
+        "explanation": {
+            "key_concept": "Sinonim adalah kata yang maknanya sama atau mirip.",
+            "solution_steps": "1. \"besar\" berarti berukuran lebih dari biasa, seperti pada 'jalan raya'.\n2. Cari pilihan dengan makna paling dekat, yaitu \"raya\".\n3. Jadi jawabannya C. raya.",
+            "quick_trick": "Ganti \"besar\" dengan \"raya\" dalam kalimat; maknanya tetap sama."
+        },
+        "skill_codes": [
+            "PPU-SIN"
+        ]
+    },
+    {
+        "external_id": "ELC-PPU-SIN-004",
+        "source": "dummy_json",
+        "subject_code": "TPS",
+        "difficulty": "easy",
+        "type": "mcq",
+        "time_limit_seconds": 90,
+        "passage_text": null,
+        "stem": "Sinonim \"cantik\":",
+        "options": [
+            {
+                "label": "A",
+                "content": "kotor",
+                "is_correct": false
+            },
+            {
+                "label": "B",
+                "content": "buruk",
+                "is_correct": false
+            },
+            {
+                "label": "C",
+                "content": "kasar",
+                "is_correct": false
+            },
+            {
+                "label": "D",
+                "content": "elok",
+                "is_correct": true
+            }
+        ],
+        "explanation": {
+            "key_concept": "Sinonim adalah kata yang maknanya sama atau mirip.",
+            "solution_steps": "1. \"cantik\" berarti enak dipandang.\n2. Cari pilihan dengan makna paling dekat, yaitu \"elok\".\n3. Jadi jawabannya D. elok.",
+            "quick_trick": "Ganti \"cantik\" dengan \"elok\" dalam kalimat; maknanya tetap sama."
+        },
+        "skill_codes": [
+            "PPU-SIN"
+        ]
+    },
+    {
+        "external_id": "ELC-PPU-SIN-005",
+        "source": "dummy_json",
+        "subject_code": "TPS",
+        "difficulty": "easy",
+        "type": "mcq",
+        "time_limit_seconds": 90,
+        "passage_text": null,
+        "stem": "Sinonim \"lezat\":",
+        "options": [
+            {
+                "label": "A",
+                "content": "pahit",
+                "is_correct": false
+            },
+            {
+                "label": "B",
+                "content": "enak",
+                "is_correct": true
+            },
+            {
+                "label": "C",
+                "content": "basi",
+                "is_correct": false
+            },
+            {
+                "label": "D",
+                "content": "hambar",
+                "is_correct": false
+            }
+        ],
+        "explanation": {
+            "key_concept": "Sinonim adalah kata yang maknanya sama atau mirip.",
+            "solution_steps": "1. \"lezat\" berarti sedap rasanya.\n2. Cari pilihan dengan makna paling dekat, yaitu \"enak\".\n3. Jadi jawabannya B. enak.",
+            "quick_trick": "Ganti \"lezat\" dengan \"enak\" dalam kalimat; maknanya tetap sama."
+        },
+        "skill_codes": [
+            "PPU-SIN"
+        ]
+    },
+    {
+        "external_id": "ELC-PPU-SIN-006",
+        "source": "dummy_json",
+        "subject_code": "TPS",
+        "difficulty": "easy",
+        "type": "mcq",
+        "time_limit_seconds": 90,
+        "passage_text": null,
+        "stem": "Sinonim \"cepat\":",
+        "options": [
+            {
+                "label": "A",
+                "content": "laju",
+                "is_correct": true
+            },
+            {
+                "label": "B",
+                "content": "lambat",
+                "is_correct": false
+            },
+            {
+                "label": "C",
+                "content": "diam",
+                "is_correct": false
+            },
+            {
+                "label": "D",
+                "content": "berat",
+                "is_correct": false
+            }
+        ],
+        "explanation": {
+            "key_concept": "Sinonim adalah kata yang maknanya sama atau mirip.",
+            "solution_steps": "1. \"cepat\" berarti bergerak dalam waktu singkat.\n2. Cari pilihan dengan makna paling dekat, yaitu \"laju\".\n3. Jadi jawabannya A. laju.",
+            "quick_trick": "Ganti \"cepat\" dengan \"laju\" dalam kalimat; maknanya tetap sama."
+        },
+        "skill_codes": [
+            "PPU-SIN"
+        ]
+    },
+    {
+        "external_id": "ELC-PPU-SIN-007",
+        "source": "dummy_json",
+        "subject_code": "TPS",
+        "difficulty": "easy",
+        "type": "mcq",
+        "time_limit_seconds": 90,
+        "passage_text": null,
+        "stem": "Sinonim \"marah\":",
+        "options": [
+            {
+                "label": "A",
+                "content": "senang",
+                "is_correct": false
+            },
+            {
+                "label": "B",
+                "content": "tenang",
+                "is_correct": false
+            },
+            {
+                "label": "C",
+                "content": "gusar",
+                "is_correct": true
+            },
+            {
+                "label": "D",
+                "content": "ramah",
+                "is_correct": false
+            }
+        ],
+        "explanation": {
+            "key_concept": "Sinonim adalah kata yang maknanya sama atau mirip.",
+            "solution_steps": "1. \"marah\" berarti sangat tidak senang.\n2. Cari pilihan dengan makna paling dekat, yaitu \"gusar\".\n3. Jadi jawabannya C. gusar.",
+            "quick_trick": "Ganti \"marah\" dengan \"gusar\" dalam kalimat; maknanya tetap sama."
+        },
+        "skill_codes": [
+            "PPU-SIN"
+        ]
+    },
+    {
+        "external_id": "ELC-PPU-SIN-008",
+        "source": "dummy_json",
+        "subject_code": "TPS",
+        "difficulty": "easy",
+        "type": "mcq",
+        "time_limit_seconds": 90,
+        "passage_text": null,
+        "stem": "Sinonim \"sedih\":",
+        "options": [
+            {
+                "label": "A",
+                "content": "riang",
+                "is_correct": false
+            },
+            {
+                "label": "B",
+                "content": "duka",
+                "is_correct": true
+            },
+            {
+                "label": "C",
+                "content": "puas",
+                "is_correct": false
+            },
+            {
+                "label": "D",
+                "content": "lucu",
+                "is_correct": false
+            }
+        ],
+        "explanation": {
+            "key_concept": "Sinonim adalah kata yang maknanya sama atau mirip.",
+            "solution_steps": "1. \"sedih\" berarti merasa pilu atau susah hati.\n2. Cari pilihan dengan makna paling dekat, yaitu \"duka\".\n3. Jadi jawabannya B. duka.",
+            "quick_trick": "Ganti \"sedih\" dengan \"duka\" dalam kalimat; maknanya tetap sama."
+        },
+        "skill_codes": [
+            "PPU-SIN"
+        ]
+    },
+    {
+        "external_id": "ELC-PPU-SIN-009",
+        "source": "dummy_json",
+        "subject_code": "TPS",
+        "difficulty": "easy",
+        "type": "mcq",
+        "time_limit_seconds": 90,
+        "passage_text": null,
+        "stem": "Sinonim \"rumah\":",
+        "options": [
+            {
+                "label": "A",
+                "content": "kebun",
+                "is_correct": false
+            },
+            {
+                "label": "B",
+                "content": "jalan",
+                "is_correct": false
+            },
+            {
+                "label": "C",
+                "content": "pagar",
+                "is_correct": false
+            },
+            {
+                "label": "D",
+                "content": "tempat tinggal",
+                "is_correct": true
+            }
+        ],
+        "explanation": {
+            "key_concept": "Sinonim adalah kata yang maknanya sama atau mirip.",
+            "solution_steps": "1. \"rumah\" berarti bangunan untuk dihuni.\n2. Cari pilihan dengan makna paling dekat, yaitu \"tempat tinggal\".\n3. Jadi jawabannya D. tempat tinggal.",
+            "quick_trick": "Ganti \"rumah\" dengan \"tempat tinggal\" dalam kalimat; maknanya tetap sama."
+        },
+        "skill_codes": [
+            "PPU-SIN"
+        ]
+    },
+    {
+        "external_id": "ELC-PPU-SIN-010",
+        "source": "dummy_json",
+        "subject_code": "TPS",
+        "difficulty": "easy",
+        "type": "mcq",
+        "time_limit_seconds": 90,
+        "passage_text": null,
+        "stem": "Sinonim \"ayah\":",
+        "options": [
+            {
+                "label": "A",
+                "content": "bapak",
+                "is_correct": true
+            },
+            {
+                "label": "B",
+                "content": "paman",
+                "is_correct": false
+            },
+            {
+                "label": "C",
+                "content": "kakek",
+                "is_correct": false
+            },
+            {
+                "label": "D",
+                "content": "kakak",
+                "is_correct": false
+            }
+        ],
+        "explanation": {
+            "key_concept": "Sinonim adalah kata yang maknanya sama atau mirip.",
+            "solution_steps": "1. \"ayah\" berarti orang tua laki-laki.\n2. Cari pilihan dengan makna paling dekat, yaitu \"bapak\".\n3. Jadi jawabannya A. bapak.",
+            "quick_trick": "Ganti \"ayah\" dengan \"bapak\" dalam kalimat; maknanya tetap sama."
+        },
+        "skill_codes": [
+            "PPU-SIN"
+        ]
+    },
+    {
+        "external_id": "ELC-PPU-SIN-011",
+        "source": "dummy_json",
+        "subject_code": "TPS",
+        "difficulty": "easy",
+        "type": "mcq",
+        "time_limit_seconds": 90,
+        "passage_text": null,
+        "stem": "Sinonim \"ibu\":",
+        "options": [
+            {
+                "label": "A",
+                "content": "bibi",
+                "is_correct": false
+            },
+            {
+                "label": "B",
+                "content": "nenek",
+                "is_correct": false
+            },
+            {
+                "label": "C",
+                "content": "bunda",
+                "is_correct": true
+            },
+            {
+                "label": "D",
+                "content": "adik",
+                "is_correct": false
+            }
+        ],
+        "explanation": {
+            "key_concept": "Sinonim adalah kata yang maknanya sama atau mirip.",
+            "solution_steps": "1. \"ibu\" berarti orang tua perempuan.\n2. Cari pilihan dengan makna paling dekat, yaitu \"bunda\".\n3. Jadi jawabannya C. bunda.",
+            "quick_trick": "Ganti \"ibu\" dengan \"bunda\" dalam kalimat; maknanya tetap sama."
+        },
+        "skill_codes": [
+            "PPU-SIN"
+        ]
+    },
+    {
+        "external_id": "ELC-PPU-SIN-012",
+        "source": "dummy_json",
+        "subject_code": "TPS",
+        "difficulty": "easy",
+        "type": "mcq",
+        "time_limit_seconds": 90,
+        "passage_text": null,
+        "stem": "Sinonim \"baju\":",
+        "options": [
+            {
+                "label": "A",
+                "content": "sepatu",
+                "is_correct": false
+            },
+            {
+                "label": "B",
+                "content": "pakaian",
+                "is_correct": true
+            },
+            {
+                "label": "C",
+                "content": "topi",
+                "is_correct": false
+            },
+            {
+                "label": "D",
+                "content": "tas",
+                "is_correct": false
+            }
+        ],
+        "explanation": {
+            "key_concept": "Sinonim adalah kata yang maknanya sama atau mirip.",
+            "solution_steps": "1. \"baju\" berarti penutup badan.\n2. Cari pilihan dengan makna paling dekat, yaitu \"pakaian\".\n3. Jadi jawabannya B. pakaian.",
+            "quick_trick": "Ganti \"baju\" dengan \"pakaian\" dalam kalimat; maknanya tetap sama."
+        },
+        "skill_codes": [
+            "PPU-SIN"
+        ]
+    },
+    {
+        "external_id": "ELC-PPU-SIN-013",
+        "source": "dummy_json",
+        "subject_code": "TPS",
+        "difficulty": "easy",
+        "type": "mcq",
+        "time_limit_seconds": 90,
+        "passage_text": null,
+        "stem": "Sinonim \"melihat\":",
+        "options": [
+            {
+                "label": "A",
+                "content": "mendengar",
+                "is_correct": false
+            },
+            {
+                "label": "B",
+                "content": "mencium",
+                "is_correct": false
+            },
+            {
+                "label": "C",
+                "content": "meraba",
+                "is_correct": false
+            },
+            {
+                "label": "D",
+                "content": "memandang",
+                "is_correct": true
+            }
+        ],
+        "explanation": {
+            "key_concept": "Sinonim adalah kata yang maknanya sama atau mirip.",
+            "solution_steps": "1. \"melihat\" berarti menggunakan mata untuk mengamati.\n2. Cari pilihan dengan makna paling dekat, yaitu \"memandang\".\n3. Jadi jawabannya D. memandang.",
+            "quick_trick": "Ganti \"melihat\" dengan \"memandang\" dalam kalimat; maknanya tetap sama."
+        },
+        "skill_codes": [
+            "PPU-SIN"
+        ]
+    },
+    {
+        "external_id": "ELC-PPU-SIN-014",
+        "source": "dummy_json",
+        "subject_code": "TPS",
+        "difficulty": "easy",
+        "type": "mcq",
+        "time_limit_seconds": 90,
+        "passage_text": null,
+        "stem": "Sinonim \"benar\":",
+        "options": [
+            {
+                "label": "A",
+                "content": "betul",
+                "is_correct": true
+            },
+            {
+                "label": "B",
+                "content": "salah",
+                "is_correct": false
+            },
+            {
+                "label": "C",
+                "content": "keliru",
+                "is_correct": false
+            },
+            {
+                "label": "D",
+                "content": "palsu",
+                "is_correct": false
+            }
+        ],
+        "explanation": {
+            "key_concept": "Sinonim adalah kata yang maknanya sama atau mirip.",
+            "solution_steps": "1. \"benar\" berarti sesuai kenyataan.\n2. Cari pilihan dengan makna paling dekat, yaitu \"betul\".\n3. Jadi jawabannya A. betul.",
+            "quick_trick": "Ganti \"benar\" dengan \"betul\" dalam kalimat; maknanya tetap sama."
+        },
+        "skill_codes": [
+            "PPU-SIN"
+        ]
+    },
+    {
+        "external_id": "ELC-PPU-SIN-015",
+        "source": "dummy_json",
+        "subject_code": "TPS",
+        "difficulty": "easy",
+        "type": "mcq",
+        "time_limit_seconds": 90,
+        "passage_text": null,
+        "stem": "Sinonim \"bahagia\":",
+        "options": [
+            {
+                "label": "A",
+                "content": "kecewa",
+                "is_correct": false
+            },
+            {
+                "label": "B",
+                "content": "murung",
+                "is_correct": false
+            },
+            {
+                "label": "C",
+                "content": "gembira",
+                "is_correct": true
+            },
+            {
+                "label": "D",
+                "content": "cemas",
+                "is_correct": false
+            }
+        ],
+        "explanation": {
+            "key_concept": "Sinonim adalah kata yang maknanya sama atau mirip.",
+            "solution_steps": "1. \"bahagia\" berarti merasa senang dan tenteram.\n2. Cari pilihan dengan makna paling dekat, yaitu \"gembira\".\n3. Jadi jawabannya C. gembira.",
+            "quick_trick": "Ganti \"bahagia\" dengan \"gembira\" dalam kalimat; maknanya tetap sama."
+        },
+        "skill_codes": [
+            "PPU-SIN"
+        ]
+    },
+    {
+        "external_id": "ELC-PPU-SIN-016",
+        "source": "dummy_json",
+        "subject_code": "TPS",
+        "difficulty": "medium",
+        "type": "mcq",
+        "time_limit_seconds": 120,
+        "passage_text": null,
+        "stem": "Sinonim \"rajin\":",
+        "options": [
+            {
+                "label": "A",
+                "content": "malas",
+                "is_correct": false
+            },
+            {
+                "label": "B",
+                "content": "lalai",
+                "is_correct": false
+            },
+            {
+                "label": "C",
+                "content": "tekun",
+                "is_correct": true
+            },
+            {
+                "label": "D",
+                "content": "santai",
+                "is_correct": false
+            }
+        ],
+        "explanation": {
+            "key_concept": "Sinonim adalah kata yang maknanya sama atau mirip.",
+            "solution_steps": "1. \"rajin\" berarti suka bekerja dan tidak malas.\n2. Cari pilihan dengan makna paling dekat, yaitu \"tekun\".\n3. Jadi jawabannya C. tekun.",
+            "quick_trick": "Ganti \"rajin\" dengan \"tekun\" dalam kalimat; maknanya tetap sama."
+        },
+        "skill_codes": [
+            "PPU-SIN"
+        ]
+    },
+    {
+        "external_id": "ELC-PPU-SIN-017",
+        "source": "dummy_json",
+        "subject_code": "TPS",
+        "difficulty": "medium",
+        "type": "mcq",
+        "time_limit_seconds": 120,
+        "passage_text": null,
+        "stem": "Sinonim \"berani\":",
+        "options": [
+            {
+                "label": "A",
+                "content": "gagah",
+                "is_correct": true
+            },
+            {
+                "label": "B",
+                "content": "takut",
+                "is_correct": false
+            },
+            {
+                "label": "C",
+                "content": "ragu",
+                "is_correct": false
+            },
+            {
+                "label": "D",
+                "content": "malu",
+                "is_correct": false
+            }
+        ],
+        "explanation": {
+            "key_concept": "Sinonim adalah kata yang maknanya sama atau mirip.",
+            "solution_steps": "1. \"berani\" berarti tidak takut menghadapi bahaya.\n2. Cari pilihan dengan makna paling dekat, yaitu \"gagah\".\n3. Jadi jawabannya A. gagah.",
+            "quick_trick": "Ganti \"berani\" dengan \"gagah\" dalam kalimat; maknanya tetap sama."
+        },
+        "skill_codes": [
+            "PPU-SIN"
+        ]
+    },
+    {
+        "external_id": "ELC-PPU-SIN-018",
+        "source": "dummy_json",
+        "subject_code": "TPS",
+        "difficulty": "medium",
+        "type": "mcq",
+        "time_limit_seconds": 120,
+        "passage_text": null,
+        "stem": "Sinonim \"bohong\":",
+        "options": [
+            {
+                "label": "A",
+                "content": "jujur",
+                "is_correct": false
+            },
+            {
+                "label": "B",
+                "content": "benar",
+                "is_correct": false
+            },
+            {
+                "label": "C",
+                "content": "nyata",
+                "is_correct": false
+            },
+            {
+                "label": "D",
+                "content": "dusta",
+                "is_correct": true
+            }
+        ],
+        "explanation": {
+            "key_concept": "Sinonim adalah kata yang maknanya sama atau mirip.",
+            "solution_steps": "1. \"bohong\" berarti tidak sesuai kenyataan.\n2. Cari pilihan dengan makna paling dekat, yaitu \"dusta\".\n3. Jadi jawabannya D. dusta.",
+            "quick_trick": "Ganti \"bohong\" dengan \"dusta\" dalam kalimat; maknanya tetap sama."
+        },
+        "skill_codes": [
+            "PPU-SIN"
+        ]
+    },
+    {
+        "external_id": "ELC-PPU-SIN-019",
+        "source": "dummy_json",
+        "subject_code": "TPS",
+        "difficulty": "medium",
+        "type": "mcq",
+        "time_limit_seconds": 120,
+        "passage_text": null,
+        "stem": "Sinonim \"lelah\":",
+        "options": [
+            {
+                "label": "A",
+                "content": "segar",
+                "is_correct": false
+            },
+            {
+                "label": "B",
+                "content": "letih",
+                "is_correct": true
+            },
+            {
+                "label": "C",
+                "content": "kuat",
+                "is_correct": false
+            },
+            {
+                "label": "D",
+                "content": "sehat",
+                "is_correct": false
+            }
+        ],
+        "explanation": {
+            "key_concept": "Sinonim adalah kata yang maknanya sama atau mirip.",
+            "solution_steps": "1. \"lelah\" berarti berkurang tenaganya.\n2. Cari pilihan dengan makna paling dekat, yaitu \"letih\".\n3. Jadi jawabannya B. letih.",
+            "quick_trick": "Ganti \"lelah\" dengan \"letih\" dalam kalimat; maknanya tetap sama."
+        },
+        "skill_codes": [
+            "PPU-SIN"
+        ]
+    },
+    {
+        "external_id": "ELC-PPU-SIN-020",
+        "source": "dummy_json",
+        "subject_code": "TPS",
+        "difficulty": "medium",
+        "type": "mcq",
+        "time_limit_seconds": 120,
+        "passage_text": null,
+        "stem": "Sinonim \"indah\":",
+        "options": [
+            {
+                "label": "A",
+                "content": "bagus",
+                "is_correct": true
+            },
+            {
+                "label": "B",
+                "content": "jelek",
+                "is_correct": false
+            },
+            {
+                "label": "C",
+                "content": "kusam",
+                "is_correct": false
+            },
+            {
+                "label": "D",
+                "content": "rusak",
+                "is_correct": false
+            }
+        ],
+        "explanation": {
+            "key_concept": "Sinonim adalah kata yang maknanya sama atau mirip.",
+            "solution_steps": "1. \"indah\" berarti enak dilihat.\n2. Cari pilihan dengan makna paling dekat, yaitu \"bagus\".\n3. Jadi jawabannya A. bagus.",
+            "quick_trick": "Ganti \"indah\" dengan \"bagus\" dalam kalimat; maknanya tetap sama."
+        },
+        "skill_codes": [
+            "PPU-SIN"
+        ]
+    },
+    {
+        "external_id": "ELC-PPU-SIN-021",
+        "source": "dummy_json",
+        "subject_code": "TPS",
+        "difficulty": "medium",
+        "type": "mcq",
+        "time_limit_seconds": 120,
+        "passage_text": null,
+        "stem": "Sinonim \"baik hati\":",
+        "options": [
+            {
+                "label": "A",
+                "content": "jahat",
+                "is_correct": false
+            },
+            {
+                "label": "B",
+                "content": "pelit",
+                "is_correct": false
+            },
+            {
+                "label": "C",
+                "content": "budiman",
+                "is_correct": true
+            },
+            {
+                "label": "D",
+                "content": "sombong",
+                "is_correct": false
+            }
+        ],
+        "explanation": {
+            "key_concept": "Sinonim adalah kata yang maknanya sama atau mirip.",
+            "solution_steps": "1. \"baik hati\" berarti suka menolong dan bermurah hati.\n2. Cari pilihan dengan makna paling dekat, yaitu \"budiman\".\n3. Jadi jawabannya C. budiman.",
+            "quick_trick": "Ganti \"baik hati\" dengan \"budiman\" dalam kalimat; maknanya tetap sama."
+        },
+        "skill_codes": [
+            "PPU-SIN"
+        ]
+    },
+    {
+        "external_id": "ELC-PPU-SIN-022",
+        "source": "dummy_json",
+        "subject_code": "TPS",
+        "difficulty": "medium",
+        "type": "mcq",
+        "time_limit_seconds": 120,
+        "passage_text": null,
+        "stem": "Sinonim \"sombong\":",
+        "options": [
+            {
+                "label": "A",
+                "content": "angkuh",
+                "is_correct": true
+            },
+            {
+                "label": "B",
+                "content": "ramah",
+                "is_correct": false
+            },
+            {
+                "label": "C",
+                "content": "sopan",
+                "is_correct": false
+            },
+            {
+                "label": "D",
+                "content": "sabar",
+                "is_correct": false
+            }
+        ],
+        "explanation": {
+            "key_concept": "Sinonim adalah kata yang maknanya sama atau mirip.",
+            "solution_steps": "1. \"sombong\" berarti merasa diri lebih dari orang lain.\n2. Cari pilihan dengan makna paling dekat, yaitu \"angkuh\".\n3. Jadi jawabannya A. angkuh.",
+            "quick_trick": "Ganti \"sombong\" dengan \"angkuh\" dalam kalimat; maknanya tetap sama."
+        },
+        "skill_codes": [
+            "PPU-SIN"
+        ]
+    },
+    {
+        "external_id": "ELC-PPU-SIN-023",
+        "source": "dummy_json",
+        "subject_code": "TPS",
+        "difficulty": "medium",
+        "type": "mcq",
+        "time_limit_seconds": 120,
+        "passage_text": null,
+        "stem": "Sinonim \"miskin\":",
+        "options": [
+            {
+                "label": "A",
+                "content": "kaya",
+                "is_correct": false
+            },
+            {
+                "label": "B",
+                "content": "papa",
+                "is_correct": true
+            },
+            {
+                "label": "C",
+                "content": "mewah",
+                "is_correct": false
+            },
+            {
+                "label": "D",
+                "content": "makmur",
+                "is_correct": false
+            }
+        ],
+        "explanation": {
+            "key_concept": "Sinonim adalah kata yang maknanya sama atau mirip.",
+            "solution_steps": "1. \"miskin\" berarti tidak berharta.\n2. Cari pilihan dengan makna paling dekat, yaitu \"papa\".\n3. Jadi jawabannya B. papa.",
+            "quick_trick": "Ganti \"miskin\" dengan \"papa\" dalam kalimat; maknanya tetap sama."
+        },
+        "skill_codes": [
+            "PPU-SIN"
+        ]
+    },
+    {
+        "external_id": "ELC-PPU-SIN-024",
+        "source": "dummy_json",
+        "subject_code": "TPS",
+        "difficulty": "medium",
+        "type": "mcq",
+        "time_limit_seconds": 120,
+        "passage_text": null,
+        "stem": "Sinonim \"bersih\":",
+        "options": [
+            {
+                "label": "A",
+                "content": "kotor",
+                "is_correct": false
+            },
+            {
+                "label": "B",
+                "content": "kumuh",
+                "is_correct": false
+            },
+            {
+                "label": "C",
+                "content": "kusut",
+                "is_correct": false
+            },
+            {
+                "label": "D",
+                "content": "suci",
+                "is_correct": true
+            }
+        ],
+        "explanation": {
+            "key_concept": "Sinonim adalah kata yang maknanya sama atau mirip.",
+            "solution_steps": "1. \"bersih\" berarti bebas dari kotoran.\n2. Cari pilihan dengan makna paling dekat, yaitu \"suci\".\n3. Jadi jawabannya D. suci.",
+            "quick_trick": "Ganti \"bersih\" dengan \"suci\" dalam kalimat; maknanya tetap sama."
+        },
+        "skill_codes": [
+            "PPU-SIN"
+        ]
+    },
+    {
+        "external_id": "ELC-PPU-SIN-025",
+        "source": "dummy_json",
+        "subject_code": "TPS",
+        "difficulty": "medium",
+        "type": "mcq",
+        "time_limit_seconds": 120,
+        "passage_text": null,
+        "stem": "Sinonim \"murid\":",
+        "options": [
+            {
+                "label": "A",
+                "content": "guru",
+                "is_correct": false
+            },
+            {
+                "label": "B",
+                "content": "siswa",
+                "is_correct": true
+            },
+            {
+                "label": "C",
+                "content": "kepala sekolah",
+                "is_correct": false
+            },
+            {
+                "label": "D",
+                "content": "penjaga",
+                "is_correct": false
+            }
+        ],
+        "explanation": {
+            "key_concept": "Sinonim adalah kata yang maknanya sama atau mirip.",
+            "solution_steps": "1. \"murid\" berarti orang yang sedang belajar.\n2. Cari pilihan dengan makna paling dekat, yaitu \"siswa\".\n3. Jadi jawabannya B. siswa.",
+            "quick_trick": "Ganti \"murid\" dengan \"siswa\" dalam kalimat; maknanya tetap sama."
+        },
+        "skill_codes": [
+            "PPU-SIN"
+        ]
+    },
+    {
+        "external_id": "ELC-PPU-SIN-026",
+        "source": "dummy_json",
+        "subject_code": "TPS",
+        "difficulty": "medium",
+        "type": "mcq",
+        "time_limit_seconds": 120,
+        "passage_text": null,
+        "stem": "Sinonim \"bunga\":",
+        "options": [
+            {
+                "label": "A",
+                "content": "daun",
+                "is_correct": false
+            },
+            {
+                "label": "B",
+                "content": "akar",
+                "is_correct": false
+            },
+            {
+                "label": "C",
+                "content": "kembang",
+                "is_correct": true
+            },
+            {
+                "label": "D",
+                "content": "batang",
+                "is_correct": false
+            }
+        ],
+        "explanation": {
+            "key_concept": "Sinonim adalah kata yang maknanya sama atau mirip.",
+            "solution_steps": "1. \"bunga\" berarti bagian tumbuhan yang biasanya berwarna dan harum.\n2. Cari pilihan dengan makna paling dekat, yaitu \"kembang\".\n3. Jadi jawabannya C. kembang.",
+            "quick_trick": "Ganti \"bunga\" dengan \"kembang\" dalam kalimat; maknanya tetap sama."
+        },
+        "skill_codes": [
+            "PPU-SIN"
+        ]
+    },
+    {
+        "external_id": "ELC-PPU-SIN-027",
+        "source": "dummy_json",
+        "subject_code": "TPS",
+        "difficulty": "medium",
+        "type": "mcq",
+        "time_limit_seconds": 120,
+        "passage_text": null,
+        "stem": "Sinonim \"hutan\":",
+        "options": [
+            {
+                "label": "A",
+                "content": "rimba",
+                "is_correct": true
+            },
+            {
+                "label": "B",
+                "content": "sawah",
+                "is_correct": false
+            },
+            {
+                "label": "C",
+                "content": "pantai",
+                "is_correct": false
+            },
+            {
+                "label": "D",
+                "content": "danau",
+                "is_correct": false
+            }
+        ],
+        "explanation": {
+            "key_concept": "Sinonim adalah kata yang maknanya sama atau mirip.",
+            "solution_steps": "1. \"hutan\" berarti lahan luas yang ditumbuhi banyak pohon.\n2. Cari pilihan dengan makna paling dekat, yaitu \"rimba\".\n3. Jadi jawabannya A. rimba.",
+            "quick_trick": "Ganti \"hutan\" dengan \"rimba\" dalam kalimat; maknanya tetap sama."
+        },
+        "skill_codes": [
+            "PPU-SIN"
+        ]
+    },
+    {
+        "external_id": "ELC-PPU-SIN-028",
+        "source": "dummy_json",
+        "subject_code": "TPS",
+        "difficulty": "medium",
+        "type": "mcq",
+        "time_limit_seconds": 120,
+        "passage_text": null,
+        "stem": "Sinonim \"dokter\":",
+        "options": [
+            {
+                "label": "A",
+                "content": "polisi",
+                "is_correct": false
+            },
+            {
+                "label": "B",
+                "content": "petani",
+                "is_correct": false
+            },
+            {
+                "label": "C",
+                "content": "nelayan",
+                "is_correct": false
+            },
+            {
+                "label": "D",
+                "content": "tabib",
+                "is_correct": true
+            }
+        ],
+        "explanation": {
+            "key_concept": "Sinonim adalah kata yang maknanya sama atau mirip.",
+            "solution_steps": "1. \"dokter\" berarti orang yang mengobati penyakit.\n2. Cari pilihan dengan makna paling dekat, yaitu \"tabib\".\n3. Jadi jawabannya D. tabib.",
+            "quick_trick": "Ganti \"dokter\" dengan \"tabib\" dalam kalimat; maknanya tetap sama."
+        },
+        "skill_codes": [
+            "PPU-SIN"
+        ]
+    },
+    {
+        "external_id": "ELC-PPU-SIN-029",
+        "source": "dummy_json",
+        "subject_code": "TPS",
+        "difficulty": "medium",
+        "type": "mcq",
+        "time_limit_seconds": 120,
+        "passage_text": null,
+        "stem": "Sinonim \"mulai\":",
+        "options": [
+            {
+                "label": "A",
+                "content": "selesai",
+                "is_correct": false
+            },
+            {
+                "label": "B",
+                "content": "awali",
+                "is_correct": true
+            },
+            {
+                "label": "C",
+                "content": "henti",
+                "is_correct": false
+            },
+            {
+                "label": "D",
+                "content": "tunda",
+                "is_correct": false
+            }
+        ],
+        "explanation": {
+            "key_concept": "Sinonim adalah kata yang maknanya sama atau mirip.",
+            "solution_steps": "1. \"mulai\" berarti langkah pertama melakukan sesuatu.\n2. Cari pilihan dengan makna paling dekat, yaitu \"awali\".\n3. Jadi jawabannya B. awali.",
+            "quick_trick": "Ganti \"mulai\" dengan \"awali\" dalam kalimat; maknanya tetap sama."
+        },
+        "skill_codes": [
+            "PPU-SIN"
+        ]
+    },
+    {
+        "external_id": "ELC-PPU-SIN-030",
+        "source": "dummy_json",
+        "subject_code": "TPS",
+        "difficulty": "medium",
+        "type": "mcq",
+        "time_limit_seconds": 120,
+        "passage_text": null,
+        "stem": "Sinonim \"sunyi\":",
+        "options": [
+            {
+                "label": "A",
+                "content": "ramai",
+                "is_correct": false
+            },
+            {
+                "label": "B",
+                "content": "bising",
+                "is_correct": false
+            },
+            {
+                "label": "C",
+                "content": "sepi",
+                "is_correct": true
+            },
+            {
+                "label": "D",
+                "content": "riuh",
+                "is_correct": false
+            }
+        ],
+        "explanation": {
+            "key_concept": "Sinonim adalah kata yang maknanya sama atau mirip.",
+            "solution_steps": "1. \"sunyi\" berarti tidak ada suara.\n2. Cari pilihan dengan makna paling dekat, yaitu \"sepi\".\n3. Jadi jawabannya C. sepi.",
+            "quick_trick": "Ganti \"sunyi\" dengan \"sepi\" dalam kalimat; maknanya tetap sama."
+        },
+        "skill_codes": [
+            "PPU-SIN"
+        ]
+    },
+    {
+        "external_id": "ELC-PPU-SIN-031",
+        "source": "dummy_json",
+        "subject_code": "TPS",
+        "difficulty": "hard",
+        "type": "mcq",
+        "time_limit_seconds": 150,
+        "passage_text": null,
+        "stem": "Sinonim \"gemar\":",
+        "options": [
+            {
+                "label": "A",
+                "content": "benci",
+                "is_correct": false
+            },
+            {
+                "label": "B",
+                "content": "bosan",
+                "is_correct": false
+            },
+            {
+                "label": "C",
+                "content": "suka",
+                "is_correct": true
+            },
+            {
+                "label": "D",
+                "content": "enggan",
+                "is_correct": false
+            }
+        ],
+        "explanation": {
+            "key_concept": "Sinonim adalah kata yang maknanya sama atau mirip.",
+            "solution_steps": "1. \"gemar\" berarti sangat menyukai.\n2. Cari pilihan dengan makna paling dekat, yaitu \"suka\".\n3. Jadi jawabannya C. suka.",
+            "quick_trick": "Ganti \"gemar\" dengan \"suka\" dalam kalimat; maknanya tetap sama."
+        },
+        "skill_codes": [
+            "PPU-SIN"
+        ]
+    },
+    {
+        "external_id": "ELC-PPU-SIN-032",
+        "source": "dummy_json",
+        "subject_code": "TPS",
+        "difficulty": "hard",
+        "type": "mcq",
+        "time_limit_seconds": 150,
+        "passage_text": null,
+        "stem": "Sinonim \"cemas\":",
+        "options": [
+            {
+                "label": "A",
+                "content": "tenang",
+                "is_correct": false
+            },
+            {
+                "label": "B",
+                "content": "khawatir",
+                "is_correct": true
+            },
+            {
+                "label": "C",
+                "content": "riang",
+                "is_correct": false
+            },
+            {
+                "label": "D",
+                "content": "lega",
+                "is_correct": false
+            }
+        ],
+        "explanation": {
+            "key_concept": "Sinonim adalah kata yang maknanya sama atau mirip.",
+            "solution_steps": "1. \"cemas\" berarti gelisah karena takut.\n2. Cari pilihan dengan makna paling dekat, yaitu \"khawatir\".\n3. Jadi jawabannya B. khawatir.",
+            "quick_trick": "Ganti \"cemas\" dengan \"khawatir\" dalam kalimat; maknanya tetap sama."
+        },
+        "skill_codes": [
+            "PPU-SIN"
+        ]
+    },
+    {
+        "external_id": "ELC-PPU-SIN-033",
+        "source": "dummy_json",
+        "subject_code": "TPS",
+        "difficulty": "hard",
+        "type": "mcq",
+        "time_limit_seconds": 150,
+        "passage_text": null,
+        "stem": "Sinonim \"hemat\":",
+        "options": [
+            {
+                "label": "A",
+                "content": "boros",
+                "is_correct": false
+            },
+            {
+                "label": "B",
+                "content": "mewah",
+                "is_correct": false
+            },
+            {
+                "label": "C",
+                "content": "royal",
+                "is_correct": false
+            },
+            {
+                "label": "D",
+                "content": "irit",
+                "is_correct": true
+            }
+        ],
+        "explanation": {
+            "key_concept": "Sinonim adalah kata yang maknanya sama atau mirip.",
+            "solution_steps": "1. \"hemat\" berarti tidak boros.\n2. Cari pilihan dengan makna paling dekat, yaitu \"irit\".\n3. Jadi jawabannya D. irit.",
+            "quick_trick": "Ganti \"hemat\" dengan \"irit\" dalam kalimat; maknanya tetap sama."
+        },
+        "skill_codes": [
+            "PPU-SIN"
+        ]
+    },
+    {
+        "external_id": "ELC-PPU-SIN-034",
+        "source": "dummy_json",
+        "subject_code": "TPS",
+        "difficulty": "hard",
+        "type": "mcq",
+        "time_limit_seconds": 150,
+        "passage_text": null,
+        "stem": "Sinonim \"wafat\":",
+        "options": [
+            {
+                "label": "A",
+                "content": "meninggal",
+                "is_correct": true
+            },
+            {
+                "label": "B",
+                "content": "lahir",
+                "is_correct": false
+            },
+            {
+                "label": "C",
+                "content": "sakit",
+                "is_correct": false
+            },
+            {
+                "label": "D",
+                "content": "tidur",
+                "is_correct": false
+            }
+        ],
+        "explanation": {
+            "key_concept": "Sinonim adalah kata yang maknanya sama atau mirip.",
+            "solution_steps": "1. \"wafat\" berarti berpulang, tidak hidup lagi.\n2. Cari pilihan dengan makna paling dekat, yaitu \"meninggal\".\n3. Jadi jawabannya A. meninggal.",
+            "quick_trick": "Ganti \"wafat\" dengan \"meninggal\" dalam kalimat; maknanya tetap sama."
+        },
+        "skill_codes": [
+            "PPU-SIN"
+        ]
+    },
+    {
+        "external_id": "ELC-PPU-SIN-035",
+        "source": "dummy_json",
+        "subject_code": "TPS",
+        "difficulty": "hard",
+        "type": "mcq",
+        "time_limit_seconds": 150,
+        "passage_text": null,
+        "stem": "Sinonim \"mentari\":",
+        "options": [
+            {
+                "label": "A",
+                "content": "bulan",
+                "is_correct": false
+            },
+            {
+                "label": "B",
+                "content": "bintang",
+                "is_correct": false
+            },
+            {
+                "label": "C",
+                "content": "matahari",
+                "is_correct": true
+            },
+            {
+                "label": "D",
+                "content": "awan",
+                "is_correct": false
+            }
+        ],
+        "explanation": {
+            "key_concept": "Sinonim adalah kata yang maknanya sama atau mirip.",
+            "solution_steps": "1. \"mentari\" berarti benda langit yang menyinari siang.\n2. Cari pilihan dengan makna paling dekat, yaitu \"matahari\".\n3. Jadi jawabannya C. matahari.",
+            "quick_trick": "Ganti \"mentari\" dengan \"matahari\" dalam kalimat; maknanya tetap sama."
+        },
+        "skill_codes": [
+            "PPU-SIN"
+        ]
+    },
+    {
+        "external_id": "ELC-PPU-SIN-036",
+        "source": "dummy_json",
+        "subject_code": "TPS",
+        "difficulty": "hard",
+        "type": "mcq",
+        "time_limit_seconds": 150,
+        "passage_text": null,
+        "stem": "Sinonim \"rembulan\":",
+        "options": [
+            {
+                "label": "A",
+                "content": "matahari",
+                "is_correct": false
+            },
+            {
+                "label": "B",
+                "content": "bulan",
+                "is_correct": true
+            },
+            {
+                "label": "C",
+                "content": "pelangi",
+                "is_correct": false
+            },
+            {
+                "label": "D",
+                "content": "langit",
+                "is_correct": false
+            }
+        ],
+        "explanation": {
+            "key_concept": "Sinonim adalah kata yang maknanya sama atau mirip.",
+            "solution_steps": "1. \"rembulan\" berarti benda langit yang tampak pada malam hari.\n2. Cari pilihan dengan makna paling dekat, yaitu \"bulan\".\n3. Jadi jawabannya B. bulan.",
+            "quick_trick": "Ganti \"rembulan\" dengan \"bulan\" dalam kalimat; maknanya tetap sama."
+        },
+        "skill_codes": [
+            "PPU-SIN"
+        ]
+    },
+    {
+        "external_id": "ELC-PPU-SIN-037",
+        "source": "dummy_json",
+        "subject_code": "TPS",
+        "difficulty": "hard",
+        "type": "mcq",
+        "time_limit_seconds": 150,
+        "passage_text": null,
+        "stem": "Sinonim \"asa\":",
+        "options": [
+            {
+                "label": "A",
+                "content": "harapan",
+                "is_correct": true
+            },
+            {
+                "label": "B",
+                "content": "putus",
+                "is_correct": false
+            },
+            {
+                "label": "C",
+                "content": "marah",
+                "is_correct": false
+            },
+            {
+                "label": "D",
+                "content": "lupa",
+                "is_correct": false
+            }
+        ],
+        "explanation": {
+            "key_concept": "Sinonim adalah kata yang maknanya sama atau mirip.",
+            "solution_steps": "1. \"asa\" berarti keinginan yang ingin terwujud.\n2. Cari pilihan dengan makna paling dekat, yaitu \"harapan\".\n3. Jadi jawabannya A. harapan.",
+            "quick_trick": "Ganti \"asa\" dengan \"harapan\" dalam kalimat; maknanya tetap sama."
+        },
+        "skill_codes": [
+            "PPU-SIN"
+        ]
+    },
+    {
+        "external_id": "ELC-PPU-SIN-038",
+        "source": "dummy_json",
+        "subject_code": "TPS",
+        "difficulty": "hard",
+        "type": "mcq",
+        "time_limit_seconds": 150,
+        "passage_text": null,
+        "stem": "Sinonim \"lestari\":",
+        "options": [
+            {
+                "label": "A",
+                "content": "punah",
+                "is_correct": false
+            },
+            {
+                "label": "B",
+                "content": "hancur",
+                "is_correct": false
+            },
+            {
+                "label": "C",
+                "content": "layu",
+                "is_correct": false
+            },
+            {
+                "label": "D",
+                "content": "abadi",
+                "is_correct": true
+            }
+        ],
+        "explanation": {
+            "key_concept": "Sinonim adalah kata yang maknanya sama atau mirip.",
+            "solution_steps": "1. \"lestari\" berarti tetap ada dan tidak punah.\n2. Cari pilihan dengan makna paling dekat, yaitu \"abadi\".\n3. Jadi jawabannya D. abadi.",
+            "quick_trick": "Ganti \"lestari\" dengan \"abadi\" dalam kalimat; maknanya tetap sama."
+        },
+        "skill_codes": [
+            "PPU-SIN"
+        ]
+    },
+    {
+        "external_id": "ELC-PPU-SIN-039",
+        "source": "dummy_json",
+        "subject_code": "TPS",
+        "difficulty": "hard",
+        "type": "mcq",
+        "time_limit_seconds": 150,
+        "passage_text": null,
+        "stem": "Sinonim \"santun\":",
+        "options": [
+            {
+                "label": "A",
+                "content": "kasar",
+                "is_correct": false
+            },
+            {
+                "label": "B",
+                "content": "sopan",
+                "is_correct": true
+            },
+            {
+                "label": "C",
+                "content": "galak",
+                "is_correct": false
+            },
+            {
+                "label": "D",
+                "content": "acuh",
+                "is_correct": false
+            }
+        ],
+        "explanation": {
+            "key_concept": "Sinonim adalah kata yang maknanya sama atau mirip.",
+            "solution_steps": "1. \"santun\" berarti halus dan baik tingkah lakunya.\n2. Cari pilihan dengan makna paling dekat, yaitu \"sopan\".\n3. Jadi jawabannya B. sopan.",
+            "quick_trick": "Ganti \"santun\" dengan \"sopan\" dalam kalimat; maknanya tetap sama."
+        },
+        "skill_codes": [
+            "PPU-SIN"
+        ]
+    },
+    {
+        "external_id": "ELC-PPU-SIN-040",
+        "source": "dummy_json",
+        "subject_code": "TPS",
+        "difficulty": "hard",
+        "type": "mcq",
+        "time_limit_seconds": 150,
+        "passage_text": null,
+        "stem": "Sinonim \"teladan\":",
+        "options": [
+            {
+                "label": "A",
+                "content": "hukuman",
+                "is_correct": false
+            },
+            {
+                "label": "B",
+                "content": "hadiah",
+                "is_correct": false
+            },
+            {
+                "label": "C",
+                "content": "contoh",
+                "is_correct": true
+            },
+            {
+                "label": "D",
+                "content": "aturan",
+                "is_correct": false
+            }
+        ],
+        "explanation": {
+            "key_concept": "Sinonim adalah kata yang maknanya sama atau mirip.",
+            "solution_steps": "1. \"teladan\" berarti sesuatu yang patut ditiru.\n2. Cari pilihan dengan makna paling dekat, yaitu \"contoh\".\n3. Jadi jawabannya C. contoh.",
+            "quick_trick": "Ganti \"teladan\" dengan \"contoh\" dalam kalimat; maknanya tetap sama."
+        },
+        "skill_codes": [
+            "PPU-SIN"
+        ]
+    },
+    {
+        "external_id": "ELC-PPU-SIN-041",
+        "source": "dummy_json",
+        "subject_code": "TPS",
+        "difficulty": "hard",
+        "type": "mcq",
+        "time_limit_seconds": 150,
+        "passage_text": null,
+        "stem": "Sinonim \"gigih\":",
+        "options": [
+            {
+                "label": "A",
+                "content": "ulet",
+                "is_correct": true
+            },
+            {
+                "label": "B",
+                "content": "lemah",
+                "is_correct": false
+            },
+            {
+                "label": "C",
+                "content": "pasrah",
+                "is_correct": false
+            },
+            {
+                "label": "D",
+                "content": "lesu",
+                "is_correct": false
+            }
+        ],
+        "explanation": {
+            "key_concept": "Sinonim adalah kata yang maknanya sama atau mirip.",
+            "solution_steps": "1. \"gigih\" berarti teguh dan tidak mudah menyerah.\n2. Cari pilihan dengan makna paling dekat, yaitu \"ulet\".\n3. Jadi jawabannya A. ulet.",
+            "quick_trick": "Ganti \"gigih\" dengan \"ulet\" dalam kalimat; maknanya tetap sama."
+        },
+        "skill_codes": [
+            "PPU-SIN"
+        ]
+    },
+    {
+        "external_id": "ELC-PPU-SIN-042",
+        "source": "dummy_json",
+        "subject_code": "TPS",
+        "difficulty": "hard",
+        "type": "mcq",
+        "time_limit_seconds": 150,
+        "passage_text": null,
+        "stem": "Sinonim \"jemu\":",
+        "options": [
+            {
+                "label": "A",
+                "content": "tertarik",
+                "is_correct": false
+            },
+            {
+                "label": "B",
+                "content": "kagum",
+                "is_correct": false
+            },
+            {
+                "label": "C",
+                "content": "semangat",
+                "is_correct": false
+            },
+            {
+                "label": "D",
+                "content": "bosan",
+                "is_correct": true
+            }
+        ],
+        "explanation": {
+            "key_concept": "Sinonim adalah kata yang maknanya sama atau mirip.",
+            "solution_steps": "1. \"jemu\" berarti sudah tidak tertarik lagi.\n2. Cari pilihan dengan makna paling dekat, yaitu \"bosan\".\n3. Jadi jawabannya D. bosan.",
+            "quick_trick": "Ganti \"jemu\" dengan \"bosan\" dalam kalimat; maknanya tetap sama."
+        },
+        "skill_codes": [
+            "PPU-SIN"
+        ]
+    },
+    {
+        "external_id": "ELC-PPU-SIN-043",
+        "source": "dummy_json",
+        "subject_code": "TPS",
+        "difficulty": "hard",
+        "type": "mcq",
+        "time_limit_seconds": 150,
+        "passage_text": null,
+        "stem": "Sinonim \"puspa\":",
+        "options": [
+            {
+                "label": "A",
+                "content": "burung",
+                "is_correct": false
+            },
+            {
+                "label": "B",
+                "content": "bunga",
+                "is_correct": true
+            },
+            {
+                "label": "C",
+                "content": "pohon",
+                "is_correct": false
+            },
+            {
+                "label": "D",
+                "content": "air",
+                "is_correct": false
+            }
+        ],
+        "explanation": {
+            "key_concept": "Sinonim adalah kata yang maknanya sama atau mirip.",
+            "solution_steps": "1. \"puspa\" berarti sebutan sastra untuk kembang.\n2. Cari pilihan dengan makna paling dekat, yaitu \"bunga\".\n3. Jadi jawabannya B. bunga.",
+            "quick_trick": "Ganti \"puspa\" dengan \"bunga\" dalam kalimat; maknanya tetap sama."
+        },
+        "skill_codes": [
+            "PPU-SIN"
+        ]
+    },
+    {
+        "external_id": "ELC-PPU-SIN-044",
+        "source": "dummy_json",
+        "subject_code": "TPS",
+        "difficulty": "hard",
+        "type": "mcq",
+        "time_limit_seconds": 150,
+        "passage_text": null,
+        "stem": "Sinonim \"dahaga\":",
+        "options": [
+            {
+                "label": "A",
+                "content": "lapar",
+                "is_correct": false
+            },
+            {
+                "label": "B",
+                "content": "kantuk",
+                "is_correct": false
+            },
+            {
+                "label": "C",
+                "content": "haus",
+                "is_correct": true
+            },
+            {
+                "label": "D",
+                "content": "dingin",
+                "is_correct": false
+            }
+        ],
+        "explanation": {
+            "key_concept": "Sinonim adalah kata yang maknanya sama atau mirip.",
+            "solution_steps": "1. \"dahaga\" berarti rasa ingin minum.\n2. Cari pilihan dengan makna paling dekat, yaitu \"haus\".\n3. Jadi jawabannya C. haus.",
+            "quick_trick": "Ganti \"dahaga\" dengan \"haus\" dalam kalimat; maknanya tetap sama."
+        },
+        "skill_codes": [
+            "PPU-SIN"
+        ]
+    },
+    {
+        "external_id": "ELC-PPU-SIN-045",
+        "source": "dummy_json",
+        "subject_code": "TPS",
+        "difficulty": "hard",
+        "type": "mcq",
+        "time_limit_seconds": 150,
+        "passage_text": null,
+        "stem": "Sinonim \"bahtera\":",
+        "options": [
+            {
+                "label": "A",
+                "content": "kapal",
+                "is_correct": true
+            },
+            {
+                "label": "B",
+                "content": "pesawat",
+                "is_correct": false
+            },
+            {
+                "label": "C",
+                "content": "kereta",
+                "is_correct": false
+            },
+            {
+                "label": "D",
+                "content": "sepeda",
+                "is_correct": false
+            }
+        ],
+        "explanation": {
+            "key_concept": "Sinonim adalah kata yang maknanya sama atau mirip.",
+            "solution_steps": "1. \"bahtera\" berarti perahu besar.\n2. Cari pilihan dengan makna paling dekat, yaitu \"kapal\".\n3. Jadi jawabannya A. kapal.",
+            "quick_trick": "Ganti \"bahtera\" dengan \"kapal\" dalam kalimat; maknanya tetap sama."
+        },
+        "skill_codes": [
+            "PPU-SIN"
+        ]
     }
 ]
