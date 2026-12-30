@@ -23,4 +23,10 @@ return [
     'q_matrix' => [
         'min_questions_per_level' => 3,
     ],
+
+    'profile_card' => [
+        'enable_pes_card' => true,
+        'enable_fm_card' => true,
+        'default_mode' => 'fm_scout',
+    ],
 ];

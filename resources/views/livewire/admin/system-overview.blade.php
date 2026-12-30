@@ -28,7 +28,7 @@
 
     @if ($statusBanner)
         <div role="status" aria-live="polite">
-            <x-lms.alert variant="success" title="Aturan Adaptif Diperbarui">
+            <x-lms.alert variant="success" :title="$statusTitle">
                 {{ $statusBanner }}
             </x-lms.alert>
         </div>
@@ -144,6 +144,107 @@
             </dl>
         </x-lms.card>
     </div>
+
+    {{-- Admin Control: Student Profile Card Modes (Mode A PES & Mode D Scout FM) --}}
+    <x-lms.card
+        title="Tampilan Kartu Profil Siswa (Mode A & Mode D)"
+        subtitle="{{ $hasCustomCardOverrides ? 'Menggunakan kustomisasi Admin (tersimpan di database).' : 'Bawaan sistem: kedua mode aktif dengan Gaya Scout FM sebagai tampilan awal.' }}"
+    >
+        <form wire:submit="saveProfileCardSettings" class="space-y-4">
+            @error('enablePesCard')
+                <div role="alert" class="rounded-xl border border-destructive/40 bg-destructive-bg px-3.5 py-2.5 text-xs font-semibold text-destructive-text">
+                    {{ $message }}
+                </div>
+            @enderror
+
+            <div class="grid gap-3 md:grid-cols-2">
+                <label
+                    for="card-enable-fm"
+                    class="flex min-h-14 items-start gap-3 rounded-xl border-[1.5px] p-3.5 text-xs transition-colors {{ $enableFmCard ? 'border-lms-primary bg-lms-primary-soft/55' : 'border-border bg-brand-off-white hover:border-lms-primary/60' }}"
+                >
+                    <input
+                        id="card-enable-fm"
+                        type="checkbox"
+                        wire:model.live="enableFmCard"
+                        class="mt-0.5 size-4 shrink-0 rounded accent-lms-primary"
+                    >
+                    <span>
+                        <span class="block text-sm font-extrabold text-brand-navy">
+                            Mode D: Gaya Scout FM (Football Manager)
+                        </span>
+                        <span class="mt-0.5 block leading-relaxed text-muted-foreground">
+                            Tabel kelompok TPS dan Literasi terpisah dengan kotak skor merah-ke-hijau, grafik tren sesi, rincian asal nilai, dan jaring 7 subtes.
+                        </span>
+                    </span>
+                </label>
+
+                <label
+                    for="card-enable-pes"
+                    class="flex min-h-14 items-start gap-3 rounded-xl border-[1.5px] p-3.5 text-xs transition-colors {{ $enablePesCard ? 'border-lms-primary bg-lms-primary-soft/55' : 'border-border bg-brand-off-white hover:border-lms-primary/60' }}"
+                >
+                    <input
+                        id="card-enable-pes"
+                        type="checkbox"
+                        wire:model.live="enablePesCard"
+                        class="mt-0.5 size-4 shrink-0 rounded accent-lms-primary"
+                    >
+                    <span>
+                        <span class="block text-sm font-extrabold text-brand-navy">
+                            Mode A: Gaya PES / eFootball Modern
+                        </span>
+                        <span class="mt-0.5 block leading-relaxed text-muted-foreground">
+                            Kartu vertikal gelap kiri berisi OVR dan 7 bar statistik progresif merah-ke-hijau, dipasangkan dengan jaring radar besar dan fokus naik rating.
+                        </span>
+                    </span>
+                </label>
+            </div>
+
+            <div class="flex flex-col gap-3 border-t border-border pt-3.5 sm:flex-row sm:items-center sm:justify-between">
+                <fieldset class="flex flex-wrap items-center gap-2">
+                    <legend class="sr-only">Pilih mode tampilan awal kartu profil</legend>
+                    <span class="text-xs font-bold text-brand-navy">Tampilan Awal:</span>
+
+                    <label
+                        for="card-default-fm"
+                        class="inline-flex min-h-11 items-center gap-2 rounded-xl border-[1.5px] px-3 text-xs font-bold transition-colors {{ ! $enableFmCard ? 'cursor-not-allowed opacity-50 border-border bg-muted text-muted-foreground' : ($defaultCardMode === 'fm_scout' ? 'border-lms-primary bg-lms-primary-soft text-lms-primary-strong' : 'border-border bg-white text-brand-navy hover:border-lms-primary/60') }}"
+                    >
+                        <input
+                            id="card-default-fm"
+                            name="default_card_mode"
+                            type="radio"
+                            value="fm_scout"
+                            wire:model.live="defaultCardMode"
+                            @disabled(! $enableFmCard)
+                            class="size-4 accent-lms-primary"
+                        >
+                        <span>Mode D (Scout FM)</span>
+                    </label>
+
+                    <label
+                        for="card-default-pes"
+                        class="inline-flex min-h-11 items-center gap-2 rounded-xl border-[1.5px] px-3 text-xs font-bold transition-colors {{ ! $enablePesCard ? 'cursor-not-allowed opacity-50 border-border bg-muted text-muted-foreground' : ($defaultCardMode === 'pes_modern' ? 'border-lms-primary bg-lms-primary-soft text-lms-primary-strong' : 'border-border bg-white text-brand-navy hover:border-lms-primary/60') }}"
+                    >
+                        <input
+                            id="card-default-pes"
+                            name="default_card_mode"
+                            type="radio"
+                            value="pes_modern"
+                            wire:model.live="defaultCardMode"
+                            @disabled(! $enablePesCard)
+                            class="size-4 accent-lms-primary"
+                        >
+                        <span>Mode A (PES Modern)</span>
+                    </label>
+                </fieldset>
+
+                <x-lms.button type="submit" variant="primary" size="sm" wire:loading.attr="disabled">
+                    <x-lms.icon name="check" class="size-3.5" />
+                    <span wire:loading.remove wire:target="saveProfileCardSettings">Simpan Tampilan Kartu</span>
+                    <span wire:loading wire:target="saveProfileCardSettings">Menyimpan...</span>
+                </x-lms.button>
+            </div>
+        </form>
+    </x-lms.card>
 
     <x-lms.card title="Daftar Kelas Exclusive Learning Class (ELC)">
         <div class="overflow-x-auto">

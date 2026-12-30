@@ -193,4 +193,82 @@ class StudentProfileCardAndA2SyncTest extends TestCase
             ->assertSee('Overall Rating')
             ->assertSee($student->name);
     }
+
+    public function test_admin_can_switch_and_toggle_profile_card_modes_with_validation_and_rbac(): void
+    {
+        $admin = User::query()->where('email', 'admin@konstanta.test')->firstOrFail();
+        $tutor = User::query()->where('email', 'tutor@konstanta.test')->firstOrFail();
+        $student = User::query()->where('email', 'siswa2@konstanta.test')->firstOrFail();
+
+        // Default: both Mode A (PES) and Mode D (Scout FM) active, switcher visible.
+        $this->actingAs($student)
+            ->get('/siswa')
+            ->assertOk()
+            ->assertSee('Gaya Scout FM')
+            ->assertSee('Gaya PES Modern')
+            ->assertSee('Tes Potensi Skolastik')
+            ->assertSee('Fokus Naik Rating');
+
+        // Admin cannot disable both modes at once.
+        Livewire::actingAs($admin)
+            ->test(SystemOverview::class)
+            ->set('enablePesCard', false)
+            ->set('enableFmCard', false)
+            ->call('saveProfileCardSettings')
+            ->assertHasErrors(['enablePesCard']);
+
+        // Admin disables Mode A (PES) -> only Mode D (Scout FM) renders without switcher.
+        Livewire::actingAs($admin)
+            ->test(SystemOverview::class)
+            ->set('enablePesCard', false)
+            ->set('enableFmCard', true)
+            ->call('saveProfileCardSettings')
+            ->assertHasNoErrors()
+            ->assertSet('defaultCardMode', 'fm_scout')
+            ->assertSee('Tampilan Kartu Profil Diperbarui');
+
+        $this->assertFalse((bool) config('lms.profile_card.enable_pes_card'));
+        $this->assertTrue((bool) config('lms.profile_card.enable_fm_card'));
+
+        $this->actingAs($student)
+            ->get('/siswa')
+            ->assertOk()
+            ->assertSee('Tes Potensi Skolastik')
+            ->assertSee('Jaring Atribut 7 Subtes')
+            ->assertDontSee('Gaya PES Modern')
+            ->assertDontSee('Fokus Naik Rating');
+
+        // Resetting adaptive rules must NOT erase Admin's profile card choice.
+        Livewire::actingAs($admin)
+            ->test(SystemOverview::class)
+            ->call('resetAdaptiveDefaults')
+            ->assertHasNoErrors();
+
+        $this->assertFalse((bool) config('lms.profile_card.enable_pes_card'));
+        $this->assertTrue((bool) config('lms.profile_card.enable_fm_card'));
+
+        // Admin switches to Mode A (PES) only -> Mode D disappears cleanly.
+        Livewire::actingAs($admin)
+            ->test(SystemOverview::class)
+            ->set('enablePesCard', true)
+            ->set('enableFmCard', false)
+            ->call('saveProfileCardSettings')
+            ->assertHasNoErrors()
+            ->assertSet('defaultCardMode', 'pes_modern');
+
+        $this->actingAs($student)
+            ->get('/siswa')
+            ->assertOk()
+            ->assertSee('Fokus Naik Rating')
+            ->assertDontSee('Gaya Scout FM')
+            ->assertDontSee('Jaring Atribut 7 Subtes');
+
+        // Non-admin cannot change profile card mode settings.
+        Livewire::actingAs($tutor)
+            ->test(SystemOverview::class)
+            ->set('enablePesCard', true)
+            ->set('enableFmCard', true)
+            ->call('saveProfileCardSettings')
+            ->assertForbidden();
+    }
 }

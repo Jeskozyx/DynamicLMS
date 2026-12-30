@@ -3,6 +3,7 @@
 namespace App\Services\Mastery;
 
 use App\Enums\MasteryStatus;
+use App\Models\PracticeSession;
 use App\Models\Skill;
 use App\Models\Topic;
 use App\Models\User;
@@ -20,6 +21,7 @@ class StudentProfileService
 
         $topics = Topic::query()
             ->with([
+                'subject',
                 'skills' => static fn ($query) => $query
                     ->withCount(['questions' => static fn ($qq) => $qq->where('is_active', true)])
                     ->orderBy('sort_order'),
@@ -182,8 +184,11 @@ class StudentProfileService
             $statusObj = $score !== null ? MasteryStatus::fromScore((float) $score) : null;
 
             $axes[] = [
+                'index' => $index,
                 'code' => $topic->code,
                 'name' => $topic->name,
+                'group_code' => $topic->subject?->code ?? 'TPS',
+                'group_name' => $topic->subject?->name ?? 'Tes Potensi Skolastik',
                 'score' => $score,
                 'delta' => $delta,
                 'has_delta' => $hasDelta,
@@ -253,6 +258,98 @@ class StudentProfileService
         $weakestAxis = $scoredAxes[0] ?? null;
         $strongestAxes = array_slice(array_reverse($scoredAxes), 0, 2);
 
+        $tpsScored = array_values(array_filter(
+            $axes,
+            static fn (array $axis): bool => $axis['group_code'] === 'TPS' && $axis['score'] !== null
+        ));
+        $litScored = array_values(array_filter(
+            $axes,
+            static fn (array $axis): bool => $axis['group_code'] !== 'TPS' && $axis['score'] !== null
+        ));
+
+        $tpsAvg = $tpsScored !== []
+            ? (int) round(array_sum(array_column($tpsScored, 'score')) / count($tpsScored))
+            : null;
+        $litAvg = $litScored !== []
+            ? (int) round(array_sum(array_column($litScored, 'score')) / count($litScored))
+            : null;
+
+        $tuntasAxesCount = count(array_filter(
+            $scoredAxes,
+            static fn (array $axis): bool => $axis['score'] >= $masteredThreshold
+        ));
+        $berkembangAxesCount = count(array_filter(
+            $scoredAxes,
+            static fn (array $axis): bool => $axis['score'] >= 55 && $axis['score'] < $masteredThreshold
+        ));
+        $remedialAxesCount = count(array_filter(
+            $scoredAxes,
+            static fn (array $axis): bool => $axis['score'] < 55
+        ));
+
+        $recentSessions = PracticeSession::query()
+            ->where('student_id', $student->id)
+            ->whereHas('attempts')
+            ->with(['attempts:id,session_id,is_correct', 'skill:id,name'])
+            ->latest('started_at')
+            ->latest('id')
+            ->limit(5)
+            ->get()
+            ->reverse()
+            ->values();
+
+        $trendRaw = $recentSessions->map(static function (PracticeSession $session, int $i): array {
+            $total = $session->attempts->count();
+            $correct = $session->attempts->where('is_correct', true)->count();
+
+            return [
+                'label' => ($session->finished_at ?? $session->started_at)?->format('d M') ?? 'Sesi '.($i + 1),
+                'skill_name' => $session->skill?->name ?? 'Latihan Adaptif',
+                'accuracy' => $total > 0 ? (int) round(($correct / $total) * 100) : 0,
+            ];
+        })->all();
+
+        $trendPoints = [];
+        $trendCount = count($trendRaw);
+        if ($trendCount >= 2) {
+            $scoresOnly = array_column($trendRaw, 'accuracy');
+            $minVal = max(0, min($scoresOnly) - 10);
+            $maxVal = min(100, max($scoresOnly) + 10);
+            $span = max(10, $maxVal - $minVal);
+            $w = 220.0;
+            $h = 52.0;
+            $pad = 10.0;
+
+            foreach ($trendRaw as $i => $item) {
+                $px = round($pad + ($i * ($w - $pad * 2) / ($trendCount - 1)), 1);
+                $py = round($h - $pad - ((($item['accuracy'] - $minVal) / $span) * ($h - $pad * 2)), 1);
+                $trendPoints[] = array_merge($item, ['x' => $px, 'y' => $py]);
+            }
+        }
+
+        $trendPolyline = implode(' ', array_map(
+            static fn (array $pt): string => "{$pt['x']},{$pt['y']}",
+            $trendPoints
+        ));
+        $trendStart = $trendPoints !== [] ? $trendPoints[0]['accuracy'] : null;
+        $trendEnd = $trendPoints !== [] ? $trendPoints[count($trendPoints) - 1]['accuracy'] : null;
+
+        $enablePes = (bool) config('lms.profile_card.enable_pes_card', true);
+        $enableFm = (bool) config('lms.profile_card.enable_fm_card', true);
+        if (! $enablePes && ! $enableFm) {
+            $enableFm = true;
+        }
+        $defaultMode = (string) config('lms.profile_card.default_mode', 'fm_scout');
+        if ($defaultMode === 'pes_modern' && ! $enablePes) {
+            $defaultMode = 'fm_scout';
+        } elseif ($defaultMode === 'fm_scout' && ! $enableFm) {
+            $defaultMode = 'pes_modern';
+        } elseif (! in_array($defaultMode, ['pes_modern', 'fm_scout'], true)) {
+            $defaultMode = $enableFm ? 'fm_scout' : 'pes_modern';
+        }
+
+        $initialFocusAxisIndex = $weakestAxis !== null ? (int) $weakestAxis['index'] : 0;
+
         $playableSkills = $allSkills->filter(static fn (Skill $skill): bool => (int) $skill->questions_count > 0);
         $focusSkill = ($playableSkills->isNotEmpty() ? $playableSkills : $allSkills)
             ->sortBy(static function (Skill $skill) use ($masteries): float {
@@ -280,14 +377,31 @@ class StudentProfileService
             'mastered_skills' => $masteries->where('status', MasteryStatus::Mastered)->count(),
             'total_skills' => $allSkills->count(),
             'axes' => $axes,
+            'tps_avg' => $tpsAvg,
+            'lit_avg' => $litAvg,
+            'tuntas_axes_count' => $tuntasAxesCount,
+            'berkembang_axes_count' => $berkembangAxesCount,
+            'remedial_axes_count' => $remedialAxesCount,
+            'trend_points' => $trendPoints,
+            'trend_polyline' => $trendPolyline,
+            'trend_start' => $trendStart,
+            'trend_end' => $trendEnd,
+            'trend_is_up' => $trendStart !== null && $trendEnd !== null ? $trendEnd >= $trendStart : true,
             'radar_rings' => $radarRings,
             'data_polygon_points' => $dataPolygonPoints,
             'has_radar_data' => $scoredAxes !== [],
             'weakest_axis' => $weakestAxis,
             'strongest_axes' => $strongestAxes,
+            'initial_focus_axis_index' => $initialFocusAxisIndex,
             'focus_skill' => $focusSkill,
             'mastered_threshold' => $masteredThreshold,
             'sync_enabled' => (bool) config('lms.adaptive.sync_start_level_from_profile', false),
+            'card_modes' => [
+                'enable_pes' => $enablePes,
+                'enable_fm' => $enableFm,
+                'default_mode' => $defaultMode,
+                'can_switch' => $enablePes && $enableFm,
+            ],
         ];
     }
 }

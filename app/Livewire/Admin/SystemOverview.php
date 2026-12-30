@@ -40,7 +40,15 @@ class SystemOverview extends Component
 
     public int $developingMinScore = 50;
 
+    public bool $enablePesCard = true;
+
+    public bool $enableFmCard = true;
+
+    public string $defaultCardMode = 'fm_scout';
+
     public ?string $statusBanner = null;
+
+    public string $statusTitle = 'Pengaturan Diperbarui';
 
     public function mount(): void
     {
@@ -96,17 +104,68 @@ class SystemOverview extends Component
         ]);
 
         $this->showRuleEditor = false;
+        $this->statusTitle = 'Aturan Adaptif Diperbarui';
         $this->statusBanner = 'Aturan adaptif berhasil disimpan dan langsung berlaku untuk sesi Latihan Adaptif berikutnya.';
+    }
+
+    public function updatedEnablePesCard(bool $value): void
+    {
+        if (! $value && $this->enableFmCard) {
+            $this->defaultCardMode = 'fm_scout';
+        }
+    }
+
+    public function updatedEnableFmCard(bool $value): void
+    {
+        if (! $value && $this->enablePesCard) {
+            $this->defaultCardMode = 'pes_modern';
+        }
+    }
+
+    public function saveProfileCardSettings(LmsSettingsService $settings): void
+    {
+        abort_unless(auth()->user()?->hasRole(UserRole::Admin->value), 403);
+
+        $validated = $this->validate([
+            'enablePesCard' => ['required', 'boolean'],
+            'enableFmCard' => ['required', 'boolean'],
+            'defaultCardMode' => ['required', Rule::in(['pes_modern', 'fm_scout'])],
+        ]);
+
+        if (! $validated['enablePesCard'] && ! $validated['enableFmCard']) {
+            $this->addError('enablePesCard', 'Minimal 1 mode kartu profil (Gaya PES Modern atau Gaya Scout FM) harus tetap aktif.');
+
+            return;
+        }
+
+        $resolvedDefault = $validated['defaultCardMode'];
+        if ($resolvedDefault === 'pes_modern' && ! $validated['enablePesCard']) {
+            $resolvedDefault = 'fm_scout';
+        } elseif ($resolvedDefault === 'fm_scout' && ! $validated['enableFmCard']) {
+            $resolvedDefault = 'pes_modern';
+        }
+
+        $this->defaultCardMode = $resolvedDefault;
+
+        $settings->saveMany([
+            'profile_card.enable_pes_card' => (bool) $validated['enablePesCard'],
+            'profile_card.enable_fm_card' => (bool) $validated['enableFmCard'],
+            'profile_card.default_mode' => $resolvedDefault,
+        ]);
+
+        $this->statusTitle = 'Tampilan Kartu Profil Diperbarui';
+        $this->statusBanner = 'Pengaturan mode kartu profil disimpan dan langsung berlaku di portal Siswa, Tutor, Orang Tua, dan Admin.';
     }
 
     public function resetAdaptiveDefaults(LmsSettingsService $settings): void
     {
         abort_unless(auth()->user()?->hasRole(UserRole::Admin->value), 403);
 
-        $settings->resetToDefaults();
+        $settings->resetPrefixes(['adaptive.', 'mastery.']);
         $this->hydrateFromConfig();
         $this->resetValidation();
         $this->showRuleEditor = false;
+        $this->statusTitle = 'Aturan Adaptif Direset';
         $this->statusBanner = 'Aturan adaptif dikembalikan ke nilai bawaan (config/lms.php).';
     }
 
@@ -122,6 +181,9 @@ class SystemOverview extends Component
         $this->stopForRemedialWrongCount = (int) config('lms.adaptive.stop_for_remedial_wrong_count', 6);
         $this->masteredMinScore = (int) config('lms.mastery.mastered_min_score', 75);
         $this->developingMinScore = (int) config('lms.mastery.developing_min_score', 50);
+        $this->enablePesCard = (bool) config('lms.profile_card.enable_pes_card', true);
+        $this->enableFmCard = (bool) config('lms.profile_card.enable_fm_card', true);
+        $this->defaultCardMode = (string) config('lms.profile_card.default_mode', 'fm_scout');
     }
 
     public function render(LmsSettingsService $settings): View
@@ -153,7 +215,9 @@ class SystemOverview extends Component
             'classrooms' => $classrooms,
             'adaptiveConfig' => config('lms.adaptive'),
             'masteryConfig' => config('lms.mastery'),
-            'hasCustomOverrides' => $settings->hasCustomOverrides(),
+            'profileCardConfig' => config('lms.profile_card'),
+            'hasCustomOverrides' => $settings->hasCustomOverrides('adaptive.') || $settings->hasCustomOverrides('mastery.'),
+            'hasCustomCardOverrides' => $settings->hasCustomOverrides('profile_card.'),
         ]);
     }
 }

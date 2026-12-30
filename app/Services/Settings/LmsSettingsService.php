@@ -24,6 +24,9 @@ class LmsSettingsService
         'adaptive.stop_for_remedial_wrong_count' => 'int',
         'mastery.mastered_min_score' => 'int',
         'mastery.developing_min_score' => 'int',
+        'profile_card.enable_pes_card' => 'bool',
+        'profile_card.enable_fm_card' => 'bool',
+        'profile_card.default_mode' => 'string',
     ];
 
     /**
@@ -93,10 +96,55 @@ class LmsSettingsService
         config()->set('lms', $defaults);
     }
 
-    public function hasCustomOverrides(): bool
+    /**
+     * @param  list<string>  $prefixes
+     */
+    public function resetPrefixes(array $prefixes): void
+    {
+        $matchingKeys = array_values(array_filter(
+            array_keys(self::ALLOWED_KEYS),
+            static function (string $key) use ($prefixes): bool {
+                foreach ($prefixes as $prefix) {
+                    if (str_starts_with($key, $prefix)) {
+                        return true;
+                    }
+                }
+
+                return false;
+            }
+        ));
+
+        if ($matchingKeys === []) {
+            return;
+        }
+
+        if (Schema::hasTable('lms_settings')) {
+            DB::table('lms_settings')->whereIn('key', $matchingKeys)->delete();
+        }
+
+        Cache::forget(self::CACHE_KEY);
+
+        /** @var array<string, mixed> $defaults */
+        $defaults = require config_path('lms.php');
+
+        foreach ($matchingKeys as $key) {
+            config()->set("lms.{$key}", data_get($defaults, $key));
+        }
+    }
+
+    public function hasCustomOverrides(?string $prefix = null): bool
     {
         try {
-            return Schema::hasTable('lms_settings') && DB::table('lms_settings')->exists();
+            if (! Schema::hasTable('lms_settings')) {
+                return false;
+            }
+
+            $query = DB::table('lms_settings');
+            if ($prefix !== null) {
+                $query->where('key', 'like', $prefix.'%');
+            }
+
+            return $query->exists();
         } catch (Throwable) {
             return false;
         }
