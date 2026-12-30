@@ -11,13 +11,14 @@ use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Spatie\Permission\Traits\HasRoles;
 
 #[Fillable(['name', 'email', 'role', 'student_code', 'password'])]
 #[Hidden(['password', 'remember_token'])]
 class User extends Authenticatable
 {
     /** @use HasFactory<UserFactory> */
-    use HasFactory, Notifiable;
+    use HasFactory, HasRoles, Notifiable;
 
     protected function casts(): array
     {
@@ -28,9 +29,15 @@ class User extends Authenticatable
         ];
     }
 
-    public function hasRole(UserRole $role): bool
+    public function primaryRole(): UserRole
     {
-        return $this->role === $role;
+        foreach (UserRole::cases() as $roleCase) {
+            if ($this->hasRole($roleCase->value)) {
+                return $roleCase;
+            }
+        }
+
+        return $this->role instanceof UserRole ? $this->role : UserRole::Student;
     }
 
     public function classrooms(): BelongsToMany

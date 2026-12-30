@@ -5,13 +5,16 @@ namespace App\Livewire\Tutor;
 use App\Enums\AssignmentSubmissionStatus;
 use App\Enums\MasteryStatus;
 use App\Enums\RemedialStatus;
+use App\Enums\UserRole;
 use App\Models\AssignmentSubmission;
 use App\Models\Classroom;
 use App\Models\LearningMaterial;
 use App\Models\RemedialRecommendation;
 use App\Models\StudentSkillMastery;
+use App\Models\User;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Gate;
 use Livewire\Attributes\Title;
 use Livewire\Component;
 
@@ -39,6 +42,8 @@ class RemedialQueue extends Component
     public function startDecision(int $recommendationId, string $decisionType): void
     {
         $recommendation = RemedialRecommendation::query()->findOrFail($recommendationId);
+        Gate::authorize('decide', $recommendation);
+
         $this->activeDecisionId = $recommendation->id;
         $this->decisionType = $decisionType;
         $this->selectedMaterialId = $recommendation->recommended_material_id;
@@ -76,6 +81,8 @@ class RemedialQueue extends Component
         $this->validate($rules, $messages);
 
         $recommendation = RemedialRecommendation::query()->with(['student', 'skill'])->findOrFail($this->activeDecisionId);
+        Gate::authorize('decide', $recommendation);
+
         $status = RemedialStatus::from($this->decisionType);
 
         $recommendation->update([
@@ -94,7 +101,25 @@ class RemedialQueue extends Component
 
     public function render(): View
     {
+        /** @var User|null $user */
+        $user = auth()->user();
+        abort_if($user === null, 403);
+
+        $isAdmin = $user->hasRole(UserRole::Admin->value);
+        $taughtClassroomIds = $isAdmin
+            ? Classroom::query()->pluck('id')->all()
+            : $user->classrooms()->wherePivot('member_type', 'tutor')->pluck('classrooms.id')->all();
+
+        $taughtStudentIds = Classroom::query()
+            ->whereIn('id', $taughtClassroomIds)
+            ->with('students:id')
+            ->get()
+            ->flatMap(static fn (Classroom $classroom) => $classroom->students->pluck('id'))
+            ->unique()
+            ->all();
+
         $recommendationsQuery = RemedialRecommendation::query()
+            ->whereIn('student_id', $taughtStudentIds)
             ->with(['student.classrooms', 'skill.topic', 'recommendedMaterial', 'tutor'])
             ->latest('created_at');
 
@@ -107,10 +132,12 @@ class RemedialQueue extends Component
         $recommendations = $recommendationsQuery->get();
 
         $pendingCount = RemedialRecommendation::query()
+            ->whereIn('student_id', $taughtStudentIds)
             ->where('status', RemedialStatus::Pending->value)
             ->count();
 
         $ungradedSubmissions = AssignmentSubmission::query()
+            ->whereIn('student_id', $taughtStudentIds)
             ->whereIn('status', [
                 AssignmentSubmissionStatus::SubmittedOnTime->value,
                 AssignmentSubmissionStatus::SubmittedLate->value,
@@ -120,12 +147,14 @@ class RemedialQueue extends Component
             ->get();
 
         $attentionMasteries = StudentSkillMastery::query()
+            ->whereIn('student_id', $taughtStudentIds)
             ->where('status', MasteryStatus::NeedsAttention->value)
             ->with(['student', 'skill.topic'])
             ->orderBy('score')
             ->get();
 
         $classrooms = Classroom::query()
+            ->whereIn('id', $taughtClassroomIds)
             ->withCount(['students', 'tutors'])
             ->orderByDesc('level')
             ->get();

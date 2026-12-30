@@ -21,9 +21,4 @@ return [
     'q_matrix' => [
         'min_questions_per_level' => 3,
     ],
-
-    'dev_role_switcher' => [
-        'enabled' => (bool) env('LMS_DEV_ROLE_SWITCHER', env('APP_ENV', 'local') === 'local'),
-        'session_key' => 'dev_user_id',
-    ],
 ];

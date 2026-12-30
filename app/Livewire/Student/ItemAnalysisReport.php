@@ -4,7 +4,9 @@ namespace App\Livewire\Student;
 
 use App\Enums\UserRole;
 use App\Models\PracticeSession;
+use App\Models\User;
 use Illuminate\Contracts\View\View;
+use Illuminate\Support\Facades\Gate;
 use Livewire\Attributes\Title;
 use Livewire\Component;
 
@@ -22,13 +24,17 @@ class ItemAnalysisReport extends Component
     public function mount(?PracticeSession $session = null): void
     {
         if ($session !== null && $session->exists) {
+            Gate::authorize('view', $session);
             $this->selectedSessionId = $session->id;
         }
     }
 
     public function selectSession(int $sessionId): void
     {
-        $this->selectedSessionId = $sessionId;
+        $session = PracticeSession::query()->findOrFail($sessionId);
+        Gate::authorize('view', $session);
+
+        $this->selectedSessionId = $session->id;
         $this->outcomeFilter = 'all';
         $this->skillFilter = 'all';
         $this->expandedAttemptId = null;
@@ -47,8 +53,13 @@ class ItemAnalysisReport extends Component
 
     public function render(): View
     {
+        /** @var User|null $user */
         $user = auth()->user();
-        $isTutorOrAdmin = $user && in_array($user->role, [UserRole::Tutor, UserRole::Admin], true);
+        abort_if($user === null, 403);
+
+        $isAdmin = $user->hasRole(UserRole::Admin->value);
+        $isTutor = $user->hasRole(UserRole::Tutor->value);
+        $isTutorOrAdmin = $isAdmin || $isTutor;
 
         $sessionsQuery = PracticeSession::query()
             ->with(['skill.topic', 'student'])
@@ -56,19 +67,35 @@ class ItemAnalysisReport extends Component
             ->latest('started_at')
             ->latest('id');
 
-        if (! $isTutorOrAdmin && $user !== null) {
+        if ($isTutor && ! $isAdmin) {
+            $taughtStudentIds = $user->classrooms()
+                ->wherePivot('member_type', 'tutor')
+                ->with('students:id')
+                ->get()
+                ->flatMap(static fn ($classroom) => $classroom->students->pluck('id'))
+                ->unique()
+                ->all();
+
+            $sessionsQuery->whereIn('student_id', $taughtStudentIds);
+        } elseif (! $isAdmin) {
             $sessionsQuery->where('student_id', $user->id);
         }
 
         $sessions = $sessionsQuery->limit(20)->get();
 
-        $activeSession = $this->selectedSessionId
-            ? PracticeSession::query()
+        $activeSession = null;
+        if ($this->selectedSessionId !== null) {
+            $candidate = PracticeSession::query()
                 ->with(['student', 'skill.topic', 'attempts.question.options', 'attempts.question.skills'])
-                ->find($this->selectedSessionId)
-            : $sessions->first()?->load(['student', 'skill.topic', 'attempts.question.options', 'attempts.question.skills']);
+                ->find($this->selectedSessionId);
 
-        if ($activeSession !== null && $this->selectedSessionId === null) {
+            if ($candidate !== null && $user->can('view', $candidate)) {
+                $activeSession = $candidate;
+            }
+        }
+
+        if ($activeSession === null && $sessions->isNotEmpty()) {
+            $activeSession = $sessions->first()->load(['student', 'skill.topic', 'attempts.question.options', 'attempts.question.skills']);
             $this->selectedSessionId = $activeSession->id;
         }
 

@@ -104,6 +104,10 @@
 }
 
 @layer base {
+  [x-cloak] {
+    display: none !important;
+  }
+
   html {
     font-family: var(--font-sans-stack);
     color: var(--foreground);
@@ -419,5 +423,172 @@
     .lms-safe-bottom-main {
       padding-bottom: 2.5rem;
     }
+  }
+
+  /* Konstanta Education login screen tokens and 3D orbital stage (docs/login-screen.md) */
+  .lms-login-canvas {
+    font-family: "Plus Jakarta Sans", "Segoe UI", system-ui, -apple-system, sans-serif;
+    background-color: var(--lms-canvas, #eef9f8);
+    background-image:
+      radial-gradient(780px 440px at 6% -6%, rgba(56, 189, 248, 0.2), transparent 62%),
+      radial-gradient(720px 420px at 95% 2%, rgba(255, 209, 71, 0.24), transparent 60%),
+      radial-gradient(640px 400px at 90% 96%, rgba(255, 148, 102, 0.14), transparent 60%),
+      radial-gradient(620px 380px at 10% 94%, rgba(20, 184, 166, 0.16), transparent 60%),
+      radial-gradient(rgba(0, 127, 135, 0.11) 1px, transparent 0);
+    background-size: auto, auto, auto, auto, 22px 22px;
+    background-attachment: fixed;
+  }
+
+  .lms-showcase-panel {
+    background-color: #007680;
+    background-image:
+      radial-gradient(circle at 86% 14%, rgba(255, 209, 71, 0.22), transparent 40%),
+      linear-gradient(rgba(255, 255, 255, 0.11) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255, 255, 255, 0.11) 1px, transparent 1px),
+      linear-gradient(140deg, #006e78 0%, #00838f 48%, #0369a1 100%);
+    background-size: 100% 100%, 28px 28px, 28px 28px, 100% 100%;
+    border: 1.5px solid rgba(12, 74, 110, 0.35);
+    box-shadow: 0 22px 48px -14px rgba(3, 105, 161, 0.45);
+  }
+
+  .lms-login-card {
+    border: 1.5px solid rgba(16, 42, 67, 0.25);
+    box-shadow:
+      0 20px 44px -14px rgba(16, 42, 67, 0.16),
+      0 3px 0 0 rgba(0, 127, 135, 0.28);
+  }
+
+  .btn-login-gold {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    width: 100%;
+    height: 3rem;
+    padding: 0 1.5rem;
+    border-radius: 0.75rem;
+    font-size: 0.875rem;
+    font-weight: 800;
+    border: 1.5px solid rgba(16, 42, 67, 0.85);
+    background-image: linear-gradient(to right, #ffd859, #ffb703);
+    color: #102a43;
+    box-shadow:
+      0 8px 18px -6px rgba(180, 83, 9, 0.45),
+      0 2px 0 0 rgba(16, 42, 67, 0.8);
+    transition: transform 150ms ease, filter 150ms ease;
+  }
+
+  .btn-login-gold:hover:not(:disabled) {
+    transform: translateY(-2px);
+    filter: brightness(1.03);
+  }
+
+  .btn-login-gold:active:not(:disabled) {
+    transform: translateY(0);
+  }
+
+  .ptn-3d-stage {
+    position: relative;
+    height: 22rem;
+    width: 100%;
+    perspective: 1100px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+  }
+
+  .ptn-orbit-plane {
+    position: relative;
+    width: 24rem;
+    height: 24rem;
+    transform-style: preserve-3d;
+    transform: rotateX(44deg) rotate(-5deg);
+  }
+
+  .ptn-orbit-ring {
+    position: absolute;
+    inset: 50%;
+    border-radius: 9999px;
+    border: 1.5px dashed rgba(255, 255, 255, 0.32);
+    transform-style: preserve-3d;
+  }
+
+  .ptn-orbit-ring-inner {
+    width: 14.5rem;
+    height: 14.5rem;
+    margin: -7.25rem 0 0 -7.25rem;
+    animation: ptn-orbit-cw 34s linear infinite;
+  }
+
+  .ptn-orbit-ring-outer {
+    width: 22.5rem;
+    height: 22.5rem;
+    margin: -11.25rem 0 0 -11.25rem;
+    animation: ptn-orbit-ccw 48s linear infinite;
+  }
+
+  .ptn-orbit-paused .ptn-orbit-ring-inner,
+  .ptn-orbit-paused .ptn-orbit-ring-outer,
+  .ptn-orbit-paused .ptn-orbit-node-inner,
+  .ptn-orbit-paused .ptn-orbit-node-outer {
+    animation-play-state: paused !important;
+  }
+
+  .ptn-orbit-node {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 3.35rem;
+    height: 3.35rem;
+    margin: -1.675rem 0 0 -1.675rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 0.9rem;
+    background-color: #ffffff;
+    color: #102a43;
+    border: 1.5px solid rgba(16, 42, 67, 0.16);
+    box-shadow: 0 8px 20px rgba(8, 47, 73, 0.28);
+    font-size: 0.72rem;
+    font-weight: 800;
+    letter-spacing: 0.02em;
+  }
+
+  .ptn-orbit-node-inner {
+    animation: ptn-counter-cw 34s linear infinite;
+  }
+
+  .ptn-orbit-node-outer {
+    animation: ptn-counter-ccw 48s linear infinite;
+  }
+}
+
+@keyframes ptn-orbit-cw {
+  from { transform: rotateZ(0deg); }
+  to { transform: rotateZ(360deg); }
+}
+
+@keyframes ptn-orbit-ccw {
+  from { transform: rotateZ(360deg); }
+  to { transform: rotateZ(0deg); }
+}
+
+@keyframes ptn-counter-cw {
+  from { transform: rotateZ(0deg) rotateX(-44deg); }
+  to { transform: rotateZ(-360deg) rotateX(-44deg); }
+}
+
+@keyframes ptn-counter-ccw {
+  from { transform: rotateZ(-360deg) rotateX(-44deg); }
+  to { transform: rotateZ(0deg) rotateX(-44deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ptn-orbit-ring-inner,
+  .ptn-orbit-ring-outer,
+  .ptn-orbit-node-inner,
+  .ptn-orbit-node-outer {
+    animation: none !important;
   }
 }

@@ -43,8 +43,7 @@ class ClassroomDirectory extends Component
             ->orderBy('name')
             ->get();
 
-        $parents = User::query()
-            ->where('role', UserRole::Parent->value)
+        $parents = User::role(UserRole::Parent->value)
             ->with(['children.classrooms'])
             ->orderBy('name')
             ->get();

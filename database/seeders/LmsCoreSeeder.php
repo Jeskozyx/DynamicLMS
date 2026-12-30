@@ -8,7 +8,6 @@ use App\Enums\MaterialType;
 use App\Enums\PracticeMode;
 use App\Enums\PracticeSessionStatus;
 use App\Enums\RemedialStatus;
-use App\Enums\UserRole;
 use App\Models\Assignment;
 use App\Models\AssignmentSubmission;
 use App\Models\Classroom;
@@ -25,112 +24,20 @@ use App\Models\User;
 use App\Services\Mastery\MasteryService;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Carbon;
-use Illuminate\Support\Facades\Hash;
 
 class LmsCoreSeeder extends Seeder
 {
     public function run(MasteryService $masteryService): void
     {
-        $password = Hash::make('password');
+        $this->call(RoleAndUserSeeder::class);
 
-        $admin = User::query()->updateOrCreate(
-            ['email' => 'admin@konstanta.local'],
-            [
-                'name' => 'Admin Akademik ELC',
-                'role' => UserRole::Admin,
-                'password' => $password,
-            ]
-        );
+        $tutor = User::query()->where('email', 'tutor@konstanta.test')->firstOrFail();
+        $class12 = Classroom::query()->where('name', '12 ELC A')->firstOrFail();
 
-        $tutorFarid = User::query()->updateOrCreate(
-            ['email' => 'farid.tutor@konstanta.local'],
-            [
-                'name' => 'Farid Pratama (Tutor Matematika)',
-                'role' => UserRole::Tutor,
-                'password' => $password,
-            ]
-        );
-
-        $tutorDina = User::query()->updateOrCreate(
-            ['email' => 'dina.tutor@konstanta.local'],
-            [
-                'name' => 'Dina Lestari (Tutor Matematika)',
-                'role' => UserRole::Tutor,
-                'password' => $password,
-            ]
-        );
-
-        $class10 = Classroom::query()->updateOrCreate(
-            ['name' => '10 ELC A', 'academic_year' => '2026/2027'],
-            ['level' => 10, 'is_active' => true]
-        );
-        $class11 = Classroom::query()->updateOrCreate(
-            ['name' => '11 ELC A', 'academic_year' => '2026/2027'],
-            ['level' => 11, 'is_active' => true]
-        );
-        $class12 = Classroom::query()->updateOrCreate(
-            ['name' => '12 ELC A', 'academic_year' => '2026/2027'],
-            ['level' => 12, 'is_active' => true]
-        );
-
-        $class10->members()->syncWithoutDetaching([$tutorDina->id => ['member_type' => 'tutor']]);
-        $class11->members()->syncWithoutDetaching([$tutorDina->id => ['member_type' => 'tutor']]);
-        $class12->members()->syncWithoutDetaching([
-            $tutorFarid->id => ['member_type' => 'tutor'],
-            $tutorDina->id => ['member_type' => 'tutor'],
-        ]);
-
-        $studentSpecs = [
-            ['code' => 'ELC12-001', 'name' => 'Nadia Kusuma', 'email' => 'nadia.elc@konstanta.local', 'class' => $class12],
-            ['code' => 'ELC12-002', 'name' => 'Bima Mahendra', 'email' => 'bima.elc@konstanta.local', 'class' => $class12],
-            ['code' => 'ELC12-003', 'name' => 'Rani Puspita', 'email' => 'rani.elc@konstanta.local', 'class' => $class12],
-            ['code' => 'ELC12-004', 'name' => 'Galih Saputra', 'email' => 'galih.elc@konstanta.local', 'class' => $class12],
-            ['code' => 'ELC12-005', 'name' => 'Aulia Rahma', 'email' => 'aulia.elc@konstanta.local', 'class' => $class12],
-            ['code' => 'ELC11-001', 'name' => 'Fajar Nugroho', 'email' => 'fajar.elc@konstanta.local', 'class' => $class11],
-            ['code' => 'ELC11-002', 'name' => 'Salsabila Putri', 'email' => 'salsa.elc@konstanta.local', 'class' => $class11],
-            ['code' => 'ELC11-003', 'name' => 'Rizky Ramadhan', 'email' => 'rizky.elc@konstanta.local', 'class' => $class11],
-            ['code' => 'ELC10-001', 'name' => 'Intan Permata', 'email' => 'intan.elc@konstanta.local', 'class' => $class10],
-            ['code' => 'ELC10-002', 'name' => 'Dimas Pratama', 'email' => 'dimas.elc@konstanta.local', 'class' => $class10],
-        ];
-
-        $students = [];
-
-        foreach ($studentSpecs as $spec) {
-            $student = User::query()->updateOrCreate(
-                ['email' => $spec['email']],
-                [
-                    'name' => $spec['name'],
-                    'role' => UserRole::Student,
-                    'student_code' => $spec['code'],
-                    'password' => $password,
-                ]
-            );
-            $spec['class']->members()->syncWithoutDetaching([$student->id => ['member_type' => 'student']]);
-            $students[$spec['code']] = $student;
-        }
-
-        $parentSpecs = [
-            ['name' => 'Ibu Ratna Wijaya', 'email' => 'ratna.ortu@konstanta.local', 'children' => ['ELC12-001']],
-            ['name' => 'Bapak Hendra Mahendra', 'email' => 'hendra.ortu@konstanta.local', 'children' => ['ELC12-002', 'ELC10-001']],
-            ['name' => 'Ibu Sri Handayani', 'email' => 'sri.ortu@konstanta.local', 'children' => ['ELC12-003']],
-        ];
-
-        foreach ($parentSpecs as $spec) {
-            $parent = User::query()->updateOrCreate(
-                ['email' => $spec['email']],
-                [
-                    'name' => $spec['name'],
-                    'role' => UserRole::Parent,
-                    'password' => $password,
-                ]
-            );
-
-            foreach ($spec['children'] as $childCode) {
-                $parent->children()->syncWithoutDetaching([
-                    $students[$childCode]->id => ['relationship_label' => 'Orang Tua'],
-                ]);
-            }
-        }
+        $siswa1 = User::query()->where('email', 'siswa1@konstanta.test')->firstOrFail();
+        $siswa2 = User::query()->where('email', 'siswa2@konstanta.test')->firstOrFail();
+        $siswa3 = User::query()->where('email', 'siswa3@konstanta.test')->firstOrFail();
+        $siswa5 = User::query()->where('email', 'siswa5@konstanta.test')->firstOrFail();
 
         $subject = Subject::query()->updateOrCreate(
             ['code' => 'MAT-TKA'],
@@ -238,7 +145,7 @@ class LmsCoreSeeder extends Seeder
             ['topic_id' => $topicStat->id, 'title' => 'Ringkasan Konsep Mean, Median, dan Tepi Kelas'],
             [
                 'skill_id' => $skillStat01->id,
-                'created_by' => $tutorFarid->id,
+                'created_by' => $tutor->id,
                 'type' => MaterialType::Article,
                 'content' => 'Langkah inti membaca tabel distribusi frekuensi: identifikasi batas bawah, tepi bawah (batas bawah dikurangi 0,5), panjang kelas p, dan frekuensi kumulatif sebelum kelas median.',
                 'sort_order' => 1,
@@ -249,7 +156,7 @@ class LmsCoreSeeder extends Seeder
             ['topic_id' => $topicBrsd->id, 'title' => 'Strategi Cepat Jarak Titik ke Garis dan Bidang Kubus'],
             [
                 'skill_id' => $skillBrsd02->id,
-                'created_by' => $tutorFarid->id,
+                'created_by' => $tutor->id,
                 'type' => MaterialType::Article,
                 'content' => 'Bentuk segitiga bantu terlebih dahulu untuk setiap soal jarak ruang. Pada kubus rusuk s, diagonal sisi bernilai s√2, diagonal ruang s√3, dan bidang BDG memotong EC pada rasio 1:2.',
                 'sort_order' => 1,
@@ -260,22 +167,17 @@ class LmsCoreSeeder extends Seeder
             ['topic_id' => $topicSpltv->id, 'title' => 'Pola Eliminasi Cepat dan Pemodelan Soal Cerita SPLTV'],
             [
                 'skill_id' => $skillSpltv02->id,
-                'created_by' => $tutorDina->id,
+                'created_by' => $tutor->id,
                 'type' => MaterialType::Article,
                 'content' => 'Sebelum mengeliminasi penuh, cek apakah ketiga persamaan memiliki pola koefisien simetris yang bisa langsung dijumlahkan atau dikurangkan.',
                 'sort_order' => 1,
             ]
         );
 
-        // Import 45 dummy questions before seeding realistic attempts so masteries are computed from real event logs.
         $this->call(QuestionJsonSeeder::class);
 
-        $nadia = $students['ELC12-001'];
-        $bima = $students['ELC12-002'];
-        $rani = $students['ELC12-003'];
-
         MaterialProgress::query()->updateOrCreate(
-            ['student_id' => $nadia->id, 'material_id' => $materialStat->id],
+            ['student_id' => $siswa1->id, 'material_id' => $materialStat->id],
             ['completed_at' => Carbon::now()->subDays(3)]
         );
 
@@ -283,7 +185,7 @@ class LmsCoreSeeder extends Seeder
             ['classroom_id' => $class12->id, 'title' => 'Lembar Kerja Statistika Data Kelompok'],
             [
                 'skill_id' => $skillStat01->id,
-                'tutor_id' => $tutorFarid->id,
+                'tutor_id' => $tutor->id,
                 'instructions' => 'Kerjakan 3 soal perhitungan median dan kuartil dari tabel hasil try out kelas 12 ELC, lalu unggah foto langkah perhitungan.',
                 'due_at' => Carbon::now()->addDays(4),
                 'max_score' => 100,
@@ -295,97 +197,131 @@ class LmsCoreSeeder extends Seeder
             ]
         );
 
-        $assignmentBrsd = Assignment::query()->updateOrCreate(
-            ['classroom_id' => $class12->id, 'title' => 'Sketsa Proyeksi Jarak pada Kubus'],
+        $assignmentSpltv = Assignment::query()->updateOrCreate(
+            ['classroom_id' => $class12->id, 'title' => 'Latihan Pemodelan Soal Cerita SPLTV'],
             [
-                'skill_id' => $skillBrsd02->id,
-                'tutor_id' => $tutorFarid->id,
-                'instructions' => 'Buat sketsa segitiga bantu untuk menentukan jarak titik C ke garis FH dan bidang BDG pada kubus.',
-                'due_at' => Carbon::now()->addDays(2),
+                'skill_id' => $skillSpltv02->id,
+                'tutor_id' => $tutor->id,
+                'instructions' => 'Susun model persamaan tiga variabel dari 3 studi kasus kontekstual lalu selesaikan langkah eliminasi.',
+                'due_at' => Carbon::now()->subDay(),
                 'max_score' => 100,
                 'rubric_json' => [
-                    ['criterion' => 'Ketepatan sketsa segitiga bantu', 'weight' => 50],
-                    ['criterion' => 'Perhitungan Pythagoras dan rasio', 'weight' => 50],
+                    ['criterion' => 'Ketepatan pemodelan variabel', 'weight' => 50],
+                    ['criterion' => 'Penyelesaian dan verifikasi hasil', 'weight' => 50],
                 ],
             ]
         );
 
         AssignmentSubmission::query()->updateOrCreate(
-            ['assignment_id' => $assignmentStat->id, 'student_id' => $nadia->id],
+            ['assignment_id' => $assignmentStat->id, 'student_id' => $siswa1->id],
             [
                 'answer_text' => 'Kelas median ditemukan pada interval 71-80 dengan Tb = 70,5 dan hasil akhir 73,0.',
                 'submitted_at' => Carbon::now()->subDays(2),
                 'status' => AssignmentSubmissionStatus::Graded,
-                'score' => 88,
-                'tutor_feedback' => 'Langkah penentuan frekuensi kumulatif sudah rapi dan tepat.',
-                'graded_by' => $tutorFarid->id,
+                'score' => 92,
+                'tutor_feedback' => 'Langkah penentuan frekuensi kumulatif sangat rapi dan tepat.',
+                'graded_by' => $tutor->id,
                 'graded_at' => Carbon::now()->subDay(),
             ]
         );
 
         AssignmentSubmission::query()->updateOrCreate(
-            ['assignment_id' => $assignmentBrsd->id, 'student_id' => $nadia->id],
+            ['assignment_id' => $assignmentStat->id, 'student_id' => $siswa2->id],
             [
-                'answer_text' => 'Terlampir sketsa segitiga CFH sama sisi dengan tinggi 3√6 cm.',
-                'submitted_at' => Carbon::now()->subHours(6),
-                'status' => AssignmentSubmissionStatus::SubmittedOnTime,
+                'answer_text' => 'Masih ragu pada perhitungan tepi bawah kelas kuartil atas.',
+                'submitted_at' => Carbon::now()->subDays(2),
+                'status' => AssignmentSubmissionStatus::Graded,
+                'score' => 56,
+                'tutor_feedback' => 'Perlu meninjau kembali rumus frekuensi kumulatif sebelum kelas kuartil.',
+                'graded_by' => $tutor->id,
+                'graded_at' => Carbon::now()->subDay(),
             ]
         );
 
         AssignmentSubmission::query()->updateOrCreate(
-            ['assignment_id' => $assignmentStat->id, 'student_id' => $bima->id],
+            ['assignment_id' => $assignmentSpltv->id, 'student_id' => $siswa2->id],
             [
-                'answer_text' => 'Jawaban sedang diperiksa ulang pada bagian kuartil atas.',
-                'submitted_at' => Carbon::now()->subHours(10),
+                'answer_text' => 'Terlampir langkah eliminasi sistem persamaan paket modul.',
+                'submitted_at' => Carbon::now()->subHours(5),
                 'status' => AssignmentSubmissionStatus::SubmittedOnTime,
             ]
         );
 
+        // Siswa 5 (Aulia Rahma): mix of on-time graded and late submission per roadmap.
+        AssignmentSubmission::query()->updateOrCreate(
+            ['assignment_id' => $assignmentStat->id, 'student_id' => $siswa5->id],
+            [
+                'answer_text' => 'Perhitungan mean, median, dan modus data berkelompok kelas 12 ELC.',
+                'submitted_at' => Carbon::now()->subDays(2),
+                'status' => AssignmentSubmissionStatus::SubmittedOnTime,
+            ]
+        );
+        AssignmentSubmission::query()->updateOrCreate(
+            ['assignment_id' => $assignmentSpltv->id, 'student_id' => $siswa5->id],
+            [
+                'answer_text' => 'Dikumpulkan menyusul setelah latihan kelompok.',
+                'submitted_at' => Carbon::now()->subHours(2),
+                'status' => AssignmentSubmissionStatus::SubmittedLate,
+            ]
+        );
+
         if (PracticeSession::query()->count() === 0) {
-            $this->seedStudentAttempts($nadia, $skillStat01, [true, true, true, true, false], Carbon::now()->subDays(4));
-            $this->seedStudentAttempts($nadia, $skillStat02, [true, true, false, true, false], Carbon::now()->subDays(3));
-            $this->seedStudentAttempts($nadia, $skillBrsd01, [true, true, true, true], Carbon::now()->subDays(2));
-            $nadiaBrsd02Session = $this->seedStudentAttempts($nadia, $skillBrsd02, [false, false, true, false, false], Carbon::now()->subDay());
-            $this->seedStudentAttempts($nadia, $skillSpltv01, [true, true, true, false], Carbon::now()->subDays(5));
-            $this->seedStudentAttempts($nadia, $skillSpltv02, [true, false, true, false], Carbon::now()->subDays(2));
+            // Siswa 1 (Nadia Kusuma): unggul merata (Sudah Dikuasai >= 75%).
+            $this->seedStudentAttempts($siswa1, $skillStat01, [true, true, true, true, false], Carbon::now()->subDays(5));
+            $this->seedStudentAttempts($siswa1, $skillStat02, [true, true, true, true], Carbon::now()->subDays(4));
+            $this->seedStudentAttempts($siswa1, $skillBrsd01, [true, true, true, true], Carbon::now()->subDays(3));
+            $this->seedStudentAttempts($siswa1, $skillBrsd02, [true, true, true, false], Carbon::now()->subDays(2));
+            $this->seedStudentAttempts($siswa1, $skillSpltv01, [true, true, true, true], Carbon::now()->subDays(2));
+            $this->seedStudentAttempts($siswa1, $skillSpltv02, [true, true, true, false], Carbon::now()->subDay());
 
-            $bimaStatSession = $this->seedStudentAttempts($bima, $skillStat01, [false, false, true, false, false, false], Carbon::now()->subDays(2));
-            $this->seedStudentAttempts($bima, $skillSpltv01, [true, true, true, true], Carbon::now()->subDays(3));
+            // Siswa 2 (Bima Mahendra, anak ortu@konstanta.test): lemah di Statistika & SPLTV (Perlu Perhatian).
+            $bimaStatSession = $this->seedStudentAttempts($siswa2, $skillStat01, [false, false, true, false, false, false], Carbon::now()->subDays(4));
+            $this->seedStudentAttempts($siswa2, $skillBrsd01, [true, true, true, false], Carbon::now()->subDays(3));
+            $this->seedStudentAttempts($siswa2, $skillBrsd02, [true, false, true, false], Carbon::now()->subDays(2));
+            $bimaSpltvSession = $this->seedStudentAttempts($siswa2, $skillSpltv02, [false, true, false, false, false], Carbon::now()->subDay());
 
-            $raniSpltvSession = $this->seedStudentAttempts($rani, $skillSpltv02, [false, true, false, false, false], Carbon::now()->subDay());
-            $this->seedStudentAttempts($rani, $skillStat01, [true, true, false, true], Carbon::now()->subDays(2));
+            // Siswa 3 (Rani Puspita): Sedang Berkembang (50%-74%).
+            $this->seedStudentAttempts($siswa3, $skillStat01, [true, false, true, false], Carbon::now()->subDays(3));
+            $this->seedStudentAttempts($siswa3, $skillBrsd01, [true, true, false, false], Carbon::now()->subDays(2));
+            $this->seedStudentAttempts($siswa3, $skillSpltv01, [true, true, false, true, false], Carbon::now()->subDay());
 
-            foreach ([$nadia, $bima, $rani] as $student) {
+            // Siswa 4 (Galih Saputra): intentionally 0 attempts to test Empty State!
+
+            // Siswa 5 (Aulia Rahma): mixed mastery.
+            $this->seedStudentAttempts($siswa5, $skillStat01, [true, true, true, true], Carbon::now()->subDays(3));
+            $auliaBrsdSession = $this->seedStudentAttempts($siswa5, $skillBrsd02, [false, false, true, false], Carbon::now()->subDay());
+
+            foreach ([$siswa1, $siswa2, $siswa3, $siswa5] as $student) {
                 $masteryService->recalculateAllForStudent($student);
             }
 
             RemedialRecommendation::query()->create([
-                'student_id' => $nadia->id,
-                'skill_id' => $skillBrsd02->id,
-                'trigger_session_id' => $nadiaBrsd02Session?->id,
-                'reason_text' => 'Skor penguasaan 20% (Perlu Perhatian); 4 dari 5 jawaban terakhir pada keterampilan Jarak Titik, Garis, dan Bidang masih keliru.',
-                'recommended_material_id' => $materialBrsd->id,
+                'student_id' => $siswa2->id,
+                'skill_id' => $skillStat01->id,
+                'trigger_session_id' => $bimaStatSession?->id,
+                'reason_text' => 'Skor penguasaan 17% (Perlu Perhatian); 5 dari 6 jawaban terakhir pada Mean dan Median Data Kelompok masih keliru.',
+                'recommended_material_id' => $materialStat->id,
                 'status' => RemedialStatus::Approved,
-                'tutor_id' => $tutorFarid->id,
-                'tutor_note' => 'Tinjau kembali pola segitiga bantu pada kubus sebelum mengulang latihan level Sedang.',
-                'decided_at' => Carbon::now()->subHours(5),
+                'tutor_id' => $tutor->id,
+                'tutor_note' => 'Tinjau kembali cara menentukan tepi bawah dan frekuensi kumulatif sebelum mengulang latihan level Sedang.',
+                'decided_at' => Carbon::now()->subHours(6),
             ]);
 
             RemedialRecommendation::query()->create([
-                'student_id' => $bima->id,
-                'skill_id' => $skillStat01->id,
-                'trigger_session_id' => $bimaStatSession?->id,
-                'reason_text' => 'Skor penguasaan 16,67% (Perlu Perhatian); terdapat 5 kesalahan pada sesi latihan Mean dan Median Data Kelompok.',
-                'recommended_material_id' => $materialStat->id,
+                'student_id' => $siswa2->id,
+                'skill_id' => $skillSpltv02->id,
+                'trigger_session_id' => $bimaSpltvSession?->id,
+                'reason_text' => 'Skor penguasaan 20% (Perlu Perhatian); kesulitan memodelkan soal cerita tiga variabel ke persamaan linear.',
+                'recommended_material_id' => $materialSpltv->id,
                 'status' => RemedialStatus::Pending,
             ]);
 
             RemedialRecommendation::query()->create([
-                'student_id' => $rani->id,
-                'skill_id' => $skillSpltv02->id,
-                'trigger_session_id' => $raniSpltvSession?->id,
-                'reason_text' => 'Skor penguasaan 20% (Perlu Perhatian); kesulitan mengubah soal cerita ke dalam model tiga variabel.',
-                'recommended_material_id' => $materialSpltv->id,
+                'student_id' => $siswa5->id,
+                'skill_id' => $skillBrsd02->id,
+                'trigger_session_id' => $auliaBrsdSession?->id,
+                'reason_text' => 'Skor penguasaan 25% (Perlu Perhatian); 3 dari 4 soal proyeksi jarak pada kubus belum tepat.',
+                'recommended_material_id' => $materialBrsd->id,
                 'status' => RemedialStatus::Pending,
             ]);
         }

@@ -6,10 +6,10 @@ use Tests\TestCase;
 
 class ExampleTest extends TestCase
 {
-    public function test_the_application_redirects_to_role_dashboard(): void
+    public function test_guest_visiting_root_is_redirected_to_login(): void
     {
         $response = $this->get('/');
 
-        $response->assertRedirect(route('student.dashboard'));
+        $response->assertRedirect(route('login'));
     }
 }

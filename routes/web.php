@@ -1,7 +1,6 @@
 <?php
 
-use App\Enums\UserRole;
-use App\Http\Controllers\DevRoleSwitchController;
+use App\Http\Controllers\DevQuickLoginController;
 use App\Livewire\Admin\ClassroomDirectory;
 use App\Livewire\Admin\SkillMapDirectory;
 use App\Livewire\Admin\SystemOverview;
@@ -13,36 +12,57 @@ use App\Livewire\Student\SkillMapOverview;
 use App\Livewire\Tutor\ClassDashboard;
 use App\Livewire\Tutor\QuestionBankPreview;
 use App\Livewire\Tutor\RemedialQueue;
+use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function (): RedirectResponse {
-    $role = auth()->user()?->role ?? UserRole::Student;
+    /** @var User|null $user */
+    $user = auth()->user();
 
-    return redirect()->route($role->homeRoute());
+    if ($user === null) {
+        return redirect()->route('login');
+    }
+
+    return redirect()->route($user->primaryRole()->homeRoute());
 })->name('home');
 
-Route::post('/dev/switch-user', DevRoleSwitchController::class)->name('dev.switch-user');
+Route::post('/dev/quick-login/{user}', DevQuickLoginController::class)->name('dev.quick-login');
 
-Route::prefix('siswa')->name('student.')->group(function (): void {
-    Route::get('/', SkillMapOverview::class)->name('dashboard');
-    Route::get('/latihan/{skill}', AdaptivePracticePlayer::class)->name('practice');
-    Route::get('/katalog-soal', QuizCatalog::class)->name('catalog');
-    Route::get('/rapor/{session?}', ItemAnalysisReport::class)->name('reports');
-});
+Route::prefix('siswa')
+    ->middleware(['auth', 'role:student'])
+    ->name('student.')
+    ->group(function (): void {
+        Route::get('/', SkillMapOverview::class)->name('dashboard');
+        Route::get('/latihan/{skill}', AdaptivePracticePlayer::class)->name('practice');
+        Route::get('/katalog-soal', QuizCatalog::class)->name('catalog');
+    });
 
-Route::prefix('tutor')->name('tutor.')->group(function (): void {
-    Route::get('/', RemedialQueue::class)->name('dashboard');
-    Route::get('/kelas', ClassDashboard::class)->name('classes');
-    Route::get('/bank-soal', QuestionBankPreview::class)->name('questions');
-});
+Route::get('/siswa/rapor/{session?}', ItemAnalysisReport::class)
+    ->middleware(['auth', 'role:student|tutor|admin'])
+    ->name('student.reports');
 
-Route::prefix('admin')->name('admin.')->group(function (): void {
-    Route::get('/', SystemOverview::class)->name('dashboard');
-    Route::get('/kelas', ClassroomDirectory::class)->name('classrooms');
-    Route::get('/skill-map', SkillMapDirectory::class)->name('skill-map');
-});
+Route::prefix('tutor')
+    ->middleware(['auth', 'role:tutor|admin'])
+    ->name('tutor.')
+    ->group(function (): void {
+        Route::get('/', RemedialQueue::class)->name('dashboard');
+        Route::get('/kelas', ClassDashboard::class)->name('classes');
+        Route::get('/bank-soal', QuestionBankPreview::class)->name('questions');
+    });
 
-Route::prefix('orang-tua')->name('parent.')->group(function (): void {
-    Route::get('/', ChildProgressDashboard::class)->name('dashboard');
-});
+Route::prefix('admin')
+    ->middleware(['auth', 'role:admin'])
+    ->name('admin.')
+    ->group(function (): void {
+        Route::get('/', SystemOverview::class)->name('dashboard');
+        Route::get('/kelas', ClassroomDirectory::class)->name('classrooms');
+        Route::get('/skill-map', SkillMapDirectory::class)->name('skill-map');
+    });
+
+Route::prefix('orang-tua')
+    ->middleware(['auth', 'role:parent'])
+    ->name('parent.')
+    ->group(function (): void {
+        Route::get('/', ChildProgressDashboard::class)->name('dashboard');
+    });

@@ -19,10 +19,10 @@ class SystemOverview extends Component
     public function render(): View
     {
         $roleCounts = [
-            'admin' => User::query()->where('role', UserRole::Admin->value)->count(),
-            'tutor' => User::query()->where('role', UserRole::Tutor->value)->count(),
-            'student' => User::query()->where('role', UserRole::Student->value)->count(),
-            'parent' => User::query()->where('role', UserRole::Parent->value)->count(),
+            'admin' => User::role(UserRole::Admin->value)->count(),
+            'tutor' => User::role(UserRole::Tutor->value)->count(),
+            'student' => User::role(UserRole::Student->value)->count(),
+            'parent' => User::role(UserRole::Parent->value)->count(),
         ];
 
         $questionSources = Question::query()

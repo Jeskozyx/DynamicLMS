@@ -5,11 +5,8 @@
 
 @php
     $activeUser = auth()->user();
-    $role = $activeUser?->role ?? \App\Enums\UserRole::Student;
+    $role = $activeUser?->primaryRole() ?? \App\Enums\UserRole::Student;
     $navGroups = \App\Support\NavigationMenu::forRole($role);
-    $devContext = app(\App\Services\DevContext\ActiveUserContext::class);
-    $devSwitcherEnabled = $devContext->isEnabled();
-    $switchableUsers = $devSwitcherEnabled ? $devContext->switchableUsers() : collect();
     $initials = collect(explode(' ', trim($activeUser?->name ?? 'KE')))
         ->filter()
         ->take(2)
@@ -112,7 +109,7 @@
                         {{ $initials }}
                     </span>
                     <div class="min-w-0 flex-1" x-show="!sidebarCollapsed">
-                        <p class="truncate text-xs font-bold text-brand-navy">{{ $activeUser?->name ?? 'Pengguna Lokal' }}</p>
+                        <p class="truncate text-xs font-bold text-brand-navy">{{ $activeUser?->name ?? 'Pengguna' }}</p>
                         <p class="truncate text-xs text-muted-foreground">{{ $role->label() }}</p>
                     </div>
                 </div>
@@ -148,37 +145,21 @@
                         </div>
                     </div>
 
-                    @if ($devSwitcherEnabled && $switchableUsers->isNotEmpty())
-                        <form
-                            method="POST"
-                            action="{{ route('dev.switch-user') }}"
-                            class="flex items-center gap-2"
-                            aria-label="Pengalih peran simulasi lokal"
-                        >
-                            @csrf
-                            <label for="dev-role-select" class="text-xs font-bold text-muted-foreground">
-                                Peran:
-                            </label>
-                            <select
-                                id="dev-role-select"
-                                name="user_id"
-                                onchange="this.form.submit()"
-                                class="field-input-lms max-w-[14rem] py-1.5 text-xs font-semibold sm:max-w-xs sm:text-sm"
-                            >
-                                @foreach ($switchableUsers as $candidate)
-                                    <option
-                                        value="{{ $candidate->id }}"
-                                        @selected($activeUser && $activeUser->id === $candidate->id)
-                                    >
-                                        [{{ $candidate->role->label() }}] {{ $candidate->name }}
-                                    </option>
-                                @endforeach
-                            </select>
-                            <noscript>
-                                <x-lms.button type="submit" size="sm" variant="surface">Ganti</x-lms.button>
-                            </noscript>
-                        </form>
-                    @endif
+                    @auth
+                        <div class="flex items-center gap-2.5">
+                            <div class="hidden text-right sm:block">
+                                <p class="text-xs font-bold text-brand-navy">{{ $activeUser->name }}</p>
+                                <p class="text-xs text-muted-foreground">{{ $activeUser->email }}</p>
+                            </div>
+                            <form method="POST" action="{{ route('logout') }}">
+                                @csrf
+                                <x-lms.button type="submit" variant="surface" size="sm">
+                                    <x-lms.icon name="log-out" class="size-4" />
+                                    <span>Keluar</span>
+                                </x-lms.button>
+                            </form>
+                        </div>
+                    @endauth
                 </div>
             </header>
 
@@ -193,7 +174,7 @@
             <footer class="border-t border-border bg-white/70 px-4 py-3 text-xs text-muted-foreground sm:px-6 lg:px-8 {{ $isStudent ? 'mb-16 sm:mb-0' : '' }}">
                 <div class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-2">
                     <p>Dynamic LMS Konstanta Education &middot; Kelas Exclusive Learning Class (ELC)</p>
-                    <p>Gelombang 2 (Mesin Adaptif, Rapor, &amp; Analitik) &middot; Mode Simulasi Lokal</p>
+                    <p>Autentikasi 4 Peran (Fortify + Spatie RBAC)</p>
                 </div>
             </footer>
         </div>
@@ -252,9 +233,18 @@
                 @endforeach
             </nav>
 
-            <div class="border-t border-border p-4">
-                <p class="text-xs font-bold text-brand-navy">{{ $activeUser?->name ?? 'Pengguna Lokal' }}</p>
-                <p class="text-xs text-muted-foreground">{{ $activeUser?->email }}</p>
+            <div class="space-y-3 border-t border-border p-4">
+                <div>
+                    <p class="text-xs font-bold text-brand-navy">{{ $activeUser?->name ?? 'Pengguna' }}</p>
+                    <p class="text-xs text-muted-foreground">{{ $activeUser?->email }}</p>
+                </div>
+                <form method="POST" action="{{ route('logout') }}">
+                    @csrf
+                    <x-lms.button type="submit" variant="surface" size="sm" class="w-full">
+                        <x-lms.icon name="log-out" class="size-4" />
+                        <span>Keluar Akun</span>
+                    </x-lms.button>
+                </form>
             </div>
         </div>
     </dialog>

@@ -3,7 +3,6 @@
 namespace Tests\Feature;
 
 use App\Enums\RemedialStatus;
-use App\Enums\UserRole;
 use App\Livewire\Parent\ChildProgressDashboard;
 use App\Livewire\Student\AdaptivePracticePlayer;
 use App\Livewire\Student\ItemAnalysisReport;
@@ -27,13 +26,12 @@ class GelombangDuaFlowTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
-        config()->set('lms.dev_role_switcher.enabled', true);
         $this->seed(LmsCoreSeeder::class);
     }
 
     public function test_adaptive_practice_player_records_attempt_and_shows_transition_feedback(): void
     {
-        $student = User::query()->where('student_code', 'ELC12-001')->firstOrFail();
+        $student = User::query()->where('email', 'siswa1@konstanta.test')->firstOrFail();
         $skill = Skill::query()->where('code', 'MAT-STAT-01')->firstOrFail();
 
         $this->actingAs($student)
@@ -51,7 +49,6 @@ class GelombangDuaFlowTest extends TestCase
         $question = Question::query()->with('options')->findOrFail($questionId);
         $correctLabel = $question->options->firstWhere('is_correct', true)?->label ?? 'A';
 
-        // Submitting without an answer must fail validation.
         $component->call('submitAnswer', 10)->assertHasErrors(['answer']);
 
         $component
@@ -67,7 +64,7 @@ class GelombangDuaFlowTest extends TestCase
 
     public function test_item_analysis_report_filters_wrong_answers_and_toggles_explanation(): void
     {
-        $student = User::query()->where('student_code', 'ELC12-001')->firstOrFail();
+        $student = User::query()->where('email', 'siswa2@konstanta.test')->firstOrFail();
         $session = PracticeSession::query()
             ->where('student_id', $student->id)
             ->with('attempts')
@@ -92,7 +89,7 @@ class GelombangDuaFlowTest extends TestCase
 
     public function test_tutor_class_dashboard_and_remedial_material_adjustment_work(): void
     {
-        $tutor = User::query()->where('role', UserRole::Tutor->value)->firstOrFail();
+        $tutor = User::query()->where('email', 'tutor@konstanta.test')->firstOrFail();
 
         $this->actingAs($tutor)
             ->get(route('tutor.classes'))
@@ -102,9 +99,9 @@ class GelombangDuaFlowTest extends TestCase
         Livewire::actingAs($tutor)
             ->test(ClassDashboard::class)
             ->set('onlyNeedsAttention', true)
-            ->assertSee('Nadia Kusuma')
-            ->set('search', 'ELC12-001')
-            ->assertSee('Nadia Kusuma')
+            ->assertSee('Bima Mahendra')
+            ->set('search', 'ELC12-002')
+            ->assertSee('Bima Mahendra')
             ->call('resetFilters');
 
         $pending = RemedialRecommendation::query()
@@ -127,11 +124,12 @@ class GelombangDuaFlowTest extends TestCase
 
     public function test_parent_dashboard_renders_svg_trend_chart_and_toggles_accessible_table(): void
     {
-        $parent = User::query()->where('email', 'ratna.ortu@konstanta.local')->firstOrFail();
+        $parent = User::query()->where('email', 'ortu@konstanta.test')->firstOrFail();
 
         $this->actingAs($parent)
             ->get(route('parent.dashboard'))
             ->assertOk()
+            ->assertSee('Bima Mahendra')
             ->assertSee('Bagaimana perkembangan akurasi latihan anak pada sesi terakhir?')
             ->assertSee('<svg', false);
 

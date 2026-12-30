@@ -3,9 +3,12 @@
 namespace App\Livewire\Tutor;
 
 use App\Enums\MasteryStatus;
+use App\Enums\UserRole;
 use App\Models\Classroom;
 use App\Models\Skill;
+use App\Models\User;
 use Illuminate\Contracts\View\View;
+use Illuminate\Support\Facades\Gate;
 use Livewire\Attributes\Title;
 use Livewire\Component;
 
@@ -20,7 +23,10 @@ class ClassDashboard extends Component
 
     public function selectClassroom(int $classroomId): void
     {
-        $this->selectedClassroomId = $classroomId;
+        $classroom = Classroom::query()->findOrFail($classroomId);
+        Gate::authorize('view', $classroom);
+
+        $this->selectedClassroomId = $classroom->id;
         $this->search = '';
         $this->onlyNeedsAttention = false;
     }
@@ -33,11 +39,22 @@ class ClassDashboard extends Component
 
     public function render(): View
     {
-        $classrooms = Classroom::query()
+        /** @var User|null $user */
+        $user = auth()->user();
+        abort_if($user === null, 403);
+
+        $classroomsQuery = Classroom::query()
             ->withCount('students')
             ->orderByDesc('level')
-            ->orderBy('name')
-            ->get();
+            ->orderBy('name');
+
+        if (! $user->hasRole(UserRole::Admin->value)) {
+            $classroomsQuery->whereHas('tutors', static function ($query) use ($user): void {
+                $query->where('users.id', $user->id);
+            });
+        }
+
+        $classrooms = $classroomsQuery->get();
 
         $activeClassroom = $this->selectedClassroomId
             ? $classrooms->firstWhere('id', $this->selectedClassroomId)

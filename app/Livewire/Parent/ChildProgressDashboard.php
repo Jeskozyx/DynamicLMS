@@ -20,6 +20,12 @@ class ChildProgressDashboard extends Component
 
     public function selectChild(int $childId): void
     {
+        $parent = auth()->user();
+        abort_if($parent === null, 403);
+
+        $allowed = $parent->children()->where('users.id', $childId)->exists();
+        abort_unless($allowed, 403);
+
         $this->selectedChildId = $childId;
     }
 
