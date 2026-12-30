@@ -186,37 +186,8 @@
             </p>
         </div>
 
-        {{-- 2-Column 7-Subtest Attribute Chips (synced with radar hover panel) --}}
-        <div class="grid grid-cols-2 gap-x-3 gap-y-2 text-xs">
-            @foreach ($profile['axes'] as $axisIndex => $axis)
-                @php
-                    $d = (int) $axis['delta'];
-                    $chipScoreText = $axis['score'] !== null ? $axis['score'] : 'belum diuji';
-                @endphp
-                <button
-                    type="button"
-                    @pointerenter="if (!showTable) showTip({{ $axisIndex }}, 'chip')"
-                    @pointerleave="scheduleHide()"
-                    @focus="if (!showTable) showTip({{ $axisIndex }}, 'chip')"
-                    @blur="scheduleHide()"
-                    @click="if (showTable) { showTable = false; } togglePin({{ $axisIndex }}, 'chip')"
-                    aria-label="Lihat rincian nilai {{ $axis['name'] }}: {{ $chipScoreText }}"
-                    :aria-expanded="(activeIndex === {{ $axisIndex }}).toString()"
-                    :class="activeIndex === {{ $axisIndex }} ? 'bg-white/25 ring-2 ring-lms-secondary' : 'bg-white/10 hover:bg-white/20'"
-                    class="flex min-h-11 items-center justify-between gap-1 rounded-lg px-2.5 py-1.5 text-left transition-all duration-200 ease-out"
-                >
-                    <span class="font-mono font-bold text-white/95">{{ $axis['code'] }}</span>
-                    <span class="font-black tabular-nums text-white">
-                        {{ $axis['score'] !== null ? $axis['score'] : '-' }}
-                        @if ($axis['score'] !== null && $d !== 0)
-                            <span class="ml-0.5 text-[11px] {{ $d > 0 ? 'text-teal-200' : 'text-pink-200' }}">
-                                {{ $d > 0 ? '+'.$d : $d }}
-                            </span>
-                        @endif
-                    </span>
-                </button>
-            @endforeach
-        </div>
+        {{-- 7-Subtest PES-Style Stat Bars (synced with radar hover panel) --}}
+        <x-lms.profile-stat-bars :profile="$profile" />
     </div>
 
     {{-- Right: 7-Subtest Radar Chart + Dedicated Floating Hover Panel + Table Toggle + Static Focus Box --}}

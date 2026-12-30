@@ -28,9 +28,14 @@
                 <span class="lms-skeleton-bar h-3.5 w-48"></span>
             </div>
 
-            <div class="grid grid-cols-2 gap-x-3 gap-y-2">
+            <div class="divide-y divide-white/10">
                 @for ($i = 0; $i < 7; $i++)
-                    <span class="lms-skeleton-bar h-11 w-full rounded-lg"></span>
+                    <div class="flex min-h-11 items-center gap-3 px-1.5">
+                        <span class="lms-skeleton-bar h-3.5 w-9 shrink-0"></span>
+                        <span class="lms-skeleton-bar h-1.5 flex-1 rounded-full"></span>
+                        <span class="lms-skeleton-bar h-7 w-9 shrink-0 rounded-md"></span>
+                        <span class="lms-skeleton-bar h-3.5 w-7 shrink-0"></span>
+                    </div>
                 @endfor
             </div>
         </div>
