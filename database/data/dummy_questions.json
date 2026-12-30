@@ -1,0 +1,1019 @@
+[
+  {
+    "external_id": "TKA-MAT-001",
+    "source": "dummy_json",
+    "subject_code": "MAT-TKA",
+    "difficulty": "easy",
+    "type": "mcq",
+    "time_limit_seconds": 90,
+    "passage_text": "Data nilai ulangan 20 siswa kelas 12 ELC dicatat dalam tiga interval: kelas 61-70 berfrekuensi 4, kelas 71-80 berfrekuensi 6, dan kelas 81-90 berfrekuensi 10.",
+    "stem": "Berapakah rata-rata (mean) nilai ulangan dari data berkelompok tersebut?",
+    "options": [
+      { "label": "A", "content": "75,5", "is_correct": false },
+      { "label": "B", "content": "77,0", "is_correct": false },
+      { "label": "C", "content": "78,5", "is_correct": true },
+      { "label": "D", "content": "80,0", "is_correct": false },
+      { "label": "E", "content": "81,5", "is_correct": false }
+    ],
+    "explanation": {
+      "key_concept": "Mean data berkelompok dihitung dari jumlah hasil kali frekuensi dan titik tengah dibagi total frekuensi.",
+      "solution_steps": "1. Tentukan titik tengah tiap kelas: 65,5; 75,5; 85,5.\n2. Hitung jumlah fi.xi = 4(65,5) + 6(75,5) + 10(85,5) = 262 + 453 + 855 = 1570.\n3. Bagi dengan total frekuensi n = 20 sehingga mean = 1570 / 20 = 78,5.",
+      "quick_trick": "Gunakan rata-rata sementara 75,5: simpangan = (-10)(4) + 0(6) + (10)(10) = +60, lalu 75,5 + 60/20 = 78,5."
+    },
+    "skill_codes": ["MAT-STAT-01"]
+  },
+  {
+    "external_id": "TKA-MAT-002",
+    "source": "dummy_json",
+    "subject_code": "MAT-TKA",
+    "difficulty": "easy",
+    "type": "mcq",
+    "time_limit_seconds": 90,
+    "passage_text": "Sebanyak 20 nilai kuis siswa terdistribusi pada kelas 51-60 (f = 5), kelas 61-70 (f = 8), dan kelas 71-80 (f = 7).",
+    "stem": "Berapakah tepi bawah kelas median dari distribusi frekuensi tersebut?",
+    "options": [
+      { "label": "A", "content": "50,5", "is_correct": false },
+      { "label": "B", "content": "60,5", "is_correct": true },
+      { "label": "C", "content": "61,0", "is_correct": false },
+      { "label": "D", "content": "70,5", "is_correct": false },
+      { "label": "E", "content": "71,0", "is_correct": false }
+    ],
+    "explanation": {
+      "key_concept": "Tepi bawah kelas diperoleh dari batas bawah dikurangi 0,5 pada data bilangan bulat.",
+      "solution_steps": "1. Letak median = n/2 = 20/2 = data ke-10.\n2. Frekuensi kumulatif kelas 51-60 adalah 5 dan sampai kelas 61-70 adalah 13, sehingga kelas median adalah 61-70.\n3. Tepi bawah = 61 - 0,5 = 60,5.",
+      "quick_trick": "Cukup temukan kelas pertama yang frekuensi kumulatifnya mencapai n/2, lalu kurangi batas bawahnya dengan 0,5."
+    },
+    "skill_codes": ["MAT-STAT-01"]
+  },
+  {
+    "external_id": "TKA-MAT-003",
+    "source": "dummy_json",
+    "subject_code": "MAT-TKA",
+    "difficulty": "easy",
+    "type": "mcq",
+    "time_limit_seconds": 90,
+    "passage_text": "Hasil try out matematika siswa tercatat pada empat interval: 51-60 (f = 4), 61-70 (f = 9), 71-80 (f = 12), dan 81-90 (f = 7).",
+    "stem": "Interval manakah yang menjadi kelas modus dari data tersebut?",
+    "options": [
+      { "label": "A", "content": "51-60", "is_correct": false },
+      { "label": "B", "content": "61-70", "is_correct": false },
+      { "label": "C", "content": "61-80", "is_correct": false },
+      { "label": "D", "content": "71-80", "is_correct": true },
+      { "label": "E", "content": "81-90", "is_correct": false }
+    ],
+    "explanation": {
+      "key_concept": "Kelas modus adalah interval kelas yang memiliki frekuensi paling besar.",
+      "solution_steps": "1. Bandingkan frekuensi semua kelas: 4, 9, 12, dan 7.\n2. Frekuensi terbesar adalah 12 yang berada pada interval 71-80.",
+      "quick_trick": "Langsung pindai kolom frekuensi dan pilih baris dengan angka terbesar."
+    },
+    "skill_codes": ["MAT-STAT-02"]
+  },
+  {
+    "external_id": "TKA-MAT-004",
+    "source": "dummy_json",
+    "subject_code": "MAT-TKA",
+    "difficulty": "easy",
+    "type": "mcq",
+    "time_limit_seconds": 90,
+    "passage_text": "Salah satu interval dalam tabel distribusi frekuensi tinggi badan siswa adalah 46-52.",
+    "stem": "Berapakah panjang kelas (interval) dari kelas 46-52 tersebut?",
+    "options": [
+      { "label": "A", "content": "6", "is_correct": false },
+      { "label": "B", "content": "7", "is_correct": true },
+      { "label": "C", "content": "8", "is_correct": false },
+      { "label": "D", "content": "6,5", "is_correct": false },
+      { "label": "E", "content": "7,5", "is_correct": false }
+    ],
+    "explanation": {
+      "key_concept": "Panjang kelas adalah selisih tepi atas dan tepi bawah, atau batas atas dikurangi batas bawah ditambah 1.",
+      "solution_steps": "1. Tepi atas = 52,5 dan tepi bawah = 45,5.\n2. Panjang kelas p = 52,5 - 45,5 = 7.",
+      "quick_trick": "Hitung cepat: 52 - 46 + 1 = 7, jangan lupa menambah 1 untuk batas bawah yang ikut terhitung."
+    },
+    "skill_codes": ["MAT-STAT-01"]
+  },
+  {
+    "external_id": "TKA-MAT-005",
+    "source": "dummy_json",
+    "subject_code": "MAT-TKA",
+    "difficulty": "easy",
+    "type": "true_false_matrix",
+    "time_limit_seconds": 90,
+    "passage_text": "Distribusi nilai latihan mandiri siswa kelas 11 ELC: 41-50 (f = 3), 51-60 (f = 7), 61-70 (f = 10), dan 71-80 (f = 4).",
+    "stem": "Tentukan apakah setiap pernyataan berikut Benar atau Salah berdasarkan tabel tersebut.",
+    "options": [
+      { "label": "1", "content": "Banyak siswa seluruhnya adalah 24 orang.", "is_correct": true },
+      { "label": "2", "content": "Kelas modus berada pada interval 51-60.", "is_correct": false },
+      { "label": "3", "content": "Tepi atas kelas 61-70 adalah 70,5.", "is_correct": true }
+    ],
+    "explanation": {
+      "key_concept": "Total frekuensi adalah jumlah seluruh f, kelas modus berfrekuensi tertinggi, dan tepi atas = batas atas + 0,5.",
+      "solution_steps": "1. Total n = 3 + 7 + 10 + 4 = 24 (Benar).\n2. Frekuensi tertinggi adalah 10 di kelas 61-70, bukan 51-60 (Salah).\n3. Tepi atas 61-70 = 70 + 0,5 = 70,5 (Benar).",
+      "quick_trick": "Cek total frekuensi dulu, lalu periksa batas kelas dengan teliti (+0,5 untuk tepi atas)."
+    },
+    "skill_codes": ["MAT-STAT-02", "MAT-STAT-01"]
+  },
+  {
+    "external_id": "TKA-MAT-006",
+    "source": "dummy_json",
+    "subject_code": "MAT-TKA",
+    "difficulty": "medium",
+    "type": "mcq",
+    "time_limit_seconds": 90,
+    "passage_text": "Nilai ulangan 20 siswa kelas 12 ELC tersebar pada kelas 51-60 (f = 3), 61-70 (f = 5), 71-80 (f = 8), dan 81-90 (f = 4).",
+    "stem": "Berapakah nilai median dari data berkelompok tersebut?",
+    "options": [
+      { "label": "A", "content": "71,5", "is_correct": false },
+      { "label": "B", "content": "72,0", "is_correct": false },
+      { "label": "C", "content": "73,0", "is_correct": true },
+      { "label": "D", "content": "74,5", "is_correct": false },
+      { "label": "E", "content": "75,0", "is_correct": false }
+    ],
+    "explanation": {
+      "key_concept": "Rumus median data berkelompok: Me = Tb + ((n/2 - Fk) / f) x p.",
+      "solution_steps": "1. Letak median = n/2 = 10 sehingga kelas median adalah 71-80 (Tb = 70,5, Fk = 8, f = 8, p = 10).\n2. Me = 70,5 + ((10 - 8) / 8) x 10 = 70,5 + 2,5 = 73,0.",
+      "quick_trick": "Sisa urutan (10 - 8 = 2) dari f = 8 adalah 1/4 panjang kelas, jadi cukup tambah 2,5 ke 70,5."
+    },
+    "skill_codes": ["MAT-STAT-01"]
+  },
+  {
+    "external_id": "TKA-MAT-007",
+    "source": "dummy_json",
+    "subject_code": "MAT-TKA",
+    "difficulty": "medium",
+    "type": "mcq",
+    "time_limit_seconds": 90,
+    "passage_text": "Tabel distribusi nilai kuis: 41-50 (f = 4), 51-60 (f = 6), 61-70 (f = 12), 71-80 (f = 8), dan 81-90 (f = 2).",
+    "stem": "Berapakah nilai modus dari data berkelompok tersebut?",
+    "options": [
+      { "label": "A", "content": "64,5", "is_correct": false },
+      { "label": "B", "content": "65,0", "is_correct": false },
+      { "label": "C", "content": "66,0", "is_correct": false },
+      { "label": "D", "content": "66,5", "is_correct": true },
+      { "label": "E", "content": "67,5", "is_correct": false }
+    ],
+    "explanation": {
+      "key_concept": "Rumus modus data berkelompok: Mo = Tb + (d1 / (d1 + d2)) x p.",
+      "solution_steps": "1. Kelas modus adalah 61-70 dengan Tb = 60,5 dan p = 10.\n2. d1 = 12 - 6 = 6 dan d2 = 12 - 8 = 4.\n3. Mo = 60,5 + (6 / (6 + 4)) x 10 = 60,5 + 6 = 66,5.",
+      "quick_trick": "Karena d1 + d2 = 10 sama dengan p = 10, tambahan ke tepi bawah langsung bernilai d1 = 6."
+    },
+    "skill_codes": ["MAT-STAT-02"]
+  },
+  {
+    "external_id": "TKA-MAT-008",
+    "source": "dummy_json",
+    "subject_code": "MAT-TKA",
+    "difficulty": "medium",
+    "type": "mcq",
+    "time_limit_seconds": 90,
+    "passage_text": "Sebanyak 40 skor tugas siswa terdistribusi pada 41-50 (f = 6), 51-60 (f = 8), 61-70 (f = 14), dan 71-80 (f = 12).",
+    "stem": "Berapakah nilai kuartil bawah (Q1) dari data tersebut?",
+    "options": [
+      { "label": "A", "content": "54,5", "is_correct": false },
+      { "label": "B", "content": "55,5", "is_correct": true },
+      { "label": "C", "content": "56,0", "is_correct": false },
+      { "label": "D", "content": "57,5", "is_correct": false },
+      { "label": "E", "content": "58,5", "is_correct": false }
+    ],
+    "explanation": {
+      "key_concept": "Kuartil bawah Q1 berada pada posisi 1/4 n dengan rumus Q1 = Tb + ((n/4 - Fk) / f) x p.",
+      "solution_steps": "1. Letak Q1 = 1/4 x 40 = 10, sehingga kelas Q1 adalah 51-60 (Tb = 50,5, Fk = 6, f = 8, p = 10).\n2. Q1 = 50,5 + ((10 - 6) / 8) x 10 = 50,5 + 5 = 55,5.",
+      "quick_trick": "Sisa (10 - 6 = 4) tepat setengah dari f = 8, sehingga Q1 tepat berada di tengah kelas (50,5 + 5 = 55,5)."
+    },
+    "skill_codes": ["MAT-STAT-02"]
+  },
+  {
+    "external_id": "TKA-MAT-009",
+    "source": "dummy_json",
+    "subject_code": "MAT-TKA",
+    "difficulty": "medium",
+    "type": "mcq",
+    "time_limit_seconds": 90,
+    "passage_text": "Lama waktu belajar mandiri (menit) 20 siswa tercatat: 10-19 (f = 2), 20-29 (f = 5), 30-39 (f = 8), dan 40-49 (f = 5).",
+    "stem": "Berapakah rata-rata lama waktu belajar mandiri dari data tersebut?",
+    "options": [
+      { "label": "A", "content": "30,5 menit", "is_correct": false },
+      { "label": "B", "content": "31,5 menit", "is_correct": false },
+      { "label": "C", "content": "32,5 menit", "is_correct": true },
+      { "label": "D", "content": "33,5 menit", "is_correct": false },
+      { "label": "E", "content": "34,5 menit", "is_correct": false }
+    ],
+    "explanation": {
+      "key_concept": "Mean data berkelompok dihitung memakai titik tengah tiap kelas interval.",
+      "solution_steps": "1. Titik tengah: 14,5; 24,5; 34,5; 44,5.\n2. Jumlah fi.xi = 2(14,5) + 5(24,5) + 8(34,5) + 5(44,5) = 29 + 122,5 + 276 + 222,5 = 650.\n3. Mean = 650 / 20 = 32,5 menit.",
+      "quick_trick": "Pakai titik acuan 34,5: simpangan = 2(-20) + 5(-10) + 8(0) + 5(10) = -40, lalu 34,5 - 40/20 = 32,5."
+    },
+    "skill_codes": ["MAT-STAT-01"]
+  },
+  {
+    "external_id": "TKA-MAT-010",
+    "source": "dummy_json",
+    "subject_code": "MAT-TKA",
+    "difficulty": "medium",
+    "type": "true_false_matrix",
+    "time_limit_seconds": 90,
+    "passage_text": "Data nilai 25 siswa terbagi dalam empat kelas: 51-55 (f = 4), 56-60 (f = 6), 61-65 (f = 10), dan 66-70 (f = 5).",
+    "stem": "Periksa kebenaran setiap pernyataan berikut mengenai tabel distribusi tersebut.",
+    "options": [
+      { "label": "1", "content": "Panjang setiap kelas interval adalah 5.", "is_correct": true },
+      { "label": "2", "content": "Modus data berkelompok tersebut bernilai tepat 62,5.", "is_correct": false },
+      { "label": "3", "content": "Median data berada pada kelas 61-65.", "is_correct": true }
+    ],
+    "explanation": {
+      "key_concept": "Cek panjang kelas p = batas atas - batas bawah + 1, rumus modus, dan posisi n/2 untuk kelas median.",
+      "solution_steps": "1. p = 55 - 51 + 1 = 5 (Benar).\n2. Kelas modus 61-65, Tb = 60,5, d1 = 4, d2 = 5, sehingga Mo = 60,5 + (4/9) x 5 = 62,72 bukan 62,5 (Salah).\n3. Letak median = 12,5 berada di kelas 61-65 karena Fk sebelumnya 10 dan sampai kelas ini 20 (Benar).",
+      "quick_trick": "Untuk modus 62,5 dengan Tb = 60,5 dan p = 5, butuh d1 / (d1 + d2) = 2/5, padahal 4/9 tidak sama dengan 2/5."
+    },
+    "skill_codes": ["MAT-STAT-01", "MAT-STAT-02"]
+  },
+  {
+    "external_id": "TKA-MAT-011",
+    "source": "dummy_json",
+    "subject_code": "MAT-TKA",
+    "difficulty": "hard",
+    "type": "mcq",
+    "time_limit_seconds": 120,
+    "passage_text": "Tabel distribusi nilai ujian memiliki kelas 51-60 (f = 4), 61-70 (f = k), 71-80 (f = 10), dan 81-90 (f = 6). Diketahui median data berada di kelas 71-80 dengan nilai tepat 73,5.",
+    "stem": "Berapakah nilai frekuensi k pada kelas 61-70?",
+    "options": [
+      { "label": "A", "content": "4", "is_correct": false },
+      { "label": "B", "content": "6", "is_correct": true },
+      { "label": "C", "content": "8", "is_correct": false },
+      { "label": "D", "content": "10", "is_correct": false },
+      { "label": "E", "content": "12", "is_correct": false }
+    ],
+    "explanation": {
+      "key_concept": "Substitusikan total frekuensi n = 20 + k dan Fk = 4 + k ke dalam persamaan median.",
+      "solution_steps": "1. Dari kelas 71-80 diperoleh Tb = 70,5, f = 10, dan p = 10.\n2. 73,5 = 70,5 + (((20 + k)/2 - (4 + k)) / 10) x 10.\n3. 3 = 10 + 0,5k - 4 - k, sehingga 3 = 6 - 0,5k dan k = 6.",
+      "quick_trick": "Karena f = p = 10 saling meniadakan, selisih Me - Tb = 3 langsung sama dengan n/2 - Fk."
+    },
+    "skill_codes": ["MAT-STAT-01"]
+  },
+  {
+    "external_id": "TKA-MAT-012",
+    "source": "dummy_json",
+    "subject_code": "MAT-TKA",
+    "difficulty": "hard",
+    "type": "mcq",
+    "time_limit_seconds": 120,
+    "passage_text": "Suatu data berkelompok memiliki modus 68,5 pada kelas 65-69 dengan panjang kelas 5. Frekuensi kelas modus adalah 16 dan frekuensi kelas tepat sebelumnya adalah 8.",
+    "stem": "Berapakah frekuensi kelas tepat sesudah kelas modus?",
+    "options": [
+      { "label": "A", "content": "10", "is_correct": false },
+      { "label": "B", "content": "11", "is_correct": false },
+      { "label": "C", "content": "12", "is_correct": false },
+      { "label": "D", "content": "14", "is_correct": true },
+      { "label": "E", "content": "15", "is_correct": false }
+    ],
+    "explanation": {
+      "key_concept": "Dari nilai modus yang diketahui, cari d2 terlebih dahulu lalu kurangkan dari frekuensi kelas modus.",
+      "solution_steps": "1. Tb = 64,5, p = 5, dan d1 = 16 - 8 = 8.\n2. 68,5 = 64,5 + (8 / (8 + d2)) x 5 menghasilkan 4 = 40 / (8 + d2).\n3. Diperoleh 8 + d2 = 10, sehingga d2 = 2 dan frekuensi sesudahnya = 16 - 2 = 14.",
+      "quick_trick": "Rasio tambahan (68,5 - 64,5) / 5 = 4/5 = 8/10, langsung terlihat d1 + d2 = 10 sehingga d2 = 2."
+    },
+    "skill_codes": ["MAT-STAT-02"]
+  },
+  {
+    "external_id": "TKA-MAT-013",
+    "source": "dummy_json",
+    "subject_code": "MAT-TKA",
+    "difficulty": "hard",
+    "type": "mcq",
+    "time_limit_seconds": 120,
+    "passage_text": "Hasil evaluasi 40 siswa kelas 12 ELC tersebar pada kelas 41-50 (f = 4), 51-60 (f = 8), 61-70 (f = 12), 71-80 (f = 10), dan 81-90 (f = 6).",
+    "stem": "Berapakah nilai kuartil atas (Q3) dari data berkelompok tersebut?",
+    "options": [
+      { "label": "A", "content": "74,5", "is_correct": false },
+      { "label": "B", "content": "75,5", "is_correct": false },
+      { "label": "C", "content": "76,5", "is_correct": true },
+      { "label": "D", "content": "77,5", "is_correct": false },
+      { "label": "E", "content": "78,5", "is_correct": false }
+    ],
+    "explanation": {
+      "key_concept": "Kuartil atas Q3 terletak pada data ke-(3/4)n dan dihitung memakai tepi bawah kelas Q3.",
+      "solution_steps": "1. Letak Q3 = 3/4 x 40 = 30.\n2. Fk sampai kelas 61-70 = 4 + 8 + 12 = 24, sehingga kelas Q3 adalah 71-80 (Tb = 70,5, f = 10, p = 10).\n3. Q3 = 70,5 + ((30 - 24) / 10) x 10 = 70,5 + 6 = 76,5.",
+      "quick_trick": "Karena f = 10 sama dengan p = 10, cukup jumlahkan tepi bawah 70,5 dengan selisih (30 - 24 = 6)."
+    },
+    "skill_codes": ["MAT-STAT-02", "MAT-STAT-01"]
+  },
+  {
+    "external_id": "TKA-MAT-014",
+    "source": "dummy_json",
+    "subject_code": "MAT-TKA",
+    "difficulty": "hard",
+    "type": "mcq",
+    "time_limit_seconds": 120,
+    "passage_text": "Kelas 12 ELC A berisi 24 siswa dengan rata-rata nilai matematika 75, sedangkan kelas 12 ELC B berisi 16 siswa dengan rata-rata nilai 85.",
+    "stem": "Berapakah rata-rata nilai gabungan dari kedua kelas ELC tersebut?",
+    "options": [
+      { "label": "A", "content": "79,0", "is_correct": true },
+      { "label": "B", "content": "79,5", "is_correct": false },
+      { "label": "C", "content": "80,0", "is_correct": false },
+      { "label": "D", "content": "80,5", "is_correct": false },
+      { "label": "E", "content": "81,0", "is_correct": false }
+    ],
+    "explanation": {
+      "key_concept": "Rata-rata gabungan adalah jumlah nilai total kedua kelompok dibagi total banyak siswa.",
+      "solution_steps": "1. Total nilai 12 ELC A = 24 x 75 = 1800 dan total nilai 12 ELC B = 16 x 85 = 1360.\n2. Total siswa = 24 + 16 = 40.\n3. Mean gabungan = (1800 + 1360) / 40 = 3160 / 40 = 79,0.",
+      "quick_trick": "Rasio banyak siswa 24 : 16 = 3 : 2, sehingga mean gabungan = 75 + (2/5)(85 - 75) = 79,0."
+    },
+    "skill_codes": ["MAT-STAT-01"]
+  },
+  {
+    "external_id": "TKA-MAT-015",
+    "source": "dummy_json",
+    "subject_code": "MAT-TKA",
+    "difficulty": "hard",
+    "type": "true_false_matrix",
+    "time_limit_seconds": 120,
+    "passage_text": "Setiap nilai ulangan pada suatu kelas 12 ELC dinaikkan sebesar 5 poin tanpa mengubah banyak siswa.",
+    "stem": "Tentukan kebenaran setiap pernyataan berikut mengenai perubahan ukuran statistik data tersebut.",
+    "options": [
+      { "label": "1", "content": "Nilai rata-rata (mean) ikut bertambah 5 poin.", "is_correct": true },
+      { "label": "2", "content": "Jangkauan antar kuartil (Q3 - Q1) ikut bertambah 5 poin.", "is_correct": false },
+      { "label": "3", "content": "Nilai median ikut bertambah 5 poin.", "is_correct": true }
+    ],
+    "explanation": {
+      "key_concept": "Penambahan konstanta mengubah ukuran pemusatan (mean, median, modus, kuartil), tetapi tidak mengubah ukuran penyebaran.",
+      "solution_steps": "1. Mean baru = mean lama + 5 (Benar).\n2. Q3 dan Q1 sama-sama naik 5 sehingga selisih Q3 - Q1 tetap (Salah).\n3. Median baru = median lama + 5 (Benar).",
+      "quick_trick": "Ingat aturan transformasi: tambah/kurang hanya menggeser pusat, tidak mengubah sebaran."
+    },
+    "skill_codes": ["MAT-STAT-02", "MAT-STAT-01"]
+  },
+  {
+    "external_id": "TKA-MAT-016",
+    "source": "dummy_json",
+    "subject_code": "MAT-TKA",
+    "difficulty": "easy",
+    "type": "mcq",
+    "time_limit_seconds": 90,
+    "passage_text": "Sebuah kotak berbentuk kubus memiliki panjang rusuk 6 cm.",
+    "stem": "Berapakah luas permukaan kubus tersebut?",
+    "options": [
+      { "label": "A", "content": "144 cm²", "is_correct": false },
+      { "label": "B", "content": "180 cm²", "is_correct": false },
+      { "label": "C", "content": "216 cm²", "is_correct": true },
+      { "label": "D", "content": "240 cm²", "is_correct": false },
+      { "label": "E", "content": "256 cm²", "is_correct": false }
+    ],
+    "explanation": {
+      "key_concept": "Kubus memiliki 6 sisi persegi kongruen sehingga luas permukaan L = 6s².",
+      "solution_steps": "1. Hitung luas satu sisi = 6 x 6 = 36 cm².\n2. Luas permukaan = 6 x 36 = 216 cm².",
+      "quick_trick": "Untuk rusuk 6 cm, angka luas permukaan dan volume sama-sama 216 (berbeda satuan)."
+    },
+    "skill_codes": ["MAT-BRSD-01"]
+  },
+  {
+    "external_id": "TKA-MAT-017",
+    "source": "dummy_json",
+    "subject_code": "MAT-TKA",
+    "difficulty": "easy",
+    "type": "mcq",
+    "time_limit_seconds": 90,
+    "passage_text": "Sebuah wadah berbentuk balok memiliki panjang 8 cm, lebar 5 cm, dan tinggi 4 cm.",
+    "stem": "Berapakah volume balok tersebut?",
+    "options": [
+      { "label": "A", "content": "120 cm³", "is_correct": false },
+      { "label": "B", "content": "160 cm³", "is_correct": true },
+      { "label": "C", "content": "184 cm³", "is_correct": false },
+      { "label": "D", "content": "200 cm³", "is_correct": false },
+      { "label": "E", "content": "240 cm³", "is_correct": false }
+    ],
+    "explanation": {
+      "key_concept": "Volume balok diperoleh dari hasil kali panjang, lebar, dan tinggi (V = p x l x t).",
+      "solution_steps": "1. Substitusikan p = 8, l = 5, dan t = 4.\n2. V = 8 x 5 x 4 = 160 cm³.",
+      "quick_trick": "Kalikan 5 x 4 = 20 terlebih dahulu, lalu 20 x 8 = 160."
+    },
+    "skill_codes": ["MAT-BRSD-01"]
+  },
+  {
+    "external_id": "TKA-MAT-018",
+    "source": "dummy_json",
+    "subject_code": "MAT-TKA",
+    "difficulty": "easy",
+    "type": "mcq",
+    "time_limit_seconds": 90,
+    "passage_text": "Sebuah prisma tegak memiliki alas segitiga siku-siku dengan panjang sisi 6 cm, 8 cm, dan 10 cm. Tinggi prisma adalah 10 cm.",
+    "stem": "Berapakah volume prisma segitiga tersebut?",
+    "options": [
+      { "label": "A", "content": "180 cm³", "is_correct": false },
+      { "label": "B", "content": "200 cm³", "is_correct": false },
+      { "label": "C", "content": "220 cm³", "is_correct": false },
+      { "label": "D", "content": "240 cm³", "is_correct": true },
+      { "label": "E", "content": "480 cm³", "is_correct": false }
+    ],
+    "explanation": {
+      "key_concept": "Volume prisma adalah luas alas dikalikan tinggi prisma.",
+      "solution_steps": "1. Luas alas segitiga siku-siku = 1/2 x 6 x 8 = 24 cm².\n2. Volume = 24 x 10 = 240 cm³.",
+      "quick_trick": "Sisi terpanjang 10 cm adalah hipotenusa; pakai dua sisi penyiku (6 dan 8) untuk luas alas."
+    },
+    "skill_codes": ["MAT-BRSD-01"]
+  },
+  {
+    "external_id": "TKA-MAT-019",
+    "source": "dummy_json",
+    "subject_code": "MAT-TKA",
+    "difficulty": "easy",
+    "type": "mcq",
+    "time_limit_seconds": 90,
+    "passage_text": "Diketahui kubus ABCD.EFGH memiliki panjang rusuk 8 cm.",
+    "stem": "Berapakah panjang diagonal sisi AC pada kubus tersebut?",
+    "options": [
+      { "label": "A", "content": "8√2 cm", "is_correct": true },
+      { "label": "B", "content": "8√3 cm", "is_correct": false },
+      { "label": "C", "content": "12 cm", "is_correct": false },
+      { "label": "D", "content": "16 cm", "is_correct": false },
+      { "label": "E", "content": "4√2 cm", "is_correct": false }
+    ],
+    "explanation": {
+      "key_concept": "Diagonal sisi kubus dengan rusuk s memiliki panjang s√2.",
+      "solution_steps": "1. Pada segitiga siku-siku ABC, AC = √(AB² + BC²) = √(8² + 8²).\n2. AC = √128 = 8√2 cm.",
+      "quick_trick": "Hafalkan cepat: diagonal sisi kubus = s√2, sedangkan diagonal ruang = s√3."
+    },
+    "skill_codes": ["MAT-BRSD-02"]
+  },
+  {
+    "external_id": "TKA-MAT-020",
+    "source": "dummy_json",
+    "subject_code": "MAT-TKA",
+    "difficulty": "easy",
+    "type": "true_false_matrix",
+    "time_limit_seconds": 90,
+    "passage_text": "Sebuah limas persegi beraturan memiliki panjang rusuk alas 6 cm dan tinggi limas 4 cm.",
+    "stem": "Tentukan apakah setiap pernyataan berikut Benar atau Salah.",
+    "options": [
+      { "label": "1", "content": "Luas alas limas tersebut adalah 36 cm².", "is_correct": true },
+      { "label": "2", "content": "Volume limas tersebut adalah 48 cm³.", "is_correct": true },
+      { "label": "3", "content": "Tinggi sisi tegak segitiga limas adalah 4 cm.", "is_correct": false }
+    ],
+    "explanation": {
+      "key_concept": "Volume limas = 1/3 x luas alas x tinggi limas, sedangkan tinggi sisi tegak dihitung memakai teorema Pythagoras.",
+      "solution_steps": "1. Luas alas = 6 x 6 = 36 cm² (Benar).\n2. Volume = 1/3 x 36 x 4 = 48 cm³ (Benar).\n3. Setengah rusuk alas = 3 cm, sehingga tinggi sisi tegak = √(3² + 4²) = 5 cm, bukan 4 cm (Salah).",
+      "quick_trick": "Tinggi sisi tegak selalu lebih panjang dari tinggi limas (tripel Pythagoras 3-4-5)."
+    },
+    "skill_codes": ["MAT-BRSD-01"]
+  },
+  {
+    "external_id": "TKA-MAT-021",
+    "source": "dummy_json",
+    "subject_code": "MAT-TKA",
+    "difficulty": "medium",
+    "type": "mcq",
+    "time_limit_seconds": 90,
+    "passage_text": "Sebuah prisma segitiga tegak memiliki keliling alas 24 cm, luas alas 24 cm², dan tinggi prisma 10 cm.",
+    "stem": "Berapakah luas permukaan seluruh prisma tersebut?",
+    "options": [
+      { "label": "A", "content": "240 cm²", "is_correct": false },
+      { "label": "B", "content": "264 cm²", "is_correct": false },
+      { "label": "C", "content": "288 cm²", "is_correct": true },
+      { "label": "D", "content": "300 cm²", "is_correct": false },
+      { "label": "E", "content": "312 cm²", "is_correct": false }
+    ],
+    "explanation": {
+      "key_concept": "Luas permukaan prisma = 2 x luas alas + keliling alas x tinggi prisma.",
+      "solution_steps": "1. Luas dua alas = 2 x 24 = 48 cm².\n2. Luas selimut = 24 x 10 = 240 cm².\n3. Luas permukaan total = 48 + 240 = 288 cm².",
+      "quick_trick": "Pastikan alas dan tutup sama-sama dihitung (dikalikan 2), jangan hanya menambah 1 alas."
+    },
+    "skill_codes": ["MAT-BRSD-01"]
+  },
+  {
+    "external_id": "TKA-MAT-022",
+    "source": "dummy_json",
+    "subject_code": "MAT-TKA",
+    "difficulty": "medium",
+    "type": "mcq",
+    "time_limit_seconds": 90,
+    "passage_text": "Limas persegi beraturan T.ABCD memiliki panjang rusuk alas 10 cm dan tinggi limas 12 cm.",
+    "stem": "Berapakah luas permukaan limas tersebut?",
+    "options": [
+      { "label": "A", "content": "260 cm²", "is_correct": false },
+      { "label": "B", "content": "320 cm²", "is_correct": false },
+      { "label": "C", "content": "340 cm²", "is_correct": false },
+      { "label": "D", "content": "360 cm²", "is_correct": true },
+      { "label": "E", "content": "400 cm²", "is_correct": false }
+    ],
+    "explanation": {
+      "key_concept": "Luas permukaan limas persegi = luas alas + 4 x luas segitiga sisi tegak.",
+      "solution_steps": "1. Setengah rusuk alas = 5 cm, tinggi limas = 12 cm, sehingga tinggi sisi tegak = √(5² + 12²) = 13 cm.\n2. Luas 4 sisi tegak = 4 x (1/2 x 10 x 13) = 260 cm².\n3. Luas permukaan = 100 + 260 = 360 cm².",
+      "quick_trick": "Kenali tripel Pythagoras 5-12-13 agar tinggi sisi tegak langsung ditemukan dalam hitungan detik."
+    },
+    "skill_codes": ["MAT-BRSD-01"]
+  },
+  {
+    "external_id": "TKA-MAT-023",
+    "source": "dummy_json",
+    "subject_code": "MAT-TKA",
+    "difficulty": "medium",
+    "type": "mcq",
+    "time_limit_seconds": 90,
+    "passage_text": "Kubus ABCD.EFGH memiliki panjang rusuk 6 cm.",
+    "stem": "Berapakah jarak antara titik sudut A dan titik sudut G?",
+    "options": [
+      { "label": "A", "content": "6√2 cm", "is_correct": false },
+      { "label": "B", "content": "6√3 cm", "is_correct": true },
+      { "label": "C", "content": "9 cm", "is_correct": false },
+      { "label": "D", "content": "12 cm", "is_correct": false },
+      { "label": "E", "content": "3√6 cm", "is_correct": false }
+    ],
+    "explanation": {
+      "key_concept": "Ruas garis AG adalah diagonal ruang kubus dengan panjang s√3.",
+      "solution_steps": "1. Diagonal alas AC = 6√2 cm dan rusuk tegak CG = 6 cm.\n2. AG = √((6√2)² + 6²) = √(72 + 36) = √108 = 6√3 cm.",
+      "quick_trick": "Titik A dan G berseberangan secara ruang sehingga jaraknya langsung s√3 = 6√3 cm."
+    },
+    "skill_codes": ["MAT-BRSD-02"]
+  },
+  {
+    "external_id": "TKA-MAT-024",
+    "source": "dummy_json",
+    "subject_code": "MAT-TKA",
+    "difficulty": "medium",
+    "type": "mcq",
+    "time_limit_seconds": 90,
+    "passage_text": "Balok ABCD.EFGH memiliki ukuran AB = 8 cm, BC = 6 cm, dan CG = 24 cm.",
+    "stem": "Berapakah panjang diagonal ruang AG pada balok tersebut?",
+    "options": [
+      { "label": "A", "content": "20 cm", "is_correct": false },
+      { "label": "B", "content": "22 cm", "is_correct": false },
+      { "label": "C", "content": "24 cm", "is_correct": false },
+      { "label": "D", "content": "25 cm", "is_correct": false },
+      { "label": "E", "content": "26 cm", "is_correct": true }
+    ],
+    "explanation": {
+      "key_concept": "Diagonal ruang balok dihitung dengan d = √(p² + l² + t²).",
+      "solution_steps": "1. Diagonal alas AC = √(8² + 6²) = 10 cm.\n2. AG = √(10² + 24²) = √(100 + 576) = √676 = 26 cm.",
+      "quick_trick": "Gunakan dua tripel Pythagoras berturut-turut: 6-8-10 lalu 10-24-26."
+    },
+    "skill_codes": ["MAT-BRSD-02"]
+  },
+  {
+    "external_id": "TKA-MAT-025",
+    "source": "dummy_json",
+    "subject_code": "MAT-TKA",
+    "difficulty": "medium",
+    "type": "true_false_matrix",
+    "time_limit_seconds": 90,
+    "passage_text": "Sebuah prisma segitiga memiliki alas dengan keliling 24 cm dan tinggi 10 cm.",
+    "stem": "Tentukan apakah setiap pernyataan berikut Benar atau Salah.",
+    "options": [
+      { "label": "1", "content": "Luas selimut prisma sebesar 240 cm².", "is_correct": true },
+      { "label": "2", "content": "Jika seluruh ukuran panjang diperbesar 2 kali, luas permukaan menjadi 2 kali semula.", "is_correct": false },
+      { "label": "3", "content": "Jika seluruh ukuran panjang diperbesar 2 kali, volume menjadi 8 kali semula.", "is_correct": true }
+    ],
+    "explanation": {
+      "key_concept": "Luas selimut = keliling alas x tinggi; perbesaran skala k mengubah luas menjadi k² dan volume menjadi k³.",
+      "solution_steps": "1. Luas selimut = 24 x 10 = 240 cm² (Benar).\n2. Rasio luas = 2² = 4 kali, bukan 2 kali (Salah).\n3. Rasio volume = 2³ = 8 kali (Benar).",
+      "quick_trick": "Ingat hukum skala bangun ruang: panjang k -> luas k² -> volume k³."
+    },
+    "skill_codes": ["MAT-BRSD-01", "MAT-BRSD-02"]
+  },
+  {
+    "external_id": "TKA-MAT-026",
+    "source": "dummy_json",
+    "subject_code": "MAT-TKA",
+    "difficulty": "hard",
+    "type": "mcq",
+    "time_limit_seconds": 120,
+    "passage_text": "Kubus ABCD.EFGH memiliki panjang rusuk 6 cm.",
+    "stem": "Berapakah jarak titik C ke garis diagonal sisi FH?",
+    "options": [
+      { "label": "A", "content": "3√2 cm", "is_correct": false },
+      { "label": "B", "content": "3√6 cm", "is_correct": true },
+      { "label": "C", "content": "6√2 cm", "is_correct": false },
+      { "label": "D", "content": "6√3 cm", "is_correct": false },
+      { "label": "E", "content": "4√6 cm", "is_correct": false }
+    ],
+    "explanation": {
+      "key_concept": "Segitiga CFH adalah segitiga sama sisi karena CF, CH, dan FH semuanya diagonal sisi kubus.",
+      "solution_steps": "1. Panjang tiap sisi segitiga CFH adalah 6√2 cm.\n2. Jarak C ke FH adalah tinggi segitiga sama sisi = (1/2) x sisi x √3 = (1/2) x 6√2 x √3 = 3√6 cm.",
+      "quick_trick": "Jarak titik sudut kubus ke diagonal sisi di hadapannya selalu (1/2)s√6."
+    },
+    "skill_codes": ["MAT-BRSD-02"]
+  },
+  {
+    "external_id": "TKA-MAT-027",
+    "source": "dummy_json",
+    "subject_code": "MAT-TKA",
+    "difficulty": "hard",
+    "type": "mcq",
+    "time_limit_seconds": 120,
+    "passage_text": "Diketahui kubus ABCD.EFGH dengan panjang rusuk 9 cm.",
+    "stem": "Berapakah jarak titik C ke bidang BDG?",
+    "options": [
+      { "label": "A", "content": "3√3 cm", "is_correct": true },
+      { "label": "B", "content": "4,5√3 cm", "is_correct": false },
+      { "label": "C", "content": "6√3 cm", "is_correct": false },
+      { "label": "D", "content": "3√6 cm", "is_correct": false },
+      { "label": "E", "content": "9√3 cm", "is_correct": false }
+    ],
+    "explanation": {
+      "key_concept": "Bidang BDG memotong tegak lurus diagonal ruang EC pada jarak 1/3 dari titik C.",
+      "solution_steps": "1. Panjang diagonal ruang EC = 9√3 cm.\n2. Jarak titik C ke bidang BDG = (1/3) x EC = (1/3) x 9√3 = 3√3 cm.",
+      "quick_trick": "Gunakan proporsi ruang kubus: jarak sudut dekat ke bidang BDG adalah (1/3)s√3, sedangkan sudut jauh (E) adalah (2/3)s√3."
+    },
+    "skill_codes": ["MAT-BRSD-02"]
+  },
+  {
+    "external_id": "TKA-MAT-028",
+    "source": "dummy_json",
+    "subject_code": "MAT-TKA",
+    "difficulty": "hard",
+    "type": "mcq",
+    "time_limit_seconds": 120,
+    "passage_text": "Kubus ABCD.EFGH memiliki panjang rusuk 8 cm. Titik P terletak tepat di tengah rusuk tegak CG.",
+    "stem": "Berapakah jarak titik A ke titik P?",
+    "options": [
+      { "label": "A", "content": "10 cm", "is_correct": false },
+      { "label": "B", "content": "8√3 cm", "is_correct": false },
+      { "label": "C", "content": "12 cm", "is_correct": true },
+      { "label": "D", "content": "10√2 cm", "is_correct": false },
+      { "label": "E", "content": "14 cm", "is_correct": false }
+    ],
+    "explanation": {
+      "key_concept": "Segitiga ACP siku-siku di C dengan alas diagonal AC dan tinggi CP = 1/2 rusuk.",
+      "solution_steps": "1. AC = 8√2 cm dan CP = 4 cm.\n2. AP = √((8√2)² + 4²) = √(128 + 16) = √144 = 12 cm.",
+      "quick_trick": "Jarak sudut kubus ke titik tengah rusuk seberang vertikal selalu (3/2)s = (3/2) x 8 = 12 cm."
+    },
+    "skill_codes": ["MAT-BRSD-02"]
+  },
+  {
+    "external_id": "TKA-MAT-029",
+    "source": "dummy_json",
+    "subject_code": "MAT-TKA",
+    "difficulty": "hard",
+    "type": "mcq",
+    "time_limit_seconds": 120,
+    "passage_text": "Limas persegi beraturan T.ABCD memiliki panjang rusuk alas 12 cm dan panjang setiap rusuk tegak 10 cm.",
+    "stem": "Berapakah volume limas tersebut?",
+    "options": [
+      { "label": "A", "content": "48√7 cm³", "is_correct": false },
+      { "label": "B", "content": "64√7 cm³", "is_correct": false },
+      { "label": "C", "content": "72√7 cm³", "is_correct": false },
+      { "label": "D", "content": "96√7 cm³", "is_correct": true },
+      { "label": "E", "content": "144√7 cm³", "is_correct": false }
+    ],
+    "explanation": {
+      "key_concept": "Tinggi limas dihitung dari segitiga siku-siku yang dibentuk rusuk tegak dan setengah diagonal alas.",
+      "solution_steps": "1. Diagonal alas = 12√2 cm sehingga setengah diagonal alas = 6√2 cm.\n2. Tinggi limas t = √(10² - (6√2)²) = √(100 - 72) = √28 = 2√7 cm.\n3. Volume = (1/3) x 144 x 2√7 = 96√7 cm³.",
+      "quick_trick": "Hati-hati membedakan rusuk tegak (pakai setengah diagonal alas) dengan tinggi sisi tegak (pakai setengah rusuk alas)."
+    },
+    "skill_codes": ["MAT-BRSD-01", "MAT-BRSD-02"]
+  },
+  {
+    "external_id": "TKA-MAT-030",
+    "source": "dummy_json",
+    "subject_code": "MAT-TKA",
+    "difficulty": "hard",
+    "type": "true_false_matrix",
+    "time_limit_seconds": 120,
+    "passage_text": "Kubus ABCD.EFGH memiliki panjang rusuk 12 cm.",
+    "stem": "Periksa kebenaran setiap pernyataan berikut mengenai bidang BDG dan AFH pada kubus tersebut.",
+    "options": [
+      { "label": "1", "content": "Jarak titik E ke bidang BDG adalah 8√3 cm.", "is_correct": true },
+      { "label": "2", "content": "Jarak antara bidang sejajar BDG dan AFH adalah 4√3 cm.", "is_correct": true },
+      { "label": "3", "content": "Luas segitiga BDG adalah 36√3 cm².", "is_correct": false }
+    ],
+    "explanation": {
+      "key_concept": "Bidang AFH dan BDG membagi diagonal ruang EC menjadi tiga bagian sama panjang masing-masing (1/3)s√3.",
+      "solution_steps": "1. Jarak E ke BDG = (2/3) x 12√3 = 8√3 cm (Benar).\n2. Jarak AFH ke BDG = (1/3) x 12√3 = 4√3 cm (Benar).\n3. Sisi BDG = 12√2 cm, sehingga luas = (1/4)(12√2)²√3 = 72√3 cm², bukan 36√3 cm² (Salah).",
+      "quick_trick": "Pola diagonal ruang kubus: E --(1/3)-- AFH --(1/3)-- BDG --(1/3)-- C."
+    },
+    "skill_codes": ["MAT-BRSD-02", "MAT-BRSD-01"]
+  },
+  {
+    "external_id": "TKA-MAT-031",
+    "source": "dummy_json",
+    "subject_code": "MAT-TKA",
+    "difficulty": "easy",
+    "type": "mcq",
+    "time_limit_seconds": 90,
+    "passage_text": "Diketahui persamaan linear tiga variabel x + y + z = 12 dengan x = 3 dan y = 4.",
+    "stem": "Berapakah nilai z yang memenuhi persamaan tersebut?",
+    "options": [
+      { "label": "A", "content": "4", "is_correct": false },
+      { "label": "B", "content": "5", "is_correct": true },
+      { "label": "C", "content": "6", "is_correct": false },
+      { "label": "D", "content": "7", "is_correct": false },
+      { "label": "E", "content": "8", "is_correct": false }
+    ],
+    "explanation": {
+      "key_concept": "Substitusi langsung mengganti variabel yang nilainya sudah diketahui ke dalam persamaan.",
+      "solution_steps": "1. Substitusikan x = 3 dan y = 4 ke x + y + z = 12.\n2. 3 + 4 + z = 12 sehingga z = 12 - 7 = 5.",
+      "quick_trick": "Jumlahkan 3 + 4 = 7, lalu cari selisihnya terhadap 12."
+    },
+    "skill_codes": ["MAT-SPLTV-01"]
+  },
+  {
+    "external_id": "TKA-MAT-032",
+    "source": "dummy_json",
+    "subject_code": "MAT-TKA",
+    "difficulty": "easy",
+    "type": "mcq",
+    "time_limit_seconds": 90,
+    "passage_text": "Diberikan sistem persamaan x + y = 7, y + z = 9, dan x + z = 8.",
+    "stem": "Berapakah nilai x + y + z?",
+    "options": [
+      { "label": "A", "content": "10", "is_correct": false },
+      { "label": "B", "content": "11", "is_correct": false },
+      { "label": "C", "content": "12", "is_correct": true },
+      { "label": "D", "content": "14", "is_correct": false },
+      { "label": "E", "content": "24", "is_correct": false }
+    ],
+    "explanation": {
+      "key_concept": "Menjumlahkan ketiga persamaan simetris menghasilkan 2(x + y + z).",
+      "solution_steps": "1. Jumlahkan ruas kiri dan kanan: 2x + 2y + 2z = 7 + 9 + 8 = 24.\n2. Bagi kedua ruas dengan 2 sehingga x + y + z = 12.",
+      "quick_trick": "Tidak perlu mencari x, y, z satu per satu; langsung jumlahkan konstanta lalu bagi 2."
+    },
+    "skill_codes": ["MAT-SPLTV-01"]
+  },
+  {
+    "external_id": "TKA-MAT-033",
+    "source": "dummy_json",
+    "subject_code": "MAT-TKA",
+    "difficulty": "easy",
+    "type": "mcq",
+    "time_limit_seconds": 90,
+    "passage_text": "Diketahui sistem persamaan x + y = 7, y + z = 9, dan x + z = 8.",
+    "stem": "Berapakah nilai variabel z pada sistem tersebut?",
+    "options": [
+      { "label": "A", "content": "2", "is_correct": false },
+      { "label": "B", "content": "3", "is_correct": false },
+      { "label": "C", "content": "4", "is_correct": false },
+      { "label": "D", "content": "5", "is_correct": true },
+      { "label": "E", "content": "6", "is_correct": false }
+    ],
+    "explanation": {
+      "key_concept": "Setelah x + y + z diketahui, nilai z diperoleh dengan mengurangkan persamaan x + y.",
+      "solution_steps": "1. Jumlahkan ketiga persamaan: 2(x + y + z) = 24 sehingga x + y + z = 12.\n2. Substitusikan x + y = 7, maka z = 12 - 7 = 5.",
+      "quick_trick": "z = (x + y + z) - (x + y) = 12 - 7 = 5."
+    },
+    "skill_codes": ["MAT-SPLTV-01"]
+  },
+  {
+    "external_id": "TKA-MAT-034",
+    "source": "dummy_json",
+    "subject_code": "MAT-TKA",
+    "difficulty": "easy",
+    "type": "mcq",
+    "time_limit_seconds": 90,
+    "passage_text": "Di toko alat tulis, harga 1 buku dimisalkan x, harga 1 pulpen dimisalkan y, dan harga 1 penggaris dimisalkan z. Ali membeli 2 buku, 1 pulpen, dan 1 penggaris dengan total bayar Rp17.000.",
+    "stem": "Model persamaan linear yang tepat untuk pembelian Ali adalah...",
+    "options": [
+      { "label": "A", "content": "2x + y + z = 17.000", "is_correct": true },
+      { "label": "B", "content": "x + 2y + z = 17.000", "is_correct": false },
+      { "label": "C", "content": "2x + 2y + z = 17.000", "is_correct": false },
+      { "label": "D", "content": "x + y + 2z = 17.000", "is_correct": false },
+      { "label": "E", "content": "2(x + y + z) = 17.000", "is_correct": false }
+    ],
+    "explanation": {
+      "key_concept": "Koefisien tiap variabel menyatakan banyaknya barang yang dibeli.",
+      "solution_steps": "1. 2 buku ditulis 2x, 1 pulpen ditulis y, dan 1 penggaris ditulis z.\n2. Total harga menjadi 2x + y + z = 17.000.",
+      "quick_trick": "Cocokkan urutan variabel x, y, z dengan jumlah masing-masing barang (2, 1, 1)."
+    },
+    "skill_codes": ["MAT-SPLTV-02"]
+  },
+  {
+    "external_id": "TKA-MAT-035",
+    "source": "dummy_json",
+    "subject_code": "MAT-TKA",
+    "difficulty": "easy",
+    "type": "true_false_matrix",
+    "time_limit_seconds": 90,
+    "passage_text": "Diketahui sistem persamaan sederhana: 2x = 8, x + y = 7, dan y + z = 10.",
+    "stem": "Tentukan apakah setiap pernyataan berikut Benar atau Salah.",
+    "options": [
+      { "label": "1", "content": "Nilai x adalah 4.", "is_correct": true },
+      { "label": "2", "content": "Nilai y adalah 5.", "is_correct": false },
+      { "label": "3", "content": "Nilai x + y + z adalah 14.", "is_correct": true }
+    ],
+    "explanation": {
+      "key_concept": "Substitusi berantai menyelesaikan variabel dari persamaan paling sederhana.",
+      "solution_steps": "1. Dari 2x = 8 didapat x = 4 (Benar).\n2. Dari 4 + y = 7 didapat y = 3, bukan 5 (Salah).\n3. Dari 3 + z = 10 didapat z = 7, sehingga x + y + z = 4 + 3 + 7 = 14 (Benar).",
+      "quick_trick": "Untuk pernyataan (3), cukup jumlahkan x = 4 dengan (y + z = 10) menjadi 14."
+    },
+    "skill_codes": ["MAT-SPLTV-01"]
+  },
+  {
+    "external_id": "TKA-MAT-036",
+    "source": "dummy_json",
+    "subject_code": "MAT-TKA",
+    "difficulty": "medium",
+    "type": "mcq",
+    "time_limit_seconds": 90,
+    "passage_text": "Diberikan SPLTV: x + y + z = 9, 2x + y - z = 3, dan x - y + 2z = 7.",
+    "stem": "Berapakah nilai hasil kali x . y . z?",
+    "options": [
+      { "label": "A", "content": "12", "is_correct": false },
+      { "label": "B", "content": "18", "is_correct": false },
+      { "label": "C", "content": "24", "is_correct": true },
+      { "label": "D", "content": "30", "is_correct": false },
+      { "label": "E", "content": "36", "is_correct": false }
+    ],
+    "explanation": {
+      "key_concept": "Eliminasi satu variabel secara konsisten untuk mereduksi SPLTV menjadi SPLDV.",
+      "solution_steps": "1. Jumlahkan persamaan (1) dan (2): 3x + 2y = 12.\n2. Tambahkan 2 kali persamaan (2) ke persamaan (3): 5x + y = 13.\n3. Dari 5x + y = 13 dan 3x + 2y = 12 diperoleh x = 2, y = 3, dan z = 4.\n4. Nilai x . y . z = 2 x 3 x 4 = 24.",
+      "quick_trick": "Eliminasi z terlebih dahulu karena koefisiennya 1, -1, dan 2 paling mudah dihilangkan."
+    },
+    "skill_codes": ["MAT-SPLTV-01"]
+  },
+  {
+    "external_id": "TKA-MAT-037",
+    "source": "dummy_json",
+    "subject_code": "MAT-TKA",
+    "difficulty": "medium",
+    "type": "mcq",
+    "time_limit_seconds": 90,
+    "passage_text": "Diberikan SPLTV: 2x + y + z = 12, x + 2y + z = 13, dan x + y + 2z = 15.",
+    "stem": "Berapakah nilai z - x?",
+    "options": [
+      { "label": "A", "content": "2", "is_correct": false },
+      { "label": "B", "content": "3", "is_correct": true },
+      { "label": "C", "content": "4", "is_correct": false },
+      { "label": "D", "content": "5", "is_correct": false },
+      { "label": "E", "content": "6", "is_correct": false }
+    ],
+    "explanation": {
+      "key_concept": "Pengurangan langsung antar persamaan dengan koefisien simetris dapat menghasilkan selisih variabel tanpa mencari semua variabel.",
+      "solution_steps": "1. Kurangkan persamaan (1) dari persamaan (3): (x + y + 2z) - (2x + y + z) = 15 - 12.\n2. Diperoleh langsung z - x = 3.",
+      "quick_trick": "Lihat yang ditanya sebelum mengeliminasi penuh: persamaan (3) minus persamaan (1) langsung memberi z - x."
+    },
+    "skill_codes": ["MAT-SPLTV-01"]
+  },
+  {
+    "external_id": "TKA-MAT-038",
+    "source": "dummy_json",
+    "subject_code": "MAT-TKA",
+    "difficulty": "medium",
+    "type": "mcq",
+    "time_limit_seconds": 90,
+    "passage_text": "Koperasi menjual tiga paket alat belajar: Paket A (2 buku, 1 pena, 1 map) seharga Rp21.000; Paket B (1 buku, 2 pena, 1 map) seharga Rp18.000; dan Paket C (1 buku, 1 pena, 2 map) seharga Rp17.000.",
+    "stem": "Berapakah harga total untuk membeli 1 buku, 1 pena, dan 1 map?",
+    "options": [
+      { "label": "A", "content": "Rp11.000", "is_correct": false },
+      { "label": "B", "content": "Rp12.000", "is_correct": false },
+      { "label": "C", "content": "Rp13.000", "is_correct": false },
+      { "label": "D", "content": "Rp14.000", "is_correct": true },
+      { "label": "E", "content": "Rp15.000", "is_correct": false }
+    ],
+    "explanation": {
+      "key_concept": "Menjumlahkan ketiga persamaan paket simetris menghasilkan 4(b + p + m).",
+      "solution_steps": "1. Jumlahkan semua paket: 4b + 4p + 4m = 21.000 + 18.000 + 17.000 = 56.000.\n2. Bagi dengan 4 sehingga b + p + m = Rp14.000.",
+      "quick_trick": "Total ketiga paket dibagi 4 langsung menjawab harga 1 set tanpa perlu mencari harga per item."
+    },
+    "skill_codes": ["MAT-SPLTV-02", "MAT-SPLTV-01"]
+  },
+  {
+    "external_id": "TKA-MAT-039",
+    "source": "dummy_json",
+    "subject_code": "MAT-TKA",
+    "difficulty": "medium",
+    "type": "mcq",
+    "time_limit_seconds": 90,
+    "passage_text": "Jumlah umur Raka, Sinta, dan Tio adalah 50 tahun. Umur Raka 4 tahun lebih tua dari Sinta, sedangkan umur Tio 2 tahun lebih muda dari Sinta.",
+    "stem": "Berapakah umur Raka saat ini?",
+    "options": [
+      { "label": "A", "content": "14 tahun", "is_correct": false },
+      { "label": "B", "content": "16 tahun", "is_correct": false },
+      { "label": "C", "content": "20 tahun", "is_correct": true },
+      { "label": "D", "content": "22 tahun", "is_correct": false },
+      { "label": "E", "content": "24 tahun", "is_correct": false }
+    ],
+    "explanation": {
+      "key_concept": "Nyatakan semua variabel terhadap satu variabel acuan (Sinta) lalu substitusikan ke persamaan jumlah.",
+      "solution_steps": "1. R = S + 4 dan T = S - 2.\n2. (S + 4) + S + (S - 2) = 50 menghasilkan 3S + 2 = 50, sehingga S = 16.\n3. Umur Raka = 16 + 4 = 20 tahun.",
+      "quick_trick": "Gunakan variabel yang disebut paling sering (Sinta) sebagai patokan agar langsung menjadi satu variabel."
+    },
+    "skill_codes": ["MAT-SPLTV-02"]
+  },
+  {
+    "external_id": "TKA-MAT-040",
+    "source": "dummy_json",
+    "subject_code": "MAT-TKA",
+    "difficulty": "medium",
+    "type": "true_false_matrix",
+    "time_limit_seconds": 90,
+    "passage_text": "Diketahui SPLTV: x + y + z = 15, 2x - y + z = 12, dan x + 2y - z = 7.",
+    "stem": "Tentukan kebenaran setiap pernyataan berikut mengenai penyelesaian SPLTV tersebut.",
+    "options": [
+      { "label": "1", "content": "Nilai x adalah 5.", "is_correct": true },
+      { "label": "2", "content": "Nilai y + z adalah 10.", "is_correct": true },
+      { "label": "3", "content": "Nilai 2z - x adalah 9.", "is_correct": false }
+    ],
+    "explanation": {
+      "key_concept": "Eliminasi pasangan variabel berlawanan tanda mempercepat penyelesaian SPLTV.",
+      "solution_steps": "1. Jumlahkan persamaan (1) dan (3): 2x + 3y = 22. Jumlahkan persamaan (2) dan (3): 3x + y = 19.\n2. Eliminasi y memberikan 7x = 35 sehingga x = 5, y = 4, dan z = 6.\n3. Cek pernyataan: x = 5 (Benar), y + z = 10 (Benar), dan 2z - x = 12 - 5 = 7 bukan 9 (Salah).",
+      "quick_trick": "Begitu x = 5 ditemukan, y + z langsung diperoleh dari 15 - 5 = 10."
+    },
+    "skill_codes": ["MAT-SPLTV-01", "MAT-SPLTV-02"]
+  },
+  {
+    "external_id": "TKA-MAT-041",
+    "source": "dummy_json",
+    "subject_code": "MAT-TKA",
+    "difficulty": "hard",
+    "type": "mcq",
+    "time_limit_seconds": 120,
+    "passage_text": "Diketahui sistem persamaan pecahan: 1/x + 1/y = 5/6, 1/y + 1/z = 7/12, dan 1/x + 1/z = 3/4.",
+    "stem": "Berapakah nilai x + y + z?",
+    "options": [
+      { "label": "A", "content": "7", "is_correct": false },
+      { "label": "B", "content": "8", "is_correct": false },
+      { "label": "C", "content": "9", "is_correct": true },
+      { "label": "D", "content": "10", "is_correct": false },
+      { "label": "E", "content": "12", "is_correct": false }
+    ],
+    "explanation": {
+      "key_concept": "Misalkan a = 1/x, b = 1/y, dan c = 1/z agar sistem pecahan berubah menjadi SPLTV linear.",
+      "solution_steps": "1. 2(a + b + c) = 5/6 + 7/12 + 3/4 = (10 + 7 + 9)/12 = 26/12 = 13/6, sehingga a + b + c = 13/12.\n2. Diperoleh c = 13/12 - 10/12 = 1/4 (z = 4), a = 13/12 - 7/12 = 1/2 (x = 2), dan b = 13/12 - 9/12 = 1/3 (y = 3).\n3. Nilai x + y + z = 2 + 3 + 4 = 9.",
+      "quick_trick": "Samakan penyebut semua ruas kanan ke 12 (10/12, 7/12, 9/12) agar pengurangan pecahan berlangsung cepat."
+    },
+    "skill_codes": ["MAT-SPLTV-01"]
+  },
+  {
+    "external_id": "TKA-MAT-042",
+    "source": "dummy_json",
+    "subject_code": "MAT-TKA",
+    "difficulty": "hard",
+    "type": "mcq",
+    "time_limit_seconds": 120,
+    "passage_text": "Tiga staf akademik (A, B, dan C) menyusun modul latihan. Jika A dan B bekerja bersama, modul selesai dalam 6 hari. Jika B dan C bekerja bersama, selesai dalam 12 hari. Jika A dan C bekerja bersama, selesai dalam 8 hari.",
+    "stem": "Berapa hari waktu yang dibutuhkan jika C menyusun modul tersebut sendirian?",
+    "options": [
+      { "label": "A", "content": "16 hari", "is_correct": false },
+      { "label": "B", "content": "24 hari", "is_correct": false },
+      { "label": "C", "content": "36 hari", "is_correct": false },
+      { "label": "D", "content": "48 hari", "is_correct": true },
+      { "label": "E", "content": "60 hari", "is_correct": false }
+    ],
+    "explanation": {
+      "key_concept": "Masalah pekerjaan bersama dimodelkan dengan laju kerja per hari: a + b = 1/6, b + c = 1/12, dan a + c = 1/8.",
+      "solution_steps": "1. Jumlahkan ketiganya: 2(a + b + c) = 1/6 + 1/12 + 1/8 = 9/24 = 3/8, sehingga a + b + c = 3/16.\n2. Laju kerja C = (a + b + c) - (a + b) = 3/16 - 1/6 = (9 - 8)/48 = 1/48.\n3. Waktu C sendirian = 48 hari.",
+      "quick_trick": "Ubah semua hari menjadi pecahan laju per hari (1/t) sebelum dijumlahkan."
+    },
+    "skill_codes": ["MAT-SPLTV-02", "MAT-SPLTV-01"]
+  },
+  {
+    "external_id": "TKA-MAT-043",
+    "source": "dummy_json",
+    "subject_code": "MAT-TKA",
+    "difficulty": "hard",
+    "type": "mcq",
+    "time_limit_seconds": 120,
+    "passage_text": "Suatu bilangan tiga angka memiliki jumlah ketiga angkanya sama dengan 14. Angka puluhan 2 lebih besar dari angka ratusan, sedangkan angka satuan bernilai 2 kali angka ratusan.",
+    "stem": "Berapakah bilangan tiga angka tersebut?",
+    "options": [
+      { "label": "A", "content": "244", "is_correct": false },
+      { "label": "B", "content": "356", "is_correct": true },
+      { "label": "C", "content": "365", "is_correct": false },
+      { "label": "D", "content": "468", "is_correct": false },
+      { "label": "E", "content": "264", "is_correct": false }
+    ],
+    "explanation": {
+      "key_concept": "Misalkan angka ratusan a, puluhan b, dan satuan c, lalu ubah hubungan antar digit ke variabel a.",
+      "solution_steps": "1. b = a + 2 dan c = 2a.\n2. Substitusi ke a + b + c = 14 menghasilkan a + (a + 2) + 2a = 14, sehingga 4a = 12 dan a = 3.\n3. Diperoleh b = 5 dan c = 6, sehingga bilangannya 356.",
+      "quick_trick": "Uji cepat pilihan: hanya 356 yang jumlah digitnya 14 serta memenuhi 5 = 3 + 2 dan 6 = 2 x 3."
+    },
+    "skill_codes": ["MAT-SPLTV-02", "MAT-SPLTV-01"]
+  },
+  {
+    "external_id": "TKA-MAT-044",
+    "source": "dummy_json",
+    "subject_code": "MAT-TKA",
+    "difficulty": "hard",
+    "type": "mcq",
+    "time_limit_seconds": 120,
+    "passage_text": "Rata-rata nilai ulangan matematika tiga siswa (A, B, dan C) adalah 80. Rata-rata nilai A dan B adalah 75, sedangkan selisih nilai C dan A adalah 20 (nilai C lebih tinggi).",
+    "stem": "Berapakah nilai ulangan siswa B?",
+    "options": [
+      { "label": "A", "content": "70", "is_correct": false },
+      { "label": "B", "content": "75", "is_correct": false },
+      { "label": "C", "content": "80", "is_correct": true },
+      { "label": "D", "content": "85", "is_correct": false },
+      { "label": "E", "content": "90", "is_correct": false }
+    ],
+    "explanation": {
+      "key_concept": "Ubah informasi rata-rata menjadi persamaan jumlah nilai untuk membentuk SPLTV.",
+      "solution_steps": "1. A + B + C = 3 x 80 = 240 dan A + B = 2 x 75 = 150.\n2. Diperoleh C = 240 - 150 = 90.\n3. Karena C - A = 20, maka A = 70, sehingga B = 150 - 70 = 80.",
+      "quick_trick": "Cari nilai C terlebih dahulu dari selisih total 240 - 150 = 90."
+    },
+    "skill_codes": ["MAT-SPLTV-02", "MAT-STAT-01"]
+  },
+  {
+    "external_id": "TKA-MAT-045",
+    "source": "dummy_json",
+    "subject_code": "MAT-TKA",
+    "difficulty": "hard",
+    "type": "true_false_matrix",
+    "time_limit_seconds": 120,
+    "passage_text": "Diberikan SPLTV: x + 2y + z = 14, 2x + y + z = 13, dan x + y + 2z = 17.",
+    "stem": "Tentukan apakah setiap pernyataan berikut Benar atau Salah.",
+    "options": [
+      { "label": "1", "content": "Nilai x + y + z adalah 11.", "is_correct": true },
+      { "label": "2", "content": "Nilai variabel terbesar di antara x, y, dan z adalah z = 6.", "is_correct": true },
+      { "label": "3", "content": "Nilai 2x + 3y - z adalah 10.", "is_correct": false }
+    ],
+    "explanation": {
+      "key_concept": "Jumlahkan ketiga persamaan simetris untuk memperoleh x + y + z, lalu kurangkan ke tiap persamaan.",
+      "solution_steps": "1. 4(x + y + z) = 14 + 13 + 17 = 44 sehingga x + y + z = 11 (Benar).\n2. y = 14 - 11 = 3, x = 13 - 11 = 2, dan z = 17 - 11 = 6 (Benar).\n3. 2(2) + 3(3) - 6 = 4 + 9 - 6 = 7, bukan 10 (Salah).",
+      "quick_trick": "Setelah mendapat x + y + z = 11, setiap variabel langsung didapat dari selisih konstanta terhadap 11."
+    },
+    "skill_codes": ["MAT-SPLTV-01", "MAT-SPLTV-02"]
+  }
+]

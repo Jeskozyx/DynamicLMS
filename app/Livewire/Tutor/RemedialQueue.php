@@ -1,0 +1,133 @@
+<?php
+
+namespace App\Livewire\Tutor;
+
+use App\Enums\AssignmentSubmissionStatus;
+use App\Enums\MasteryStatus;
+use App\Enums\RemedialStatus;
+use App\Models\AssignmentSubmission;
+use App\Models\Classroom;
+use App\Models\RemedialRecommendation;
+use App\Models\StudentSkillMastery;
+use Illuminate\Contracts\View\View;
+use Illuminate\Support\Carbon;
+use Livewire\Attributes\Title;
+use Livewire\Component;
+
+#[Title('Antrean Remedial & Pantauan Kelas')]
+class RemedialQueue extends Component
+{
+    public string $statusTab = 'pending';
+
+    public ?int $activeDecisionId = null;
+
+    public string $decisionType = 'approved';
+
+    public string $tutorNote = '';
+
+    public ?string $feedbackBanner = null;
+
+    public function setStatusTab(string $tab): void
+    {
+        $this->statusTab = $tab;
+        $this->feedbackBanner = null;
+    }
+
+    public function startDecision(int $recommendationId, string $decisionType): void
+    {
+        $recommendation = RemedialRecommendation::query()->findOrFail($recommendationId);
+        $this->activeDecisionId = $recommendation->id;
+        $this->decisionType = $decisionType;
+        $this->tutorNote = (string) ($recommendation->tutor_note ?? '');
+        $this->resetValidation();
+    }
+
+    public function cancelDecision(): void
+    {
+        $this->activeDecisionId = null;
+        $this->tutorNote = '';
+        $this->resetValidation();
+    }
+
+    public function submitDecision(): void
+    {
+        if ($this->activeDecisionId === null) {
+            return;
+        }
+
+        $rules = [
+            'decisionType' => ['required', 'in:approved,adjusted,rejected'],
+            'tutorNote' => $this->decisionType === 'approved'
+                ? ['nullable', 'string', 'max:500']
+                : ['required', 'string', 'min:5', 'max:500'],
+        ];
+
+        $messages = [
+            'tutorNote.required' => 'Tuliskan catatan penyesuaian atau alasan penundaan untuk siswa/log evaluasi.',
+            'tutorNote.min' => 'Catatan minimal 5 karakter agar jelas bagi tindak lanjut siswa.',
+        ];
+
+        $this->validate($rules, $messages);
+
+        $recommendation = RemedialRecommendation::query()->with(['student', 'skill'])->findOrFail($this->activeDecisionId);
+        $status = RemedialStatus::from($this->decisionType);
+
+        $recommendation->update([
+            'status' => $status,
+            'tutor_id' => auth()->id(),
+            'tutor_note' => trim($this->tutorNote) !== '' ? trim($this->tutorNote) : null,
+            'decided_at' => Carbon::now(),
+        ]);
+
+        $this->feedbackBanner = "Keputusan \"{$status->label()}\" untuk {$recommendation->student->name} ({$recommendation->skill->name}) berhasil disimpan.";
+        $this->activeDecisionId = null;
+        $this->tutorNote = '';
+    }
+
+    public function render(): View
+    {
+        $recommendationsQuery = RemedialRecommendation::query()
+            ->with(['student.classrooms', 'skill.topic', 'recommendedMaterial', 'tutor'])
+            ->latest('created_at');
+
+        if ($this->statusTab === 'pending') {
+            $recommendationsQuery->where('status', RemedialStatus::Pending->value);
+        } elseif ($this->statusTab === 'decided') {
+            $recommendationsQuery->where('status', '!=', RemedialStatus::Pending->value);
+        }
+
+        $recommendations = $recommendationsQuery->get();
+
+        $pendingCount = RemedialRecommendation::query()
+            ->where('status', RemedialStatus::Pending->value)
+            ->count();
+
+        $ungradedSubmissions = AssignmentSubmission::query()
+            ->whereIn('status', [
+                AssignmentSubmissionStatus::SubmittedOnTime->value,
+                AssignmentSubmissionStatus::SubmittedLate->value,
+            ])
+            ->with(['student', 'assignment.classroom'])
+            ->latest('submitted_at')
+            ->get();
+
+        $attentionMasteries = StudentSkillMastery::query()
+            ->where('status', MasteryStatus::NeedsAttention->value)
+            ->with(['student', 'skill.topic'])
+            ->orderBy('score')
+            ->get();
+
+        $classrooms = Classroom::query()
+            ->withCount(['students', 'tutors'])
+            ->orderByDesc('level')
+            ->get();
+
+        return view('livewire.tutor.remedial-queue', [
+            'recommendations' => $recommendations,
+            'pendingCount' => $pendingCount,
+            'ungradedSubmissions' => $ungradedSubmissions,
+            'attentionMasteries' => $attentionMasteries,
+            'classrooms' => $classrooms,
+        ]);
+    }
+}

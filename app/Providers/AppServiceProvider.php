@@ -2,21 +2,17 @@
 
 namespace App\Providers;
 
+use App\Services\Mastery\MasteryCalculatorInterface;
+use App\Services\Mastery\SimpleAccuracyCalculator;
 use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
 {
-    /**
-     * Register any application services.
-     */
     public function register(): void
     {
-        //
+        $this->app->bind(MasteryCalculatorInterface::class, SimpleAccuracyCalculator::class);
     }
 
-    /**
-     * Bootstrap any application services.
-     */
     public function boot(): void
     {
         //
