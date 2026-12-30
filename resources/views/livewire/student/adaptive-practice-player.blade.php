@@ -180,8 +180,14 @@
             </div>
         </section>
     @else
+        {{-- Skeleton while advancing to the next adaptive question --}}
+        <div wire:loading wire:target="nextQuestion,startNewSession" class="space-y-2">
+            <p role="status" aria-live="polite" class="sr-only">Memuat soal adaptif berikutnya...</p>
+            <x-lms.skeleton variant="practice-question" />
+        </div>
+
         {{-- Active Question Card (1 question per screen) --}}
-        <article class="card-lms space-y-5 p-4 sm:p-6">
+        <article wire:loading.class="hidden" wire:target="nextQuestion,startNewSession" class="card-lms space-y-5 p-4 sm:p-6">
             <header class="flex flex-wrap items-center justify-between gap-2 border-b border-border pb-3.5">
                 <div class="flex items-center gap-2.5">
                     <span class="flex size-7 items-center justify-center rounded-lg bg-lms-primary text-xs font-bold text-white tabular-nums">

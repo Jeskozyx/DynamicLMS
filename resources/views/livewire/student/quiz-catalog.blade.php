@@ -120,7 +120,13 @@
         @endif
     </div>
 
+    {{-- Question cards skeleton during search, filter, and pagination --}}
+    <div wire:loading.delay.shortest wire:target="search,selectedTopic,selectedDifficulty,resetFilters,gotoPage,nextPage,previousPage">
+        <x-lms.skeleton variant="catalog-cards" :count="4" />
+    </div>
+
     {{-- Question cards grid --}}
+    <div wire:loading.delay.shortest.class="hidden" wire:target="search,selectedTopic,selectedDifficulty,resetFilters,gotoPage,nextPage,previousPage">
     @if ($questions->isEmpty())
         <x-lms.empty-state
             title="Tidak ada soal yang cocok dengan filter"
@@ -199,7 +205,7 @@
                     </div>
 
                     <div class="mt-5">
-                        <x-lms.button variant="catalog" wire:click="openPreview({{ $question->id }})">
+                        <x-lms.button variant="catalog" @click="$dispatch('lms-open-student-preview')" wire:click="openPreview({{ $question->id }})">
                             <span>Lihat Soal &amp; Pembahasan</span>
                             <x-lms.icon name="arrow-right" class="size-4" />
                         </x-lms.button>
@@ -214,6 +220,7 @@
             </div>
         @endif
     @endif
+    </div>
 
     {{-- Native modal <dialog> for question & 3-part explanation preview --}}
     <dialog
@@ -222,17 +229,40 @@
         closedby="any"
         aria-labelledby="student-preview-title"
         class="lms-modal-dialog max-w-2xl"
-        x-data="{ open: @entangle('previewQuestionId') }"
+        x-data="{ open: @entangle('previewQuestionId'), loading: false }"
+        @lms-open-student-preview.window="loading = true; if (!$el.open) { $el.showModal(); }"
         x-effect="
             if (open) {
+                loading = false;
                 if (!$el.open) { $el.showModal(); }
-            } else if ($el.open) {
+            } else if (!loading && $el.open) {
                 $el.close();
             }
         "
-        x-on:close="if (open) { $wire.closePreview(); }"
+        x-on:close="loading = false; if (open) { $wire.closePreview(); }"
     >
+        <div x-show="loading" style="display: none" class="flex min-h-0 flex-1 flex-col">
+            <div class="flex items-center justify-between gap-3 border-b border-border px-5 py-4 sm:px-6">
+                <div>
+                    <p class="font-mono text-xs font-bold text-lms-primary-strong">BANK SOAL UTBK-SNBT</p>
+                    <p role="status" aria-live="polite" class="text-base font-bold text-brand-navy sm:text-lg">
+                        Memuat pratinjau butir soal...
+                    </p>
+                </div>
+                <button
+                    type="button"
+                    @click="loading = false; $el.closest('dialog').close()"
+                    aria-label="Tutup pratinjau soal"
+                    class="inline-flex size-11 shrink-0 items-center justify-center rounded-xl border border-border bg-white text-brand-navy hover:border-lms-primary hover:text-lms-primary-strong"
+                >
+                    <x-lms.icon name="x" class="size-4" />
+                </button>
+            </div>
+            <x-lms.skeleton variant="question-preview" />
+        </div>
+
         @if ($previewQuestion)
+            <div x-show="!loading" class="flex min-h-0 flex-1 flex-col">
             <div class="flex items-center justify-between gap-3 border-b border-border px-5 py-4 sm:px-6">
                 <div class="min-w-0">
                     <p class="font-mono text-xs font-bold text-lms-primary-strong">
@@ -348,6 +378,7 @@
                 <x-lms.button variant="surface" size="sm" wire:click="closePreview">
                     Tutup
                 </x-lms.button>
+            </div>
             </div>
         @endif
     </dialog>

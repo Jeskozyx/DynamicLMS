@@ -131,10 +131,15 @@
                 </label>
             </div>
 
-            <p wire:loading class="mb-3 text-xs font-semibold text-lms-primary-strong" aria-live="polite">
+            <p wire:loading wire:target="selectClassroom,selectedTopicCode,search,onlyNeedsAttention,resetFilters" class="mb-3 text-xs font-semibold text-lms-primary-strong" role="status" aria-live="polite">
                 Menyaring matriks kelas...
             </p>
 
+            <div wire:loading.delay.shortest wire:target="selectClassroom,selectedTopicCode,search,onlyNeedsAttention,resetFilters">
+                <x-lms.skeleton variant="table-rows" :count="5" />
+            </div>
+
+            <div wire:loading.delay.shortest.class="hidden" wire:target="selectClassroom,selectedTopicCode,search,onlyNeedsAttention,resetFilters">
             @if ($students->isEmpty())
                 <x-lms.empty-state
                     title="Tidak ada siswa yang sesuai filter"
@@ -198,6 +203,7 @@
                                         <div class="flex flex-wrap items-center gap-1.5">
                                             <button
                                                 type="button"
+                                                @click="$dispatch('lms-open-tutor-profile')"
                                                 wire:click="inspectStudentProfile({{ $student->id }})"
                                                 class="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-lms-primary/40 bg-lms-primary-soft/60 px-3 py-1.5 text-xs font-bold text-lms-primary-strong hover:border-lms-primary hover:bg-lms-primary-soft"
                                             >
@@ -221,6 +227,7 @@
                     </table>
                 </div>
             @endif
+            </div>
         </x-lms.card>
     @endif
 
@@ -231,44 +238,72 @@
         closedby="any"
         aria-labelledby="tutor-profile-dialog-title"
         class="lms-modal-dialog lms-modal-dialog-wide"
-        x-data="{ open: @entangle('inspectedStudentId') }"
+        x-data="{ open: @entangle('inspectedStudentId'), loading: false }"
+        @lms-open-tutor-profile.window="loading = true; if (!$el.open) { $el.showModal(); }"
         x-effect="
             if (open) {
+                loading = false;
                 if (!$el.open) { $el.showModal(); }
-            } else if ($el.open) {
+            } else if (!loading && $el.open) {
                 $el.close();
             }
         "
-        x-on:close="if (open) { $wire.closeStudentProfile(); }"
+        x-on:close="loading = false; if (open) { $wire.closeStudentProfile(); }"
     >
-        @if ($inspectedProfile)
+        <div x-show="loading" style="display: none" class="flex min-h-0 flex-1 flex-col">
             <div class="flex items-center justify-between gap-3 border-b border-border px-5 py-4 sm:px-6">
                 <div>
                     <p class="text-xs font-bold uppercase tracking-wider text-lms-primary-strong">
                         Kartu Profil Kompetensi Siswa Binaan
                     </p>
-                    <h2 id="tutor-profile-dialog-title" class="text-base font-extrabold text-brand-navy sm:text-lg">
-                        {{ $inspectedProfile['student']->name }} &middot; {{ $inspectedProfile['classroom_label'] }}
-                    </h2>
+                    <p role="status" aria-live="polite" class="text-base font-extrabold text-brand-navy sm:text-lg">
+                        Memuat profil kompetensi siswa...
+                    </p>
                 </div>
                 <button
                     type="button"
-                    wire:click="closeStudentProfile"
+                    @click="loading = false; $el.closest('dialog').close()"
                     aria-label="Tutup kartu profil siswa"
                     class="inline-flex size-11 shrink-0 items-center justify-center rounded-xl border border-border bg-white text-brand-navy hover:border-lms-primary hover:text-lms-primary-strong"
                 >
                     <x-lms.icon name="x" class="size-4" />
                 </button>
             </div>
-
             <div class="overflow-y-auto bg-lms-canvas p-4 sm:p-6">
-                <x-lms.student-profile-card :profile="$inspectedProfile" :show-practice-cta="false" />
+                <x-lms.skeleton variant="pro-card" />
             </div>
+        </div>
 
-            <div class="flex justify-end border-t border-border bg-brand-off-white px-5 py-3.5 sm:px-6">
-                <x-lms.button type="button" variant="surface" size="sm" wire:click="closeStudentProfile">
-                    Tutup
-                </x-lms.button>
+        @if ($inspectedProfile)
+            <div x-show="!loading" class="flex min-h-0 flex-1 flex-col">
+                <div class="flex items-center justify-between gap-3 border-b border-border px-5 py-4 sm:px-6">
+                    <div>
+                        <p class="text-xs font-bold uppercase tracking-wider text-lms-primary-strong">
+                            Kartu Profil Kompetensi Siswa Binaan
+                        </p>
+                        <h2 id="tutor-profile-dialog-title" class="text-base font-extrabold text-brand-navy sm:text-lg">
+                            {{ $inspectedProfile['student']->name }} &middot; {{ $inspectedProfile['classroom_label'] }}
+                        </h2>
+                    </div>
+                    <button
+                        type="button"
+                        wire:click="closeStudentProfile"
+                        aria-label="Tutup kartu profil siswa"
+                        class="inline-flex size-11 shrink-0 items-center justify-center rounded-xl border border-border bg-white text-brand-navy hover:border-lms-primary hover:text-lms-primary-strong"
+                    >
+                        <x-lms.icon name="x" class="size-4" />
+                    </button>
+                </div>
+
+                <div class="overflow-y-auto bg-lms-canvas p-4 sm:p-6">
+                    <x-lms.student-profile-card :profile="$inspectedProfile" :show-practice-cta="false" />
+                </div>
+
+                <div class="flex justify-end border-t border-border bg-brand-off-white px-5 py-3.5 sm:px-6">
+                    <x-lms.button type="button" variant="surface" size="sm" wire:click="closeStudentProfile">
+                        Tutup
+                    </x-lms.button>
+                </div>
             </div>
         @endif
     </dialog>

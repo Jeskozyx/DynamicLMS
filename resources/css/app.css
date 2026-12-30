@@ -471,6 +471,50 @@
       linear-gradient(155deg, #062e36 0%, #094750 48%, #0d6e68 100%);
   }
 
+  /* Surface-derived skeleton tokens and synchronized shimmer (reduced-motion & forced-colors safe) */
+  .lms-skeleton-group {
+    --skeleton-tone: color-mix(in oklab, var(--card) 86%, var(--brand-navy));
+    --skeleton-highlight: color-mix(in oklab, var(--card) 96%, var(--lms-primary-soft));
+  }
+
+  .lms-skeleton-group-dark {
+    --skeleton-tone: color-mix(in oklab, #094750 76%, #ffffff);
+    --skeleton-highlight: color-mix(in oklab, #0d6e68 62%, #ffffff);
+  }
+
+  .lms-skeleton-bar {
+    display: block;
+    border-radius: 0.5rem;
+    background-color: var(--skeleton-tone);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .lms-skeleton-bar {
+      background-image: linear-gradient(
+        110deg,
+        transparent 25%,
+        var(--skeleton-highlight) 50%,
+        transparent 75%
+      );
+      background-size: 220% 100%;
+      background-attachment: fixed;
+      animation: lms-skeleton-shimmer 1.6s linear infinite;
+    }
+  }
+
+  @media (forced-colors: active) {
+    .lms-skeleton-group,
+    .lms-skeleton-group-dark {
+      --skeleton-tone: GrayText;
+      --skeleton-highlight: GrayText;
+    }
+
+    .lms-skeleton-bar {
+      forced-color-adjust: none;
+      background-image: none;
+    }
+  }
+
   .btn-login-gold {
     display: inline-flex;
     align-items: center;
@@ -590,4 +634,9 @@
 @keyframes ptn-3d-gyro-spin {
   from { transform: rotateX(72deg) rotateY(18deg) rotate(0deg); }
   to { transform: rotateX(72deg) rotateY(18deg) rotate(360deg); }
+}
+
+@keyframes lms-skeleton-shimmer {
+  from { background-position: 200% 0; }
+  to { background-position: -200% 0; }
 }

@@ -81,11 +81,16 @@
         </div>
     </div>
 
-    <p wire:loading class="text-xs font-semibold text-lms-primary-strong" aria-live="polite">
+    <p wire:loading wire:target="setStatusFilter,topicFilter" class="text-xs font-semibold text-lms-primary-strong" role="status" aria-live="polite">
         Memperbarui tampilan peta keterampilan...
     </p>
 
+    <div wire:loading.delay.shortest wire:target="setStatusFilter,topicFilter">
+        <x-lms.skeleton variant="skill-rows" :count="4" />
+    </div>
+
     {{-- 3-Level Skill Map: Subject -> Topic -> Skill --}}
+    <div wire:loading.delay.shortest.class="hidden" wire:target="setStatusFilter,topicFilter" class="space-y-6">
     @forelse ($subjects as $subject)
         @php
             $matchingTopics = $subject->topics->filter(function ($topic): bool {
@@ -252,4 +257,5 @@
             icon="book-open"
         />
     @endforelse
+    </div>
 </div>

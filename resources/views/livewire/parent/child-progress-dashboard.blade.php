@@ -228,6 +228,11 @@
                         </div>
                     </x-slot:headerActions>
 
+                    <div wire:loading.delay.shortest wire:target="selectChild,selectedTopicCode">
+                        <x-lms.skeleton variant="skill-rows" :count="4" />
+                    </div>
+
+                    <div wire:loading.delay.shortest.class="hidden" wire:target="selectChild,selectedTopicCode">
                     @if ($masteries->isEmpty())
                         <x-lms.empty-state
                             title="Belum ada riwayat latihan pada filter ini"
@@ -276,6 +281,7 @@
                             @endforeach
                         </div>
                     @endif
+                    </div>
                 </x-lms.card>
             </div>
 

@@ -234,6 +234,11 @@
             <span wire:loading class="font-semibold text-lms-primary-strong" aria-live="polite">Menyaring bank soal...</span>
         </div>
 
+        <div wire:loading.delay.shortest wire:target="search,topicFilter,difficultyFilter,typeFilter,setDifficultyFilter,resetFilters,syncDummyQuestions,gotoPage,nextPage,previousPage" class="mt-4">
+            <x-lms.skeleton variant="table-rows" :count="6" />
+        </div>
+
+        <div wire:loading.delay.shortest.class="hidden" wire:target="search,topicFilter,difficultyFilter,typeFilter,setDifficultyFilter,resetFilters,syncDummyQuestions,gotoPage,nextPage,previousPage">
         @if ($questions->isEmpty())
             <div class="mt-4">
                 <x-lms.empty-state
@@ -308,7 +313,7 @@
                                 </td>
                                 <td class="px-4 py-3 align-top">
                                     <div class="flex flex-wrap items-center gap-1.5">
-                                        <x-lms.button variant="surface" size="sm" wire:click="inspectQuestion({{ $question->id }})">
+                                        <x-lms.button variant="surface" size="sm" @click="$dispatch('lms-open-tutor-preview')" wire:click="inspectQuestion({{ $question->id }})">
                                             Pratinjau
                                         </x-lms.button>
                                         @unless ($question->source->isReadOnly())
@@ -345,6 +350,7 @@
                 </div>
             @endif
         @endif
+        </div>
     </x-lms.card>
 
     {{-- Native modal <dialog> for tutor question inspection --}}
@@ -354,17 +360,40 @@
         closedby="any"
         aria-labelledby="tutor-inspect-title"
         class="lms-modal-dialog max-w-2xl"
-        x-data="{ open: @entangle('selectedQuestionId') }"
+        x-data="{ open: @entangle('selectedQuestionId'), loading: false }"
+        @lms-open-tutor-preview.window="loading = true; if (!$el.open) { $el.showModal(); }"
         x-effect="
             if (open) {
+                loading = false;
                 if (!$el.open) { $el.showModal(); }
-            } else if ($el.open) {
+            } else if (!loading && $el.open) {
                 $el.close();
             }
         "
-        x-on:close="if (open) { $wire.closeInspect(); }"
+        x-on:close="loading = false; if (open) { $wire.closeInspect(); }"
     >
+        <div x-show="loading" style="display: none" class="flex min-h-0 flex-1 flex-col">
+            <div class="flex items-center justify-between gap-3 border-b border-border px-5 py-4 sm:px-6">
+                <div>
+                    <p class="font-mono text-xs font-bold text-lms-primary-strong">DETAIL SOAL &amp; Q-MATRIX</p>
+                    <p role="status" aria-live="polite" class="text-base font-bold text-brand-navy sm:text-lg">
+                        Memuat detail butir soal...
+                    </p>
+                </div>
+                <button
+                    type="button"
+                    @click="loading = false; $el.closest('dialog').close()"
+                    aria-label="Tutup detail soal"
+                    class="inline-flex size-11 shrink-0 items-center justify-center rounded-xl border border-border bg-white text-brand-navy hover:border-lms-primary hover:text-lms-primary-strong"
+                >
+                    <x-lms.icon name="x" class="size-4" />
+                </button>
+            </div>
+            <x-lms.skeleton variant="question-preview" />
+        </div>
+
         @if ($selectedQuestion)
+            <div x-show="!loading" class="flex min-h-0 flex-1 flex-col">
             <div class="flex items-center justify-between gap-3 border-b border-border px-5 py-4 sm:px-6">
                 <div>
                     <p class="font-mono text-xs font-bold text-lms-primary-strong">
@@ -429,6 +458,7 @@
                     <span></span>
                 @endunless
                 <x-lms.button variant="surface" size="sm" wire:click="closeInspect">Tutup</x-lms.button>
+            </div>
             </div>
         @endif
     </dialog>
