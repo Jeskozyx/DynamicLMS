@@ -72,14 +72,72 @@ Seluruh pasangan warna utama dari halaman produksi telah diukur rasio kontrasnya
 - **Koreksi Tinggi Layar:** Produksi memakai `min-h-[calc(100dvh-5rem)]` yang menyisakan ruang putih `80px` di bawah layar (sisa tinggi navbar). Di *Dynamic LMS*, gunakan **`min-h-dvh`** penuh agar kanvas mint menyelimuti seluruh viewport tanpa celah putih di bawah.
 
 ### 2.2 Panel Showcase Kiri (Desktop `lg+`)
-- **Kontainer:** `hidden lg:flex w-full`, lebar efektif `~605px` pada `max-w-6xl`, tinggi sejajar kartu kanan (`items-stretch`).
-- **Kartu Panel:** `rounded-[28px]`, border `1.5px solid rgba(12, 74, 110, 0.35)`, padding `p-7 xl:p-9` (`28px` / `36px`), shadow `0 22px 48px -14px rgba(3, 105, 161, 0.45)`, gradien dasar `linear-gradient(140deg, #006E78 0%, #00838F 48%, #0369A1 100%)` + kisi garis halus `28px × 28px` (`rgba(255,255,255,0.11)`).
-- **Eyebrow Pill (`191 × 26.5 px`):** `rounded-full border-[1.5px] border-lms-ink/80 bg-lms-secondary px-3.5 py-1 text-[11px] font-extrabold uppercase tracking-wider text-lms-ink` + titik `8×8px` (`bg-[#006E78]`).
-- **Judul Showcase:** `text-4xl xl:text-5xl font-black leading-[1.08] tracking-tight text-white` (gunakan tag `<p>` atau `<h2>` agar tidak bentrok dengan `<h1>` utama di kartu login saat panel ini tersembunyi di mobile).
-- **Pill Miring `"Indonesia"`:** `inline-block -rotate-1 rounded-xl border-[1.5px] border-lms-ink/85 bg-lms-secondary px-3 py-1 text-lms-ink shadow-[0_6px_16px_rgba(8,47,73,0.25)]`.
-- **Area Tengah (Panggung Orbital 3D `.ptn-3d-stage`, tinggi `448px`):**
-  - *Opsi A (Penuh 1:1 seperti Produksi):* `perspective: 1100px`, bidang miring `rotateX(44deg) rotate(-5deg)`, logo Konstanta di inti (`112×112px` lingkaran putih berbingkai kuning), orbit dalam `r = 138px` (5 PTN: `UI, UGM, ITB, IPB, UNJ`, ubin `60×60px`), orbit luar `r = 244px` (7 PTN: `UNAIR, ITS, UNDIP, UNS, UB, UNPAD, UPI`, ubin `64×64px`). **Wajib** mematikan animasi di `@media (prefers-reduced-motion: reduce)` dan menyediakan tombol jeda animasi kecil (memenuhi WCAG / R-39 untuk animasi > 5 detik).
-  - *Opsi B (Ringan Tanpa Aset 12 PNG Eksternal):* Jika aset PNG 12 logo PTN belum disalin ke `public/images/ptn/`, tampilkan inti logo Konstanta (`[LOGO]` / `konstanta-logo-icon.png`) dengan chip teks inisial PTN yang sama (`UI`, `UGM`, `ITB`, `IPB`, `UNJ`, `UNAIR`, `ITS`, `UNDIP`, `UNS`, `UB`, `UNPAD`, `UPI`) dalam ubin putih `rounded-2xl` sehingga tidak ada gambar rusak (`broken image`).
+
+> Seluruh nilai di bagian ini diambil langsung dari markup SSR dan stylesheet produksi (`/_next/static/css/8bd30ffe8cefdd09.css`) pada 30 Desember 2026, bukan perkiraan visual.
+
+- **Kontainer:** `<section class="hidden w-full lg:flex">` berisi satu kartu `relative flex w-full flex-col justify-between overflow-hidden`. `overflow-hidden` ada di **kartu panel**, bukan di panggung orbit, sehingga ubin orbit luar boleh melebar sampai tepi kartu.
+- **Kartu Panel:** `rounded-[28px]`, `border-[1.5px] border-[#0C4A6E]/35`, `bg-[#007680]`, padding `p-7 xl:p-9`, shadow `0 22px 48px -14px rgba(3,105,161,0.45)`. `background-image` (urutan lapisan penting):
+  1. `radial-gradient(circle at 86% 14%, rgba(255,209,71,0.24), transparent 40%)` (sorotan emas kanan atas)
+  2. `linear-gradient(rgba(255,255,255,0.11) 1px, transparent 1px)` + versi `90deg` (kisi `28px × 28px`)
+  3. `linear-gradient(140deg, #006E78 0%, #00838F 48%, #0369A1 100%)`
+- **Pencahayaan Bawah (*amber glow*):** `<div aria-hidden class="pointer-events-none absolute -bottom-24 left-1/2 size-112 -translate-x-1/2 rounded-full bg-amber-300/20 blur-3xl">` (lingkaran `448px`, `#FFD236` alfa `0.2`, blur `64px`, menyembul `96px` dari bawah kartu). Inilah yang membuat orbit tampak "disinari" dari bawah.
+- **Blok Teks (`relative z-30 max-w-lg`):**
+  - Eyebrow pill: `inline-flex items-center gap-2 rounded-full border-[1.5px] border-lms-ink/80 bg-lms-secondary px-3.5 py-1 text-[11px] font-extrabold uppercase tracking-wider text-lms-ink shadow-xs` + titik `size-2 bg-[#006E78]`.
+  - Judul: `mt-4 text-4xl font-black leading-[1.08] tracking-tight text-white drop-shadow-[0_2px_10px_rgba(8,47,73,0.25)] xl:text-5xl`. Di produksi berupa `<h1>`; di *Dynamic LMS* dijadikan `<p>` (perbaikan No. 4).
+  - Pill `Indonesia`: `mt-1 inline-block -rotate-1 rounded-xl border-[1.5px] border-lms-ink/85 bg-lms-secondary px-3 py-1 text-lms-ink shadow-[0_6px_16px_rgba(8,47,73,0.25)]`.
+  - Subjudul: `mt-3.5 max-w-md text-sm font-semibold leading-6 text-white sm:text-base`.
+- **Footer Panel:** `relative z-30 flex items-center border-t border-white/25 pt-3`, pill `rounded-full border-[1.5px] border-lms-ink/80 bg-lms-secondary px-3 py-0.5 text-[10px] font-extrabold text-lms-ink shadow-xs`. Produksi: `justify-end` dengan pill saja. *Dynamic LMS*: `justify-between`, tombol `Jeda Orbit` di kiri (perbaikan No. 6), pill di kanan.
+
+#### 2.2.1 Panggung Orbit 3D (Anatomi Lengkap)
+
+| Lapisan | Kelas / Nilai Produksi | Ukuran Render |
+| --- | --- | --- |
+| Panggung `.ptn-3d-stage` | `relative z-20 mx-auto flex min-h-104 w-full flex-1 items-center justify-center xl:min-h-112`; CSS `perspective: 1100px; perspective-origin: 50%` | tinggi min `416px` (`448px` di `xl`), mengisi sisa tinggi kartu (`flex-1`) |
+| Bidang `.ptn-3d-plane` | `relative flex size-full items-center justify-center`; CSS `transform-style: preserve-3d; transform: rotateX(44deg) rotate(-5deg)` | bidang dimiringkan `44°` ke belakang dan diputar `-5°` |
+| Cincin dalam (jalur orbit dalam) | `absolute left-1/2 top-1/2 size-69 -translate-1/2 rounded-full border-2 border-white/50 shadow-[0_0_28px_rgba(255,255,255,0.22)]` | diameter `276px` (= `2 × 138px`), garis putih solid + pendar putih |
+| Cincin luar (jalur orbit luar) | `size-122 rounded-full border-2 border-dashed border-lms-secondary/80` | diameter `488px` (= `2 × 244px`), garis putus-putus emas |
+| Cincin giroskop `.ptn-3d-gyro` | `size-48 rounded-full border-[1.5px] border-lms-secondary/75`; animasi `ptn-3d-gyro-spin 28s linear infinite` = `rotateX(72deg) rotateY(18deg) rotate(0 → 1turn)` | diameter `192px`, elips emas yang berputar di sekitar inti |
+| Inti `.ptn-3d-core` | `relative z-10 flex size-28 rounded-full border-2 border-white bg-white p-3 shadow-[0_18px_38px_rgba(16,42,67,0.32),0_0_0_8px_rgba(255,209,71,0.55)]`; CSS `transform: rotate(5deg) rotateX(-44deg)` (berdiri tegak menghadap layar) | lingkaran `112px` + cincin emas `8px` dari `box-shadow`; logo `konstanta-logo-icon.png` asli (beserta margin transparannya) di `size-17` (`68px`) |
+| Lengan orbit dalam `.ptn-3d-arm` | `absolute left-1/2 top-1/2`, `--orbit-duration: 38s`, `--orbit-delay: 0s, -7.6s, -15.2s, -22.8s, -30.4s`; animasi `ptn-3d-spin` (searah jarum jam) | 5 PTN berjarak `72°` |
+| Lengan orbit luar `.ptn-3d-arm-reverse` | `--orbit-duration: 56s`, `--orbit-delay: -4s, -12s, -20s, -28s, -36s, -44s, -52s`; animasi `ptn-3d-spin-reverse` (berlawanan jarum jam) | 7 PTN berjarak `~51.4°` |
+| Simpul `.ptn-3d-node` | `transform: translateX(var(--orbit-radius))`, `--orbit-radius: 138px` (dalam) / `244px` (luar) | |
+| Ubin dalam `.ptn-3d-billboard` | `-ml-7.5 -mt-7.5 flex size-15 flex-col items-center justify-center rounded-2xl border border-lms-ink/20 bg-white p-1.5 shadow-[0_12px_26px_rgba(8,47,73,0.3)] transition-transform duration-200 hover:scale-115` | ubin `60px`, logo `size-9` (`36px`) |
+| Ubin luar `.ptn-3d-billboard-reverse` | `-ml-8 -mt-8 flex size-16 ... shadow-[0_14px_30px_rgba(8,47,73,0.32)] ... hover:scale-115` | ubin `64px`, logo `size-10` (`40px`) |
+| Label kode PTN | `<span class="mt-0.5 text-[9px] font-black leading-none text-lms-ink">UI</span>` di bawah logo | teks `9px`, `font-black`, `#102A43` |
+
+**Keyframes produksi (disalin 1:1):**
+
+```css
+@keyframes ptn-3d-spin { from { transform: rotate(0); } to { transform: rotate(1turn); } }
+@keyframes ptn-3d-spin-reverse { from { transform: rotate(1turn); } to { transform: rotate(0); } }
+@keyframes ptn-3d-counter { from { transform: rotate(5deg) rotateX(-44deg); } to { transform: rotate(-355deg) rotateX(-44deg); } }
+@keyframes ptn-3d-counter-reverse { from { transform: rotate(-355deg) rotateX(-44deg); } to { transform: rotate(5deg) rotateX(-44deg); } }
+@keyframes ptn-3d-gyro-spin { from { transform: rotateX(72deg) rotateY(18deg) rotate(0); } to { transform: rotateX(72deg) rotateY(18deg) rotate(1turn); } }
+```
+
+`ptn-3d-counter` membatalkan putaran lengan (`-360°`) sekaligus kemiringan bidang (`rotate(5deg) rotateX(-44deg)`) sehingga ubin selalu tegak menghadap pengguna. Delay negatif menyebar posisi awal tiap ubin tanpa JavaScript.
+
+**Urutan & berkas logo (`public/images/ptn/`, diambil dari aset produksi `/images/Logo PTN/`, diperkecil ke sisi terpanjang `128px`):**
+
+| Orbit | Kode | Nama (`title`) | Berkas produksi | Berkas *Dynamic LMS* |
+| --- | --- | --- | --- | --- |
+| Dalam | UI | Universitas Indonesia | `Logo UI.png` | `ui.png` |
+| Dalam | UGM | Universitas Gadjah Mada | `Logo UGM.png` | `ugm.png` |
+| Dalam | ITB | Institut Teknologi Bandung | `Logo ITB.png` | `itb.png` |
+| Dalam | IPB | IPB University | `Logo IPB.png` | `ipb.png` |
+| Dalam | UNJ | Universitas Negeri Jakarta | `Logo UNJ.png` | `unj.png` |
+| Luar | UNAIR | Universitas Airlangga | `Logo UNAIR.png` | `unair.png` |
+| Luar | ITS | Institut Teknologi Sepuluh Nopember | `Logo ITS.png` | `its.png` |
+| Luar | UNDIP | Universitas Diponegoro | `Logo UNDIP.png` | `undip.png` |
+| Luar | UNS | Universitas Sebelas Maret | `Logo UNS clean.png` | `uns.png` |
+| Luar | UB | Universitas Brawijaya | `Logo UB clean.png` | `ub.png` |
+| Luar | UNPAD | Universitas Padjadjaran | `Logo UNPAD clean.png` | `unpad.png` |
+| Luar | UPI | Universitas Pendidikan Indonesia | `Logo UPI.png` | `upi.png` |
+
+**Perbedaan yang disengaja di *Dynamic LMS*:**
+- Panggung orbit diberi `aria-hidden="true"` dan semua `<img>` di dalamnya `alt=""` (dekoratif; nama kampus tetap tersedia lewat `title` untuk *hover*).
+- *Reduced motion*: produksi memakai `animation: none`, yang membuat ke-12 ubin menumpuk di sudut `0°` dan kehilangan rotasi balik (ubin ikut miring). *Dynamic LMS* memakai `animation-play-state: paused`, jadi ubin tetap tersebar dan tegak. Reset global `prefers-reduced-motion` di `@layer base` mengecualikan `.ptn-3d-stage *` agar durasi animasi tidak dipaksa `0.01ms`.
+- Tombol `Jeda Orbit` / `Putar Orbit` (`aria-pressed`) mengganti kelas `ptn-orbit-paused` / `ptn-orbit-running` pada kartu panel; `ptn-orbit-running` menang atas jeda otomatis *reduced motion* bila pengguna sengaja menekan `Putar Orbit`.
 
 ### 2.3 Kartu Login Kanan (Desktop & Mobile)
 - **Kontainer Kartu:** `w-full max-w-lg` (`512px` desktop, `358px` di mobile `390px`), `rounded-[28px]`, `p-6 md:p-7` (`24px` mobile / `28px` desktop), `bg-white`, `border-[1.5px] border-lms-ink/25`, shadow `0 20px 44px -14px rgba(16,42,67,0.16), 0 3px 0 0 rgba(0,127,135,0.28)`.
@@ -125,7 +183,7 @@ Semua SVG memakai atribut standar `viewBox="0 0 24 24" fill="none" stroke="curre
 | 3 | `<main>` memakai `min-h-[calc(100dvh-5rem)]` sehingga menyisakan celah putih `80px` di bagian bawah | Ubah ke `min-h-dvh` agar latar kanvas mint menutupi seluruh tinggi layar. |
 | 4 | Panel kiri memakai `<h1>` yang disembunyikan di mobile sehingga mobile kehilangan `<h1>` | Jadikan `"Masuk My KE"` / `"Masuk Dynamic LMS"` sebagai satu-satunya `<h1>`, dan judul panel kiri sebagai `<p>` bergaya display. |
 | 5 | Validasi kosong hanya memakai tooltip bawaan browser tanpa pesan error inline/server | Tambahkan banner error Fortify (`role="alert"`), pesan galat per field (`@error`), serta state loading saat form disubmit (`Alpine.js` mencegah double-submit). |
-| 6 | Animasi orbit 3D berputar terus-menerus tanpa kontrol jeda | Hormati `prefers-reduced-motion: reduce` dan tambahkan tombol kecil jeda/putar orbit di pojok bawah kiri panel showcase. |
+| 6 | Animasi orbit 3D berputar terus-menerus tanpa kontrol jeda; `prefers-reduced-motion` memakai `animation: none` sehingga ubin menumpuk di satu titik | Jeda dengan `animation-play-state: paused` (ubin tetap tersebar dan tegak) dan tambahkan tombol `Jeda Orbit` / `Putar Orbit` di pojok bawah kiri footer panel showcase. |
 
 ---
 
@@ -207,9 +265,18 @@ Selaras dengan [roadmap-fitur-awal.md](./roadmap-fitur-awal.md) Gelombang 0.3:
   transform: translateY(0);
 }
 
+/* Orbit: salin aturan .ptn-3d-* dan 5 keyframes dari Bagian 2.2.1, lalu: */
+.ptn-orbit-paused :is(.ptn-3d-arm, .ptn-3d-arm-reverse, .ptn-3d-billboard, .ptn-3d-billboard-reverse, .ptn-3d-gyro) {
+  animation-play-state: paused;
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .ptn-orbit-animated {
-    animation: none !important;
+  :is(.ptn-3d-arm, .ptn-3d-arm-reverse, .ptn-3d-billboard, .ptn-3d-billboard-reverse, .ptn-3d-gyro) {
+    animation-play-state: paused;
+  }
+
+  .ptn-orbit-running :is(.ptn-3d-arm, .ptn-3d-arm-reverse, .ptn-3d-billboard, .ptn-3d-billboard-reverse, .ptn-3d-gyro) {
+    animation-play-state: running;
   }
 }
 ```
@@ -224,3 +291,4 @@ Selaras dengan [roadmap-fitur-awal.md](./roadmap-fitur-awal.md) Gelombang 0.3:
 - [ ] Submit kosong atau kredensial salah menampilkan banner error `role="alert"` + pesan inline per kolom + `aria-invalid="true"`.
 - [ ] Login berhasil dengan 1 Admin, 1 Tutor, 5 Siswa, dan 1 Orang Tua mengarahkan otomatis ke `/admin`, `/tutor`, `/siswa`, dan `/orang-tua`.
 - [ ] Panel **Login Cepat** hanya muncul saat `APP_ENV=local` dan tidak muncul ketika `APP_ENV=production`.
+- [ ] Orbit kiri cocok dengan produksi: cincin dalam putih `276px` + cincin luar emas putus-putus `488px` + giroskop `192px` di bidang `rotateX(44deg) rotate(-5deg)`, inti `112px` dengan cincin emas `8px`, ubin `60px`/`64px` (logo `36px`/`40px` + label kode `9px`), *amber glow* `448px` di bawah, dan ubin tetap tersebar serta tegak saat dijeda maupun saat `prefers-reduced-motion: reduce`.

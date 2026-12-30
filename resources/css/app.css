@@ -157,8 +157,9 @@
     overscroll-behavior: contain;
   }
 
+  /* The login orbit is excluded: it pauses in place instead of collapsing to its keyframe start */
   @media (prefers-reduced-motion: reduce) {
-    *,
+    *:not(.ptn-3d-stage *),
     *::before,
     *::after {
       animation-duration: 0.01ms !important;
@@ -442,7 +443,7 @@
   .lms-showcase-panel {
     background-color: #007680;
     background-image:
-      radial-gradient(circle at 86% 14%, rgba(255, 209, 71, 0.22), transparent 40%),
+      radial-gradient(circle at 86% 14%, rgba(255, 209, 71, 0.24), transparent 40%),
       linear-gradient(rgba(255, 255, 255, 0.11) 1px, transparent 1px),
       linear-gradient(90deg, rgba(255, 255, 255, 0.11) 1px, transparent 1px),
       linear-gradient(140deg, #006e78 0%, #00838f 48%, #0369a1 100%);
@@ -487,114 +488,102 @@
     transform: translateY(0);
   }
 
+  /* Orbit geometry mirrors lms.konstantaedu.com/login: plane tilt 44deg, rings r=138px and r=244px */
   .ptn-3d-stage {
-    position: relative;
-    height: 24.5rem;
-    width: 100%;
     perspective: 1100px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    overflow: hidden;
+    perspective-origin: 50%;
   }
 
-  .ptn-orbit-plane {
-    position: relative;
-    width: 24rem;
-    height: 24rem;
+  .ptn-3d-plane {
     transform-style: preserve-3d;
     transform: rotateX(44deg) rotate(-5deg);
   }
 
-  .ptn-orbit-ring {
-    position: absolute;
-    inset: 50%;
-    border-radius: 9999px;
-    border: 1.5px dashed rgba(255, 255, 255, 0.32);
+  .ptn-3d-arm,
+  .ptn-3d-arm-reverse,
+  .ptn-3d-billboard,
+  .ptn-3d-billboard-reverse {
+    transform-style: preserve-3d;
+    will-change: transform;
+  }
+
+  .ptn-3d-arm {
+    animation: ptn-3d-spin var(--orbit-duration, 24s) linear infinite;
+    animation-delay: var(--orbit-delay, 0s);
+  }
+
+  .ptn-3d-arm-reverse {
+    animation: ptn-3d-spin-reverse var(--orbit-duration, 32s) linear infinite;
+    animation-delay: var(--orbit-delay, 0s);
+  }
+
+  .ptn-3d-node {
+    transform-style: preserve-3d;
+    transform: translateX(var(--orbit-radius, 160px));
+  }
+
+  /* Counter-rotation cancels arm spin and plane tilt so tiles always face the viewer */
+  .ptn-3d-billboard {
+    animation: ptn-3d-counter var(--orbit-duration, 24s) linear infinite;
+    animation-delay: var(--orbit-delay, 0s);
+  }
+
+  .ptn-3d-billboard-reverse {
+    animation: ptn-3d-counter-reverse var(--orbit-duration, 32s) linear infinite;
+    animation-delay: var(--orbit-delay, 0s);
+  }
+
+  .ptn-3d-core,
+  .ptn-3d-gyro {
     transform-style: preserve-3d;
   }
 
-  .ptn-orbit-ring-inner {
-    width: 15.5rem;
-    height: 15.5rem;
-    margin: -7.75rem 0 0 -7.75rem;
-    animation: ptn-orbit-cw 34s linear infinite;
+  .ptn-3d-core {
+    transform: rotate(5deg) rotateX(-44deg);
   }
 
-  .ptn-orbit-ring-outer {
-    width: 24rem;
-    height: 24rem;
-    margin: -12rem 0 0 -12rem;
-    animation: ptn-orbit-ccw 48s linear infinite;
+  .ptn-3d-gyro {
+    will-change: transform;
+    animation: ptn-3d-gyro-spin 28s linear infinite;
   }
 
-  .ptn-orbit-paused .ptn-orbit-ring-inner,
-  .ptn-orbit-paused .ptn-orbit-ring-outer,
-  .ptn-orbit-paused .ptn-orbit-node-inner,
-  .ptn-orbit-paused .ptn-orbit-node-outer {
-    animation-play-state: paused !important;
+  /* Paused instead of animation:none, so negative delays keep tiles spread and upright */
+  .ptn-orbit-paused :is(.ptn-3d-arm, .ptn-3d-arm-reverse, .ptn-3d-billboard, .ptn-3d-billboard-reverse, .ptn-3d-gyro) {
+    animation-play-state: paused;
   }
 
-  .ptn-orbit-slot {
-    transform-style: preserve-3d;
-  }
+  @media (prefers-reduced-motion: reduce) {
+    :is(.ptn-3d-arm, .ptn-3d-arm-reverse, .ptn-3d-billboard, .ptn-3d-billboard-reverse, .ptn-3d-gyro) {
+      animation-play-state: paused;
+    }
 
-  .ptn-orbit-node {
-    position: absolute;
-    top: 50%;
-    left: 50%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 0.45rem;
-    border-radius: 1rem;
-    background-color: #ffffff;
-    border: 1.5px solid rgba(16, 42, 67, 0.16);
-    box-shadow: 0 10px 22px rgba(8, 47, 73, 0.28);
-    transform-style: preserve-3d;
-    transform: rotateZ(5deg) rotateX(-44deg);
-  }
-
-  .ptn-orbit-node-inner {
-    width: 3.5rem;
-    height: 3.5rem;
-    margin: -1.75rem 0 0 -1.75rem;
-    animation: ptn-counter-cw 34s linear infinite;
-  }
-
-  .ptn-orbit-node-outer {
-    width: 3.75rem;
-    height: 3.75rem;
-    margin: -1.875rem 0 0 -1.875rem;
-    animation: ptn-counter-ccw 48s linear infinite;
+    .ptn-orbit-running :is(.ptn-3d-arm, .ptn-3d-arm-reverse, .ptn-3d-billboard, .ptn-3d-billboard-reverse, .ptn-3d-gyro) {
+      animation-play-state: running;
+    }
   }
 }
 
-@keyframes ptn-orbit-cw {
-  from { transform: rotateZ(0deg); }
-  to { transform: rotateZ(360deg); }
+@keyframes ptn-3d-spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
 }
 
-@keyframes ptn-orbit-ccw {
-  from { transform: rotateZ(360deg); }
-  to { transform: rotateZ(0deg); }
+@keyframes ptn-3d-spin-reverse {
+  from { transform: rotate(360deg); }
+  to { transform: rotate(0deg); }
 }
 
-@keyframes ptn-counter-cw {
-  from { transform: rotateZ(5deg) rotateX(-44deg); }
-  to { transform: rotateZ(-355deg) rotateX(-44deg); }
+@keyframes ptn-3d-counter {
+  from { transform: rotate(5deg) rotateX(-44deg); }
+  to { transform: rotate(-355deg) rotateX(-44deg); }
 }
 
-@keyframes ptn-counter-ccw {
-  from { transform: rotateZ(-355deg) rotateX(-44deg); }
-  to { transform: rotateZ(5deg) rotateX(-44deg); }
+@keyframes ptn-3d-counter-reverse {
+  from { transform: rotate(-355deg) rotateX(-44deg); }
+  to { transform: rotate(5deg) rotateX(-44deg); }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .ptn-orbit-ring-inner,
-  .ptn-orbit-ring-outer,
-  .ptn-orbit-node-inner,
-  .ptn-orbit-node-outer {
-    animation: none !important;
-  }
+@keyframes ptn-3d-gyro-spin {
+  from { transform: rotateX(72deg) rotateY(18deg) rotate(0deg); }
+  to { transform: rotateX(72deg) rotateY(18deg) rotate(360deg); }
 }

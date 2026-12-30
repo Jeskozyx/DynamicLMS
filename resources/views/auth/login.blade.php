@@ -48,114 +48,101 @@
         Langsung ke form masuk
     </a>
 
-    <main class="mx-auto flex min-h-dvh w-full max-w-6xl flex-col justify-center px-4 py-6 sm:px-6 lg:px-8">
-        <div class="grid w-full items-stretch gap-6 lg:grid-cols-[1.08fr_0.92fr] lg:gap-8">
-            {{-- Left Column: Konstanta Top PTN Showcase (Desktop >= 1024px) --}}
+    <main class="flex min-h-dvh items-center justify-center px-4 py-8 lg:px-8">
+        <div class="mx-auto grid w-full max-w-6xl items-stretch gap-6 lg:grid-cols-[1.08fr_0.92fr] lg:gap-8">
+            {{-- Left Column: Konstanta Top PTN showcase (desktop >= 1024px), geometry 1:1 with lms.konstantaedu.com/login --}}
             <section
                 x-data="{ orbitPaused: window.matchMedia('(prefers-reduced-motion: reduce)').matches }"
-                :class="orbitPaused ? 'ptn-orbit-paused' : ''"
                 aria-label="Target kampus impian Konstanta Education"
-                class="lms-showcase-panel hidden w-full flex-col justify-between rounded-[28px] p-7 text-white lg:flex xl:p-9"
+                class="hidden w-full lg:flex"
             >
-                <div class="space-y-4">
-                    <span class="inline-flex items-center gap-2 rounded-full border-[1.5px] border-brand-navy/80 bg-lms-secondary px-3.5 py-1 text-[11px] font-extrabold uppercase tracking-wider text-brand-navy">
-                        <span class="size-2 rounded-full bg-[#006E78]" aria-hidden="true"></span>
-                        <span>Target Kampus Impian</span>
-                    </span>
+                <div
+                    :class="orbitPaused ? 'ptn-orbit-paused' : 'ptn-orbit-running'"
+                    class="lms-showcase-panel relative flex w-full flex-col justify-between overflow-hidden rounded-[28px] p-7 text-white xl:p-9"
+                >
+                    {{-- Warm amber glow rising from below the orbit --}}
+                    <div aria-hidden="true" class="pointer-events-none absolute -bottom-24 left-1/2 size-112 -translate-x-1/2 rounded-full bg-amber-300/20 blur-3xl"></div>
 
-                    <p class="text-4xl font-extrabold leading-[1.08] tracking-tight text-white xl:text-5xl">
-                        Top PTN
-                        <span class="ml-1 inline-block -rotate-1 rounded-xl border-[1.5px] border-brand-navy/85 bg-lms-secondary px-3 py-1 text-brand-navy shadow-[0_6px_16px_rgba(8,47,73,0.25)]">
-                            Indonesia
+                    <div class="relative z-30 max-w-lg">
+                        <span class="inline-flex items-center gap-2 rounded-full border-[1.5px] border-brand-navy/80 bg-lms-secondary px-3.5 py-1 text-[11px] font-extrabold uppercase tracking-wider text-brand-navy shadow-xs">
+                            <span aria-hidden="true" class="size-2 rounded-full bg-[#006E78]"></span>
+                            Target Kampus Impian
                         </span>
-                    </p>
 
-                    <p class="max-w-md text-sm font-medium leading-relaxed text-white/95">
-                        Pantau peta keterampilan, latihan adaptif, tugas, dan progres belajar menuju PTN impianmu bersama Konstanta.
-                    </p>
-                </div>
+                        <p class="mt-4 text-4xl font-black leading-[1.08] tracking-tight text-white drop-shadow-[0_2px_10px_rgba(8,47,73,0.25)] xl:text-5xl">
+                            Top PTN
+                            <span class="mt-1 inline-block -rotate-1 rounded-xl border-[1.5px] border-brand-navy/85 bg-lms-secondary px-3 py-1 text-brand-navy shadow-[0_6px_16px_rgba(8,47,73,0.25)]">Indonesia</span>
+                        </p>
 
-                {{-- 3D Orbital Stage with official PTN emblems, pause control, and reduced-motion support --}}
-                <div class="ptn-3d-stage my-2" aria-hidden="true">
-                    <div class="ptn-orbit-plane">
-                        {{-- Inner ring: 5 PTN --}}
-                        <div class="ptn-orbit-ring ptn-orbit-ring-inner">
+                        <p class="mt-3.5 max-w-md text-sm font-semibold leading-6 text-white sm:text-base">
+                            Pantau peta keterampilan, latihan adaptif, tugas, dan progres belajar menuju PTN impianmu bersama Konstanta!
+                        </p>
+                    </div>
+
+                    {{-- 3D orbital stage: tilted plane, 2 static rings, gyro ring, billboarded core and PTN tiles --}}
+                    <div aria-hidden="true" class="ptn-3d-stage relative z-20 mx-auto flex min-h-104 w-full flex-1 items-center justify-center xl:min-h-112">
+                        <div class="ptn-3d-plane relative flex size-full items-center justify-center">
+                            <div class="pointer-events-none absolute left-1/2 top-1/2 size-69 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-white/50 shadow-[0_0_28px_rgba(255,255,255,0.22)]"></div>
+                            <div class="pointer-events-none absolute left-1/2 top-1/2 size-122 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-dashed border-lms-secondary/80"></div>
+                            <div class="ptn-3d-gyro pointer-events-none absolute left-1/2 top-1/2 size-48 -translate-x-1/2 -translate-y-1/2 rounded-full border-[1.5px] border-lms-secondary/75"></div>
+
+                            <div class="ptn-3d-core relative z-10 flex size-28 flex-col items-center justify-center rounded-full border-2 border-white bg-white p-3 shadow-[0_18px_38px_rgba(16,42,67,0.32),0_0_0_8px_rgba(255,209,71,0.55)]">
+                                <img
+                                    src="{{ asset('images/brand/konstanta-logo-icon.png') }}"
+                                    alt=""
+                                    width="68"
+                                    height="68"
+                                    fetchpriority="high"
+                                    class="size-17 object-contain"
+                                >
+                            </div>
+
                             @foreach ($innerPtn as $index => $ptn)
-                                @php $angle = ($index * 72); @endphp
-                                <div
-                                    class="ptn-orbit-slot absolute left-1/2 top-1/2"
-                                    style="transform: rotateZ({{ $angle }}deg) translateX(7.75rem) rotateZ(-{{ $angle }}deg);"
-                                >
-                                    <span class="ptn-orbit-node ptn-orbit-node-inner" title="{{ $ptn['name'] }}">
-                                        <img
-                                            src="{{ asset($ptn['logo']) }}"
-                                            alt=""
-                                            width="42"
-                                            height="42"
-                                            decoding="async"
-                                            class="size-10 object-contain"
-                                        >
-                                    </span>
+                                <div class="ptn-3d-arm pointer-events-none absolute left-1/2 top-1/2" style="--orbit-duration: 38s; --orbit-delay: {{ -7.6 * $index }}s;">
+                                    <div class="ptn-3d-node" style="--orbit-radius: 138px;">
+                                        <div class="ptn-3d-billboard pointer-events-auto -ml-7.5 -mt-7.5 flex size-15 flex-col items-center justify-center rounded-2xl border border-brand-navy/20 bg-white p-1.5 shadow-[0_12px_26px_rgba(8,47,73,0.3)] transition-transform duration-200 hover:scale-115" title="{{ $ptn['name'] }}">
+                                            <img src="{{ asset($ptn['logo']) }}" alt="" width="36" height="36" decoding="async" class="size-9 object-contain">
+                                            <span class="mt-0.5 text-[9px] font-black leading-none text-brand-navy">{{ $ptn['code'] }}</span>
+                                        </div>
+                                    </div>
                                 </div>
                             @endforeach
-                        </div>
 
-                        {{-- Outer ring: 7 PTN --}}
-                        <div class="ptn-orbit-ring ptn-orbit-ring-outer">
                             @foreach ($outerPtn as $index => $ptn)
-                                @php $angle = round($index * (360 / 7), 1); @endphp
-                                <div
-                                    class="ptn-orbit-slot absolute left-1/2 top-1/2"
-                                    style="transform: rotateZ({{ $angle }}deg) translateX(12rem) rotateZ(-{{ $angle }}deg);"
-                                >
-                                    <span class="ptn-orbit-node ptn-orbit-node-outer" title="{{ $ptn['name'] }}">
-                                        <img
-                                            src="{{ asset($ptn['logo']) }}"
-                                            alt=""
-                                            width="44"
-                                            height="44"
-                                            decoding="async"
-                                            class="size-11 object-contain"
-                                        >
-                                    </span>
+                                <div class="ptn-3d-arm-reverse pointer-events-none absolute left-1/2 top-1/2" style="--orbit-duration: 56s; --orbit-delay: {{ -4 - 8 * $index }}s;">
+                                    <div class="ptn-3d-node" style="--orbit-radius: 244px;">
+                                        <div class="ptn-3d-billboard-reverse pointer-events-auto -ml-8 -mt-8 flex size-16 flex-col items-center justify-center rounded-2xl border border-brand-navy/20 bg-white p-1.5 shadow-[0_14px_30px_rgba(8,47,73,0.32)] transition-transform duration-200 hover:scale-115" title="{{ $ptn['name'] }}">
+                                            <img src="{{ asset($ptn['logo']) }}" alt="" width="40" height="40" decoding="async" class="size-10 object-contain">
+                                            <span class="mt-0.5 text-[9px] font-black leading-none text-brand-navy">{{ $ptn['code'] }}</span>
+                                        </div>
+                                    </div>
                                 </div>
                             @endforeach
                         </div>
                     </div>
 
-                    {{-- Center Konstanta Core --}}
-                    <div class="pointer-events-none absolute flex size-24 items-center justify-center rounded-full border-[3px] border-lms-secondary bg-white p-3 shadow-[0_14px_30px_rgba(8,47,73,0.35)]">
-                        <img
-                            src="{{ asset('images/brand/konstanta-logo-icon.png') }}"
-                            alt=""
-                            width="64"
-                            height="64"
-                            fetchpriority="high"
-                            class="size-full object-contain"
+                    <div class="relative z-30 mt-2 flex items-center justify-between gap-3 border-t border-white/25 pt-3">
+                        {{-- Pause control: required for motion longer than 5s (not present on the reference) --}}
+                        <button
+                            type="button"
+                            @click="orbitPaused = !orbitPaused"
+                            :aria-pressed="orbitPaused.toString()"
+                            class="inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-white/30 bg-white/15 px-3 text-xs font-bold text-white hover:bg-white/25"
                         >
+                            <span x-show="!orbitPaused" class="inline-flex items-center gap-1.5">
+                                <x-lms.icon name="pause" class="size-3.5" />
+                                <span>Jeda Orbit</span>
+                            </span>
+                            <span x-show="orbitPaused" x-cloak class="inline-flex items-center gap-1.5">
+                                <x-lms.icon name="play" class="size-3.5" />
+                                <span>Putar Orbit</span>
+                            </span>
+                        </button>
+
+                        <span class="rounded-full border-[1.5px] border-brand-navy/80 bg-lms-secondary px-3 py-0.5 text-[10px] font-extrabold text-brand-navy shadow-xs">
+                            TKA &middot; SNBP &middot; SNBT &middot; Mandiri
+                        </span>
                     </div>
-                </div>
-
-                <div class="flex items-center justify-between gap-3">
-                    <span class="inline-flex items-center rounded-full border border-white/25 bg-white/15 px-3.5 py-1.5 text-xs font-bold tracking-wide text-white">
-                        TKA &middot; SNBP &middot; SNBT &middot; Mandiri
-                    </span>
-
-                    <button
-                        type="button"
-                        @click="orbitPaused = !orbitPaused"
-                        :aria-pressed="orbitPaused.toString()"
-                        class="inline-flex min-h-11 items-center gap-2 rounded-xl border border-white/30 bg-white/15 px-3.5 py-2 text-xs font-bold text-white hover:bg-white/25"
-                    >
-                        <span x-show="!orbitPaused" class="inline-flex items-center gap-1.5">
-                            <x-lms.icon name="pause" class="size-3.5" />
-                            <span>Jeda Orbit</span>
-                        </span>
-                        <span x-show="orbitPaused" x-cloak class="inline-flex items-center gap-1.5">
-                            <x-lms.icon name="play" class="size-3.5" />
-                            <span>Putar Orbit</span>
-                        </span>
-                    </button>
                 </div>
             </section>
 
