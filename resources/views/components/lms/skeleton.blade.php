@@ -49,9 +49,9 @@
                 <span class="lms-skeleton-bar h-11 w-36 rounded-xl"></span>
             </div>
 
-            <div class="grid min-w-0 items-center gap-4 md:grid-cols-[1fr_236px]">
+            <div class="grid min-w-0 items-center gap-4 md:grid-cols-[1fr_230px]">
                 <div class="flex flex-col items-center justify-center py-2">
-                    <span class="lms-skeleton-bar size-56 rounded-full"></span>
+                    <span class="lms-skeleton-bar size-72 max-w-full rounded-full"></span>
                     <div class="mt-3 flex gap-4">
                         <span class="lms-skeleton-bar h-3 w-20"></span>
                         <span class="lms-skeleton-bar h-3 w-28"></span>

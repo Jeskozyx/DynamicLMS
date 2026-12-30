@@ -113,12 +113,12 @@
             }
             const p = this.activeAxis?.tooltip_placement ?? 'top';
             if (p === 'right' || p === 'bottom-right') {
-                return 'md:right-[92px] md:top-1/2 md:-translate-y-1/2';
+                return 'md:right-[112px] md:top-1/2 md:-translate-y-1/2';
             }
             if (p === 'left' || p === 'bottom-left') {
-                return 'md:left-[92px] md:top-1/2 md:-translate-y-1/2';
+                return 'md:left-[112px] md:top-1/2 md:-translate-y-1/2';
             }
-            return 'md:left-1/2 md:-translate-x-1/2 md:top-[52px]';
+            return 'md:left-1/2 md:-translate-x-1/2 md:top-[64px]';
         },
         statusBadgeClass(key) {
             if (key === 'mastered') return 'bg-lms-primary-soft text-lms-primary-strong border-lms-primary/30';
@@ -221,16 +221,16 @@
 
         <div
             class="grid min-w-0 items-center gap-4"
-            :class="showTable ? 'grid-cols-1' : 'md:grid-cols-[1fr_236px]'"
+            :class="showTable ? 'grid-cols-1' : 'md:grid-cols-[1fr_230px]'"
         >
             {{-- Inline Blade SVG 7-Axis Radar Chart + Dedicated Floating Hover Panel --}}
             <div x-show="!showTable" class="flex min-w-0 flex-col items-center justify-center">
-                <div class="relative mx-auto w-full max-w-[276px]">
+                <div class="relative mx-auto w-full max-w-[356px]">
                     <div class="relative aspect-square w-full">
                         <svg
-                            viewBox="0 0 276 276"
-                            width="276"
-                            height="276"
+                            viewBox="0 0 360 360"
+                            width="360"
+                            height="360"
                             role="img"
                             aria-label="Radar Chart 7 Subtes UTBK-SNBT untuk {{ $profile['student']->name }}"
                             class="block h-full w-full"
@@ -240,42 +240,46 @@
                                     points="{{ $ring['points'] }}"
                                     fill="none"
                                     stroke="{{ $ring['is_target'] ? '#d97706' : '#cbd5e1' }}"
-                                    stroke-width="{{ $ring['is_target'] ? '1.8' : '1' }}"
-                                    @if ($ring['is_target']) stroke-dasharray="4 3" @endif
+                                    stroke-width="{{ $ring['is_target'] ? '2' : '1.1' }}"
+                                    @if ($ring['is_target']) stroke-dasharray="5 3.5" @endif
                                 />
                             @endforeach
 
                             @foreach ($profile['axes'] as $axisIndex => $axis)
                                 <line
-                                    x1="138"
-                                    y1="138"
+                                    x1="180"
+                                    y1="180"
                                     x2="{{ $axis['outer_x'] }}"
                                     y2="{{ $axis['outer_y'] }}"
                                     stroke="#e2e8f0"
-                                    stroke-width="1"
+                                    stroke-width="1.1"
                                     class="transition-all duration-200 ease-out"
                                     :stroke="activeIndex === {{ $axisIndex }} ? '#007f87' : '#e2e8f0'"
-                                    :stroke-width="activeIndex === {{ $axisIndex }} ? '2' : '1'"
+                                    :stroke-width="activeIndex === {{ $axisIndex }} ? '2.2' : '1.1'"
                                 />
                             @endforeach
 
                             @if ($profile['has_radar_data'])
                                 <polygon
                                     points="{{ $profile['data_polygon_points'] }}"
-                                    fill="rgba(0, 127, 135, 0.22)"
+                                    fill="rgba(0, 127, 135, 0.20)"
                                     stroke="#007f87"
-                                    stroke-width="2.5"
+                                    stroke-width="2.8"
                                     stroke-linejoin="round"
                                 />
 
                                 @foreach ($profile['axes'] as $axisIndex => $axis)
                                     @php
-                                        $dotColor = match ($axis['status']) {
-                                            \App\Enums\MasteryStatus::Mastered => '#007f87',
-                                            \App\Enums\MasteryStatus::Developing => '#d97706',
-                                            \App\Enums\MasteryStatus::NeedsAttention => '#be185d',
-                                            default => '#94a3b8',
-                                        };
+                                        $axScore = $axis['score'];
+                                        $dotColor = $axScore === null
+                                            ? '#94a3b8'
+                                            : ($axScore >= 85
+                                                ? '#10b981'
+                                                : ($axScore >= $threshold
+                                                    ? '#84cc16'
+                                                    : ($axScore >= 55
+                                                        ? '#f59e0b'
+                                                        : ($axScore >= 40 ? '#f97316' : '#dc2626'))));
                                     @endphp
                                     <g
                                         class="cursor-pointer"
@@ -285,31 +289,31 @@
                                         <circle
                                             cx="{{ $axis['x'] }}"
                                             cy="{{ $axis['y'] }}"
-                                            r="14"
+                                            r="16"
                                             fill="transparent"
                                         />
                                         <circle
                                             cx="{{ $axis['x'] }}"
                                             cy="{{ $axis['y'] }}"
-                                            r="10"
+                                            r="12"
                                             fill="{{ $dotColor }}"
                                             class="transition-opacity duration-200 ease-out"
-                                            :fill-opacity="activeIndex === {{ $axisIndex }} ? '0.24' : '0'"
+                                            :fill-opacity="activeIndex === {{ $axisIndex }} ? '0.26' : '0'"
                                         />
                                         <circle
                                             cx="{{ $axis['x'] }}"
                                             cy="{{ $axis['y'] }}"
-                                            r="4.5"
+                                            r="5.5"
                                             fill="{{ $dotColor }}"
                                             stroke="#ffffff"
-                                            stroke-width="1.5"
+                                            stroke-width="2"
                                             class="transition-all duration-200 ease-out"
-                                            :r="activeIndex === {{ $axisIndex }} ? '6.2' : '4.5'"
+                                            :r="activeIndex === {{ $axisIndex }} ? '7.5' : '5.5'"
                                         />
                                     </g>
                                 @endforeach
                             @else
-                                <text x="138" y="142" text-anchor="middle" font-size="12" font-weight="700" fill="#5f7282">
+                                <text x="180" y="185" text-anchor="middle" font-size="14" font-weight="700" fill="#5f7282">
                                     Belum ada riwayat latihan
                                 </text>
                             @endif
@@ -319,16 +323,16 @@
                                     x="{{ $axis['label_x'] }}"
                                     y="{{ $axis['label_y'] - 3 }}"
                                     text-anchor="middle"
-                                    font-size="12"
+                                    font-size="13.5"
                                     font-weight="800"
                                     fill="#102a43"
                                     class="pointer-events-none"
                                 >{{ $axis['code'] }}</text>
                                 <text
                                     x="{{ $axis['label_x'] }}"
-                                    y="{{ $axis['label_y'] + 11 }}"
+                                    y="{{ $axis['label_y'] + 13 }}"
                                     text-anchor="middle"
-                                    font-size="12"
+                                    font-size="13.5"
                                     font-weight="700"
                                     fill="#00656c"
                                     class="pointer-events-none"

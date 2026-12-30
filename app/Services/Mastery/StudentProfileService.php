@@ -30,10 +30,10 @@ class StudentProfileService
         $masteries = $student->skillMasteries->keyBy('skill_id');
         $masteredThreshold = (int) config('lms.mastery.mastered_min_score', 75);
 
-        $size = 276.0;
+        $size = 360.0;
         $cx = $size / 2;
         $cy = $size / 2;
-        $maxR = $size * 0.34;
+        $maxR = $size * 0.365;
         $axisCount = max(1, $topics->count());
 
         $pointAt = static function (int $index, float $percent) use ($cx, $cy, $maxR, $axisCount): array {
@@ -159,15 +159,15 @@ class StudentProfileService
 
             [$x, $y] = $pointAt($index, (float) ($score ?? 0));
             [$outerX, $outerY] = $pointAt($index, 100.0);
-            [$labelX, $labelY] = $pointAt($index, 124.0);
+            [$labelX, $labelY] = $pointAt($index, 119.5);
 
             // Pick quadrant-aware placement so the floating hover panel sits cleanly beside each axis without clipping.
-            if ($labelY < 55.0) {
+            if ($labelY < $size * 0.20) {
                 $tooltipPlacement = 'top';
             } elseif ($labelX > $cx + 10.0) {
-                $tooltipPlacement = $labelY > 210.0 ? 'bottom-right' : 'right';
+                $tooltipPlacement = $labelY > $size * 0.76 ? 'bottom-right' : 'right';
             } else {
-                $tooltipPlacement = $labelY > 210.0 ? 'bottom-left' : 'left';
+                $tooltipPlacement = $labelY > $size * 0.76 ? 'bottom-left' : 'left';
             }
 
             $playableSkill = $topicSkills
@@ -210,8 +210,8 @@ class StudentProfileService
                 'outer_x' => $outerX,
                 'outer_y' => $outerY,
                 'label_x_pct' => round(($labelX / $size) * 100, 2),
-                // Visual midpoint of the two SVG label lines (code at label_y - 3, score at label_y + 11)
-                'label_y_pct' => round((($labelY - 1.0) / $size) * 100, 2),
+                // Visual midpoint of the two SVG label lines (code at label_y - 3, score at label_y + 13)
+                'label_y_pct' => round((($labelY + 1.0) / $size) * 100, 2),
             ];
         }
 
