@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\DevQuickLoginController;
+use App\Http\Controllers\Tutor\QuestionTemplateController;
 use App\Livewire\Admin\ClassroomDirectory;
 use App\Livewire\Admin\SkillMapDirectory;
 use App\Livewire\Admin\SystemOverview;
@@ -11,6 +12,7 @@ use App\Livewire\Student\QuizCatalog;
 use App\Livewire\Student\SkillMapOverview;
 use App\Livewire\Tutor\ClassDashboard;
 use App\Livewire\Tutor\QuestionBankPreview;
+use App\Livewire\Tutor\QuestionForm;
 use App\Livewire\Tutor\RemedialQueue;
 use App\Models\User;
 use Illuminate\Http\RedirectResponse;
@@ -49,6 +51,9 @@ Route::prefix('tutor')
         Route::get('/', RemedialQueue::class)->name('dashboard');
         Route::get('/kelas', ClassDashboard::class)->name('classes');
         Route::get('/bank-soal', QuestionBankPreview::class)->name('questions');
+        Route::get('/bank-soal/buat', QuestionForm::class)->name('questions.create');
+        Route::get('/bank-soal/template', QuestionTemplateController::class)->name('questions.template');
+        Route::get('/bank-soal/{question}/edit', QuestionForm::class)->name('questions.edit');
     });
 
 Route::prefix('admin')

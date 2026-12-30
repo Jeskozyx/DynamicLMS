@@ -44,7 +44,7 @@
                     <div class="rounded-2xl border border-white/15 bg-white/10 px-4 py-3 text-center">
                         <p class="text-xs text-white/80">Skor Saat Ini</p>
                         <p class="mt-0.5 text-2xl font-black tabular-nums">
-                            {{ $priorityMastery ? number_format($priorityScore, 0).'%' : 'Belum Diuji' }}
+                            {{ $priorityMastery ? number_format($priorityScore, 0).'%' : 'N/A' }}
                         </p>
                     </div>
                     <x-lms.button

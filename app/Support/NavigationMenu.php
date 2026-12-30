@@ -39,6 +39,7 @@ class NavigationMenu
                     'group' => 'Kurikulum',
                     'items' => [
                         ['label' => 'Bank Soal & Q-Matrix', 'route' => 'tutor.questions', 'icon' => 'layers'],
+                        ['label' => 'Buat Soal Baru', 'route' => 'tutor.questions.create', 'icon' => 'plus'],
                     ],
                 ],
             ],

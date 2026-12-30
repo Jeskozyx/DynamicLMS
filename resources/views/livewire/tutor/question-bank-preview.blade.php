@@ -1,24 +1,83 @@
 <div class="space-y-6">
     <div class="flex flex-wrap items-end justify-between gap-4">
         <div>
-            <h1 class="lms-page-title">Bank Soal dan Cakupan Q-Matrix</h1>
+            <h1 class="lms-page-title">Bank Soal dan Pemetaan Q-Matrix</h1>
             <p class="mt-1 text-sm text-muted-foreground">
-                Pantau cadangan soal per level kesulitan dan periksa pemetaan keterampilan Q-Matrix pada setiap butir soal.
+                Buat soal baru per tingkat kesulitan, impor template JSON, dan pantau kecukupan cadangan soal Q-Matrix.
             </p>
         </div>
-        <x-lms.button variant="surface" :href="route('tutor.dashboard')">
-            <x-lms.icon name="chevron-left" class="size-4" />
-            <span>Kembali ke Antrean Remedial</span>
-        </x-lms.button>
+
+        <div class="flex flex-wrap items-center gap-2">
+            <x-lms.button variant="primary" :href="route('tutor.questions.create')">
+                <x-lms.icon name="plus" class="size-4" />
+                <span>Buat Soal Baru</span>
+            </x-lms.button>
+            <x-lms.button type="button" variant="surface" wire:click="toggleImportPanel">
+                <x-lms.icon name="upload" class="size-4" />
+                <span>Impor Template JSON</span>
+            </x-lms.button>
+            <a href="{{ route('tutor.questions.template') }}" class="btn-soft-lms">
+                <x-lms.icon name="download" class="size-4" />
+                <span>Unduh Template</span>
+            </a>
+        </div>
     </div>
 
-    {{-- Q-Matrix reserve readiness per skill --}}
+    @if ($statusBanner)
+        <div role="status" aria-live="polite">
+            <x-lms.alert variant="success" title="Bank Soal Diperbarui">
+                {{ $statusBanner }}
+            </x-lms.alert>
+        </div>
+    @endif
+
+    {{-- Collapsible JSON Bulk Template Import Panel --}}
+    @if ($showImportPanel)
+        <x-lms.card
+            title="Impor Soal dari Template JSON (Dibagi per Tingkat Kesulitan)"
+            subtitle="Unduh template berisi contoh 1 soal Mudah, 1 Sedang, dan 1 Sulit, edit isinya, lalu unggah kembali di sini."
+        >
+            <form wire:submit="importJson" class="space-y-4">
+                <div class="grid gap-4 md:grid-cols-[1fr_auto] md:items-end">
+                    <div>
+                        <label for="tutor-json-import-file" class="mb-1.5 block text-xs font-extrabold uppercase tracking-wider text-brand-navy">
+                            File Template JSON (.json, maks 1 MB)
+                        </label>
+                        <input
+                            id="tutor-json-import-file"
+                            type="file"
+                            accept=".json,application/json"
+                            wire:model="importFile"
+                            @error('importFile') aria-invalid="true" aria-describedby="json-import-error" @enderror
+                            class="field-input-lms py-2 file:mr-3 file:rounded-lg file:border-0 file:bg-lms-primary-soft file:px-3 file:py-1 file:text-xs file:font-bold file:text-lms-primary-strong"
+                        >
+                        @error('importFile')
+                            <p id="json-import-error" class="mt-1.5 text-xs font-semibold text-destructive-text">{{ $message }}</p>
+                        @enderror
+                    </div>
+
+                    <div class="flex flex-wrap items-center gap-2">
+                        <x-lms.button type="button" variant="ghost" wire:click="toggleImportPanel">
+                            Tutup
+                        </x-lms.button>
+                        <x-lms.button type="submit" variant="primary" wire:loading.attr="disabled">
+                            <x-lms.icon name="upload" class="size-4" />
+                            <span wire:loading.remove wire:target="importJson,importFile">Unggah &amp; Impor Soal</span>
+                            <span wire:loading wire:target="importJson,importFile">Memproses file...</span>
+                        </x-lms.button>
+                    </div>
+                </div>
+            </form>
+        </x-lms.card>
+    @endif
+
+    {{-- Q-Matrix reserve readiness per skill with direct per-difficulty create links --}}
     <x-lms.card
         title="Kecukupan Cadangan Soal per Keterampilan (Q-Matrix)"
-        subtitle="Target minimal cadangan adalah {{ $minReserve }} soal per tingkat kesulitan (Mudah, Sedang, Sulit)."
+        subtitle="Target minimal cadangan adalah {{ $minReserve }} soal per level. Klik tombol + di kolom Mudah, Sedang, atau Sulit untuk langsung menambah soal di level tersebut."
     >
         <div class="overflow-x-auto">
-            <table class="w-full min-w-[36rem] border-collapse text-left text-sm">
+            <table class="w-full min-w-[42rem] border-collapse text-left text-sm">
                 <thead>
                     <tr class="bg-brand-navy text-xs uppercase text-white">
                         <th class="rounded-tl-lg px-4 py-3 font-bold">Kode</th>
@@ -37,9 +96,23 @@
                                 <p class="font-semibold text-brand-navy">{{ $row['skill']->name }}</p>
                                 <p class="text-xs text-muted-foreground">{{ $row['skill']->topic->name }}</p>
                             </td>
-                            <td class="px-4 py-3 font-bold tabular-nums">{{ $row['easy'] }}</td>
-                            <td class="px-4 py-3 font-bold tabular-nums">{{ $row['medium'] }}</td>
-                            <td class="px-4 py-3 font-bold tabular-nums">{{ $row['hard'] }}</td>
+                            @foreach (['easy' => 'Mudah', 'medium' => 'Sedang', 'hard' => 'Sulit'] as $levelKey => $levelName)
+                                <td class="px-4 py-3">
+                                    <div class="flex items-center gap-2">
+                                        <span class="font-bold tabular-nums {{ $row[$levelKey] < $minReserve ? 'text-priority-text' : 'text-brand-navy' }}">
+                                            {{ $row[$levelKey] }}
+                                        </span>
+                                        <a
+                                            href="{{ route('tutor.questions.create', ['skill' => $row['skill']->code, 'difficulty' => $levelKey]) }}"
+                                            title="Tambah soal {{ $levelName }} untuk {{ $row['skill']->code }}"
+                                            aria-label="Tambah soal {{ $levelName }} untuk {{ $row['skill']->name }}"
+                                            class="inline-flex size-11 items-center justify-center rounded-xl border border-border bg-white text-lms-primary-strong transition-colors hover:border-lms-primary hover:bg-lms-primary-soft"
+                                        >
+                                            <x-lms.icon name="plus" class="size-3.5" />
+                                        </a>
+                                    </div>
+                                </td>
+                            @endforeach
                             <td class="px-4 py-3">
                                 @if ($row['is_ready'])
                                     <span class="inline-flex min-h-[26px] items-center gap-1 rounded-full border border-lms-primary/30 bg-lms-primary-soft px-3 py-0.5 text-xs font-semibold text-lms-primary-strong">
@@ -60,47 +133,68 @@
         </div>
     </x-lms.card>
 
-    {{-- Filter bar for Bank Soal --}}
-    <x-lms.card title="Daftar Bank Soal Terdaftar">
-        <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-            <div>
-                <label for="tutor-bank-search" class="mb-1 block text-xs font-bold text-brand-navy">Cari Soal</label>
-                <input
-                    id="tutor-bank-search"
-                    type="search"
-                    wire:model.live.debounce.250ms="search"
-                    placeholder="Kode, teks soal, konsep..."
-                    class="field-input-lms"
+    {{-- Bank Soal list grouped by difficulty tabs --}}
+    <x-lms.card title="Daftar Bank Soal per Tingkat Kesulitan">
+        {{-- Single-row difficulty tabs with non-color bottom indicator --}}
+        <div
+            role="tablist"
+            aria-label="Filter soal berdasarkan tingkat kesulitan"
+            class="flex flex-nowrap gap-1 overflow-x-auto border-b border-border pb-px"
+        >
+            @foreach ([
+                ['key' => 'all', 'label' => 'Semua Level', 'count' => $difficultyCounts['all']],
+                ['key' => 'easy', 'label' => 'Mudah', 'count' => $difficultyCounts['easy']],
+                ['key' => 'medium', 'label' => 'Sedang', 'count' => $difficultyCounts['medium']],
+                ['key' => 'hard', 'label' => 'Sulit', 'count' => $difficultyCounts['hard']],
+            ] as $tab)
+                @php $activeTab = $difficultyFilter === $tab['key']; @endphp
+                <button
+                    type="button"
+                    role="tab"
+                    aria-selected="{{ $activeTab ? 'true' : 'false' }}"
+                    wire:click="setDifficultyFilter('{{ $tab['key'] }}')"
+                    class="relative inline-flex min-h-11 shrink-0 items-center gap-2 px-4 py-2 text-sm font-bold transition-colors {{ $activeTab ? 'text-lms-primary-strong after:absolute after:inset-x-0 after:bottom-0 after:border-b-[3px] after:border-lms-primary' : 'text-muted-foreground hover:text-brand-navy' }}"
                 >
-            </div>
-            <div>
-                <label for="tutor-topic-filter" class="mb-1 block text-xs font-bold text-brand-navy">Topik</label>
-                <select id="tutor-topic-filter" wire:model.live="topicFilter" class="field-input-lms">
-                    <option value="all">Semua Topik</option>
-                    @foreach ($topics as $topic)
-                        <option value="{{ $topic->code }}">{{ $topic->name }}</option>
-                    @endforeach
-                </select>
-            </div>
-            <div>
-                <label for="tutor-difficulty-filter" class="mb-1 block text-xs font-bold text-brand-navy">Tingkat Kesulitan</label>
-                <select id="tutor-difficulty-filter" wire:model.live="difficultyFilter" class="field-input-lms">
-                    <option value="all">Semua Level</option>
-                    @foreach ($difficulties as $level)
-                        <option value="{{ $level->value }}">{{ $level->label() }}</option>
-                    @endforeach
-                </select>
-            </div>
-            <div>
-                <label for="tutor-type-filter" class="mb-1 block text-xs font-bold text-brand-navy">Tipe Soal</label>
-                <select id="tutor-type-filter" wire:model.live="typeFilter" class="field-input-lms">
-                    <option value="all">Semua Tipe</option>
-                    @foreach ($types as $type)
-                        <option value="{{ $type->value }}">{{ $type->label() }}</option>
-                    @endforeach
-                </select>
-            </div>
+                    <span>{{ $tab['label'] }}</span>
+                    <span class="rounded-full px-2 py-0.5 text-xs tabular-nums {{ $activeTab ? 'bg-lms-primary-soft text-lms-primary-strong' : 'bg-muted text-muted-foreground' }}">
+                        {{ $tab['count'] }}
+                    </span>
+                </button>
+            @endforeach
         </div>
+
+        <search class="mt-4">
+            <div class="grid gap-3 sm:grid-cols-3">
+                <div>
+                    <label for="tutor-bank-search" class="mb-1 block text-xs font-bold text-brand-navy">Cari Soal</label>
+                    <input
+                        id="tutor-bank-search"
+                        type="search"
+                        wire:model.live.debounce.250ms="search"
+                        placeholder="Kode, teks soal, konsep..."
+                        class="field-input-lms"
+                    >
+                </div>
+                <div>
+                    <label for="tutor-topic-filter" class="mb-1 block text-xs font-bold text-brand-navy">Topik</label>
+                    <select id="tutor-topic-filter" wire:model.live="topicFilter" class="field-input-lms">
+                        <option value="all">Semua Topik</option>
+                        @foreach ($topics as $topic)
+                            <option value="{{ $topic->code }}">{{ $topic->name }}</option>
+                        @endforeach
+                    </select>
+                </div>
+                <div>
+                    <label for="tutor-type-filter" class="mb-1 block text-xs font-bold text-brand-navy">Tipe Soal</label>
+                    <select id="tutor-type-filter" wire:model.live="typeFilter" class="field-input-lms">
+                        <option value="all">Semua Tipe</option>
+                        @foreach ($types as $type)
+                            <option value="{{ $type->value }}">{{ $type->label() }}</option>
+                        @endforeach
+                    </select>
+                </div>
+            </div>
+        </search>
 
         <div class="mt-4 flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
             <span>Menampilkan <strong class="tabular-nums text-brand-navy">{{ $questions->count() }}</strong> butir soal</span>
@@ -111,19 +205,29 @@
             <div class="mt-4">
                 <x-lms.empty-state
                     title="Tidak ada butir soal pada filter ini"
-                    description="Atur ulang filter pencarian untuk melihat kembali seluruh 45 soal yang tersinkron."
+                    description="Atur ulang filter pencarian atau buat soal baru untuk tingkat kesulitan ini."
                     icon="layers"
                 >
                     <x-slot:action>
-                        <x-lms.button variant="primary" size="sm" wire:click="resetFilters">
-                            Reset Filter
-                        </x-lms.button>
+                        <div class="flex flex-wrap items-center justify-center gap-2">
+                            <x-lms.button variant="surface" size="sm" wire:click="resetFilters">
+                                Reset Filter
+                            </x-lms.button>
+                            <x-lms.button
+                                variant="primary"
+                                size="sm"
+                                :href="route('tutor.questions.create', $difficultyFilter !== 'all' ? ['difficulty' => $difficultyFilter] : [])"
+                            >
+                                <x-lms.icon name="plus" class="size-3.5" />
+                                <span>Buat Soal Baru</span>
+                            </x-lms.button>
+                        </div>
                     </x-slot:action>
                 </x-lms.empty-state>
             </div>
         @else
             <div class="mt-4 overflow-x-auto">
-                <table class="w-full min-w-[44rem] border-collapse text-left text-sm">
+                <table class="w-full min-w-[48rem] border-collapse text-left text-sm">
                     <thead>
                         <tr class="bg-brand-navy text-xs uppercase text-white">
                             <th class="rounded-tl-lg px-4 py-3 font-bold">Kode &amp; Sumber</th>
@@ -135,7 +239,14 @@
                     </thead>
                     <tbody class="divide-y divide-border">
                         @foreach ($questions as $question)
-                            <tr>
+                            @php
+                                $diffPill = match ($question->difficulty->value) {
+                                    'easy' => 'bg-lms-primary-soft text-lms-primary-strong border-lms-primary/30',
+                                    'hard' => 'bg-priority-bg text-priority-text border-pink-300',
+                                    default => 'bg-lms-secondary-soft text-brand-navy border-amber-400/70',
+                                };
+                            @endphp
+                            <tr wire:key="bank-q-{{ $question->id }}">
                                 <td class="px-4 py-3 align-top">
                                     <p class="font-mono text-xs font-bold text-brand-navy">{{ $question->external_id ?? 'LOKAL-'.$question->id }}</p>
                                     <p class="mt-0.5 text-xs text-muted-foreground">{{ $question->source->label() }}</p>
@@ -144,8 +255,10 @@
                                     {{ \Illuminate\Support\Str::limit($question->stem, 95) }}
                                 </td>
                                 <td class="px-4 py-3 align-top">
-                                    <p class="font-semibold text-brand-navy">{{ $question->difficulty->label() }}</p>
-                                    <p class="text-xs text-muted-foreground">{{ $question->type->label() }}</p>
+                                    <span class="inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-bold {{ $diffPill }}">
+                                        {{ $question->difficulty->label() }}
+                                    </span>
+                                    <p class="mt-1 text-xs text-muted-foreground">{{ $question->type->label() }}</p>
                                 </td>
                                 <td class="px-4 py-3 align-top">
                                     <div class="flex flex-wrap gap-1">
@@ -157,9 +270,31 @@
                                     </div>
                                 </td>
                                 <td class="px-4 py-3 align-top">
-                                    <x-lms.button variant="surface" size="sm" wire:click="inspectQuestion({{ $question->id }})">
-                                        Pratinjau
-                                    </x-lms.button>
+                                    <div class="flex flex-wrap items-center gap-1.5">
+                                        <x-lms.button variant="surface" size="sm" wire:click="inspectQuestion({{ $question->id }})">
+                                            Pratinjau
+                                        </x-lms.button>
+                                        @unless ($question->source->isReadOnly())
+                                            <a
+                                                href="{{ route('tutor.questions.edit', $question) }}"
+                                                aria-label="Edit soal {{ $question->external_id ?? $question->id }}"
+                                                class="inline-flex min-h-11 items-center gap-1 rounded-full border border-border bg-white px-3 text-xs font-semibold text-brand-navy hover:border-lms-primary hover:text-lms-primary-strong"
+                                            >
+                                                <x-lms.icon name="pencil" class="size-3.5" />
+                                                <span>Edit</span>
+                                            </a>
+                                        @endunless
+                                        @if ($question->source === \App\Enums\QuestionSource::Local)
+                                            <button
+                                                type="button"
+                                                wire:click="confirmDelete({{ $question->id }})"
+                                                aria-label="Hapus soal {{ $question->external_id ?? $question->id }}"
+                                                class="inline-flex size-11 items-center justify-center rounded-full border border-border bg-white text-muted-foreground hover:border-destructive hover:text-destructive-text"
+                                            >
+                                                <x-lms.icon name="trash-2" class="size-3.5" />
+                                            </button>
+                                        @endif
+                                    </div>
                                 </td>
                             </tr>
                         @endforeach
@@ -190,7 +325,7 @@
             <div class="flex items-center justify-between gap-3 border-b border-border px-5 py-4 sm:px-6">
                 <div>
                     <p class="font-mono text-xs font-bold text-lms-primary-strong">
-                        {{ $selectedQuestion->external_id }} &middot; {{ $selectedQuestion->source->label() }}
+                        {{ $selectedQuestion->external_id }} &middot; {{ $selectedQuestion->source->label() }} &middot; {{ $selectedQuestion->difficulty->label() }}
                     </p>
                     <h2 id="tutor-inspect-title" class="text-base font-bold text-brand-navy sm:text-lg">
                         Detail Soal &amp; Pemetaan Q-Matrix
@@ -241,8 +376,58 @@
                 </div>
             </div>
 
-            <div class="flex justify-end border-t border-border bg-brand-off-white px-5 py-3.5 sm:px-6">
+            <div class="flex flex-wrap justify-between gap-2 border-t border-border bg-brand-off-white px-5 py-3.5 sm:px-6">
+                @unless ($selectedQuestion->source->isReadOnly())
+                    <x-lms.button variant="soft" size="sm" :href="route('tutor.questions.edit', $selectedQuestion)">
+                        <x-lms.icon name="pencil" class="size-3.5" />
+                        <span>Edit Soal Ini</span>
+                    </x-lms.button>
+                @else
+                    <span></span>
+                @endunless
                 <x-lms.button variant="surface" size="sm" wire:click="closeInspect">Tutup</x-lms.button>
+            </div>
+        @endif
+    </dialog>
+
+    {{-- Native <dialog> delete confirmation for local Tutor questions --}}
+    <dialog
+        id="tutor-question-delete-dialog"
+        wire:ignore.self
+        closedby="any"
+        aria-labelledby="tutor-delete-title"
+        class="lms-modal-dialog max-w-md"
+        x-data="{ open: @entangle('deletingQuestionId') }"
+        x-effect="
+            if (open) {
+                if (!$el.open) { $el.showModal(); }
+            } else if ($el.open) {
+                $el.close();
+            }
+        "
+        x-on:close="if (open) { $wire.cancelDelete(); }"
+    >
+        @if ($deletingQuestion)
+            <div class="space-y-4 p-6">
+                <h2 id="tutor-delete-title" class="text-base font-extrabold text-brand-navy">
+                    Hapus soal {{ $deletingQuestion->external_id ?? 'LOKAL-'.$deletingQuestion->id }}?
+                </h2>
+                <p class="text-sm text-muted-foreground">
+                    Soal buatan lokal ini akan diarsipkan dan tidak lagi muncul pada sesi Latihan Adaptif baru. Riwayat percobaan siswa sebelumnya tetap aman.
+                </p>
+                <div class="flex justify-end gap-2 pt-2">
+                    <x-lms.button type="button" variant="surface" size="sm" wire:click="cancelDelete">
+                        Batal
+                    </x-lms.button>
+                    <button
+                        type="button"
+                        wire:click="deleteConfirmed"
+                        class="inline-flex min-h-11 items-center gap-1.5 rounded-full bg-destructive px-4 text-xs font-bold text-white hover:bg-destructive-text"
+                    >
+                        <x-lms.icon name="trash-2" class="size-3.5" />
+                        <span>Ya, Hapus Soal</span>
+                    </button>
+                </div>
             </div>
         @endif
     </dialog>
