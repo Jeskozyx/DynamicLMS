@@ -7,6 +7,7 @@ return [
         'promote_to_hard_streak' => 3,
         'master_at_hard_streak' => 4,
         'demote_on_wrong_count' => 1,
+        'demote_mode' => 'stepwise',
         'stop_for_remedial_wrong_count' => 6,
         'allow_skip' => false,
         'default_time_limit_seconds' => 90,

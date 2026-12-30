@@ -10,6 +10,7 @@ use App\Policies\RemedialPolicy;
 use App\Policies\StudentProgressPolicy;
 use App\Services\Mastery\MasteryCalculatorInterface;
 use App\Services\Mastery\SimpleAccuracyCalculator;
+use App\Services\Settings\LmsSettingsService;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\ServiceProvider;
 
@@ -20,10 +21,12 @@ class AppServiceProvider extends ServiceProvider
         $this->app->bind(MasteryCalculatorInterface::class, SimpleAccuracyCalculator::class);
     }
 
-    public function boot(): void
+    public function boot(LmsSettingsService $settings): void
     {
         Gate::policy(PracticeSession::class, StudentProgressPolicy::class);
         Gate::policy(RemedialRecommendation::class, RemedialPolicy::class);
         Gate::policy(Classroom::class, ClassroomPolicy::class);
+
+        $settings->applyToConfig();
     }
 }

@@ -185,6 +185,7 @@ class AdaptiveEngineService
             $promoteToHard = (int) config('lms.adaptive.promote_to_hard_streak', 3);
             $masterAtHard = (int) config('lms.adaptive.master_at_hard_streak', 4);
             $demoteOnWrong = (int) config('lms.adaptive.demote_on_wrong_count', 1);
+            $demoteMode = (string) config('lms.adaptive.demote_mode', 'stepwise');
             $stopWrong = (int) config('lms.adaptive.stop_for_remedial_wrong_count', 6);
 
             $nextLevel = $previousLevel;
@@ -216,11 +217,18 @@ class AdaptiveEngineService
                 $prefix = $isTimeout ? 'Waktu habis (dihitung keliru)' : 'Jawaban belum tepat';
 
                 if ($wrongStreakAtLevel >= $demoteOnWrong && $previousLevel === DifficultyLevel::Hard) {
-                    $nextLevel = DifficultyLevel::Medium;
-                    $transitionReason = "{$prefix} di level Sulit: turun ke level Sedang untuk stabilisasi pemahaman.";
+                    if ($demoteMode === 'direct_to_easy') {
+                        $nextLevel = DifficultyLevel::Easy;
+                        $transitionReason = "{$prefix} di level Sulit: langsung turun ke level Mudah untuk penguatan konsep dasar.";
+                    } else {
+                        $nextLevel = DifficultyLevel::Medium;
+                        $transitionReason = "{$prefix} di level Sulit: turun ke level Sedang untuk stabilisasi pemahaman.";
+                    }
                 } elseif ($wrongStreakAtLevel >= $demoteOnWrong && $previousLevel === DifficultyLevel::Medium) {
                     $nextLevel = DifficultyLevel::Easy;
                     $transitionReason = "{$prefix} di level Sedang: turun ke level Mudah untuk penguatan konsep dasar.";
+                } elseif ($previousLevel !== DifficultyLevel::Easy) {
+                    $transitionReason = "{$prefix} di level {$previousLevel->label()} ({$wrongStreakAtLevel} dari {$demoteOnWrong} batas turun level; {$totalWrong} dari {$stopWrong} batas remedial).";
                 } else {
                     $transitionReason = "{$prefix} di level Mudah. Tetap di level Mudah ({$totalWrong} dari {$stopWrong} batas kesalahan remedial).";
                 }
