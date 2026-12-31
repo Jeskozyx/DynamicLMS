@@ -53,52 +53,95 @@ class StudentProfileCardAndA2SyncTest extends TestCase
             ->assertSee('Peta Kompetensi 7 Subtes UTBK-SNBT')
             ->assertSee('Belum ada riwayat latihan');
 
-        // Record 2 attempts: first wrong (0%), second right (50%, delta +50)
+        // Session 1 on PK-BIL: first wrong (0%), second right (50%).
+        // Per-attempt live delta is +50, while profile card shows "Baru mulai" / "Baru dikerjakan" (first session).
         $engine = app(AdaptiveEngineService::class);
-        $session = $engine->startOrResumeSession($student, $skill, true);
+        $session1 = $engine->startOrResumeSession($student, $skill, true);
 
-        $q1 = $engine->nextQuestion($session);
+        $q1 = $engine->nextQuestion($session1);
         $this->assertNotNull($q1);
         $wrongOpt = $q1->options->firstWhere('is_correct', false)?->label ?? 'A';
-        $r1 = $engine->recordAttempt($session, $q1, $wrongOpt, 20);
+        $r1 = $engine->recordAttempt($session1, $q1, $wrongOpt, 20);
         $this->assertSame(0.0, (float) $r1['mastery']->score);
         $this->assertNull($r1['previous_mastery_score']);
 
-        $session->refresh();
-        $q2 = $engine->nextQuestion($session);
+        $session1->refresh();
+        $q2 = $engine->nextQuestion($session1);
         $this->assertNotNull($q2);
         $rightOpt = $q2->options->firstWhere('is_correct', true)?->label ?? 'B';
-        $r2 = $engine->recordAttempt($session, $q2, $rightOpt, 20);
+        $r2 = $engine->recordAttempt($session1, $q2, $rightOpt, 20);
         $this->assertSame(50.0, (float) $r2['mastery']->score);
         $this->assertSame(0.0, $r2['previous_mastery_score']);
         $this->assertSame(50.0, $r2['mastery_delta']);
 
         $student->refresh();
-        $profile = app(StudentProfileService::class)->buildFor($student);
-        $this->assertSame(50, $profile['ovr']);
-        $this->assertSame(50, $profile['ovr_delta']);
-        $this->assertTrue($profile['has_radar_data']);
+        $profileAfterS1 = app(StudentProfileService::class)->buildFor($student);
+        $this->assertSame(50, $profileAfterS1['ovr']);
+        $this->assertSame(0, $profileAfterS1['ovr_delta']);
+        $this->assertTrue($profileAfterS1['has_radar_data']);
 
-        $pkAxis = collect($profile['axes'])->firstWhere('code', 'PK');
+        $pkAxisS1 = collect($profileAfterS1['axes'])->firstWhere('code', 'PK');
+        $this->assertSame('Baru mulai', $pkAxisS1['change_label']);
+        $this->assertSame('Baru dikerjakan', $pkAxisS1['skills_breakdown'][0]['change_label']);
+
+        // Session 2 on same skill PK-BIL: answer 2 right -> cumulative 3/4 = 75% (real +25 vs Session 1's 50%).
+        $session2 = $engine->startOrResumeSession($student, $skill, true);
+        for ($i = 0; $i < 2; $i++) {
+            $session2->refresh();
+            $qNext = $engine->nextQuestion($session2);
+            $this->assertNotNull($qNext);
+            $optRight = $qNext->options->firstWhere('is_correct', true)?->label ?? 'A';
+            $engine->recordAttempt($session2, $qNext, $optRight, 20);
+        }
+
+        $student->refresh();
+        $profileAfterS2 = app(StudentProfileService::class)->buildFor($student);
+        $this->assertSame(75, $profileAfterS2['ovr']);
+        $this->assertSame(25, $profileAfterS2['ovr_delta']);
+
+        $pkAxis = collect($profileAfterS2['axes'])->firstWhere('code', 'PK');
         $this->assertNotNull($pkAxis);
-        $this->assertSame(50, $pkAxis['score']);
+        $this->assertSame(75, $pkAxis['score']);
+        $this->assertSame(25, $pkAxis['delta']);
         $this->assertSame(1, $pkAxis['assessed_count']);
         $this->assertSame(3, $pkAxis['untested_count']);
-        $this->assertSame(1, $pkAxis['correct_attempts']);
-        $this->assertSame(2, $pkAxis['total_attempts']);
+        $this->assertSame(3, $pkAxis['correct_attempts']);
+        $this->assertSame(4, $pkAxis['total_attempts']);
         $this->assertCount(1, $pkAxis['skills_breakdown']);
         $this->assertSame('PK-BIL', $pkAxis['skills_breakdown'][0]['code']);
         $this->assertSame('Bilangan', $pkAxis['skills_breakdown'][0]['name']);
-        $this->assertSame('Naik 50 poin', $pkAxis['change_label']);
+        $this->assertSame('Naik 25 poin', $pkAxis['change_label']);
+        $this->assertSame('Naik 25 poin', $pkAxis['skills_breakdown'][0]['change_label']);
         $this->assertStringContainsString('1 submateri yang sudah dikerjakan', $pkAxis['summary_text']);
 
         $this->actingAs($student)
             ->get('/siswa')
             ->assertOk()
             ->assertSee('Arahkan kursor atau klik subtes untuk melihat rincian asal nilai.')
-            ->assertSee('Naik 50 poin')
-            ->assertSee('Rincian nilai Pengetahuan Kuantitatif (PK): 50')
+            ->assertSee('Naik 25 poin')
+            ->assertSee('Rincian nilai Pengetahuan Kuantitatif (PK): 75')
             ->assertDontSee('>Delta<', false);
+
+        // Session 3 on a NEW skill in the same topic (PK-ALJ): answer 1 wrong (0%).
+        // PK drops from 75 -> avg(75, 0) = 38 -> real topic delta MUST be -37 (not dragged positive by PK-BIL's +25!).
+        $secondPkSkill = Skill::query()->where('code', 'PK-ALJ')->firstOrFail();
+        $session3 = $engine->startOrResumeSession($student, $secondPkSkill, true);
+        $qAlj = $engine->nextQuestion($session3);
+        $this->assertNotNull($qAlj);
+        $wrongAlj = $qAlj->options->firstWhere('is_correct', false)?->label ?? 'A';
+        $engine->recordAttempt($session3, $qAlj, $wrongAlj, 20);
+
+        $student->refresh();
+        $profileAfterS3 = app(StudentProfileService::class)->buildFor($student);
+        $pkAxisS3 = collect($profileAfterS3['axes'])->firstWhere('code', 'PK');
+        $this->assertSame(38, $pkAxisS3['score']);
+        $this->assertSame(-37, $pkAxisS3['delta']);
+        $this->assertSame('Turun 37 poin', $pkAxisS3['change_label']);
+        // Pre-session OVR was 75; OVR delta must match exact real difference (handles single- or multi-topic Q-matrix questions).
+        $this->assertSame($profileAfterS3['ovr'] - 75, $profileAfterS3['ovr_delta']);
+
+        $aljBreakdown = collect($pkAxisS3['skills_breakdown'])->firstWhere('code', 'PK-ALJ');
+        $this->assertSame('Baru dikerjakan', $aljBreakdown['change_label']);
     }
 
     public function test_a2_sync_adjusts_starting_level_from_student_profile_and_respects_first_session(): void
@@ -200,33 +243,7 @@ class StudentProfileCardAndA2SyncTest extends TestCase
         $tutor = User::query()->where('email', 'tutor@konstanta.test')->firstOrFail();
         $student = User::query()->where('email', 'siswa2@konstanta.test')->firstOrFail();
 
-        // Default: both Mode A (PES) and Mode D (Scout FM) active, switcher visible.
-        $this->actingAs($student)
-            ->get('/siswa')
-            ->assertOk()
-            ->assertSee('Gaya Scout FM')
-            ->assertSee('Gaya PES Modern')
-            ->assertSee('Tes Potensi Skolastik')
-            ->assertSee('Fokus Naik Rating');
-
-        // Admin cannot disable both modes at once.
-        Livewire::actingAs($admin)
-            ->test(SystemOverview::class)
-            ->set('enablePesCard', false)
-            ->set('enableFmCard', false)
-            ->call('saveProfileCardSettings')
-            ->assertHasErrors(['enablePesCard']);
-
-        // Admin disables Mode A (PES) -> only Mode D (Scout FM) renders without switcher.
-        Livewire::actingAs($admin)
-            ->test(SystemOverview::class)
-            ->set('enablePesCard', false)
-            ->set('enableFmCard', true)
-            ->call('saveProfileCardSettings')
-            ->assertHasNoErrors()
-            ->assertSet('defaultCardMode', 'fm_scout')
-            ->assertSee('Tampilan Kartu Profil Diperbarui');
-
+        // Default: only Mode D (Scout FM) is active (Mode A is off by default, no switcher shown).
         $this->assertFalse((bool) config('lms.profile_card.enable_pes_card'));
         $this->assertTrue((bool) config('lms.profile_card.enable_fm_card'));
 
@@ -238,13 +255,43 @@ class StudentProfileCardAndA2SyncTest extends TestCase
             ->assertDontSee('Gaya PES Modern')
             ->assertDontSee('Fokus Naik Rating');
 
+        // Admin cannot disable both modes at once.
+        Livewire::actingAs($admin)
+            ->test(SystemOverview::class)
+            ->set('enablePesCard', false)
+            ->set('enableFmCard', false)
+            ->call('saveProfileCardSettings')
+            ->assertHasErrors(['enablePesCard']);
+
+        // Admin enables Mode A alongside Mode D -> switcher appears and both modes render.
+        Livewire::actingAs($admin)
+            ->test(SystemOverview::class)
+            ->set('enablePesCard', true)
+            ->set('enableFmCard', true)
+            ->set('defaultCardMode', 'fm_scout')
+            ->call('saveProfileCardSettings')
+            ->assertHasNoErrors()
+            ->assertSet('defaultCardMode', 'fm_scout')
+            ->assertSee('Tampilan Kartu Profil Diperbarui');
+
+        $this->assertTrue((bool) config('lms.profile_card.enable_pes_card'));
+        $this->assertTrue((bool) config('lms.profile_card.enable_fm_card'));
+
+        $this->actingAs($student)
+            ->get('/siswa')
+            ->assertOk()
+            ->assertSee('Gaya Scout FM')
+            ->assertSee('Gaya PES Modern')
+            ->assertSee('Tes Potensi Skolastik')
+            ->assertSee('Fokus Naik Rating');
+
         // Resetting adaptive rules must NOT erase Admin's profile card choice.
         Livewire::actingAs($admin)
             ->test(SystemOverview::class)
             ->call('resetAdaptiveDefaults')
             ->assertHasNoErrors();
 
-        $this->assertFalse((bool) config('lms.profile_card.enable_pes_card'));
+        $this->assertTrue((bool) config('lms.profile_card.enable_pes_card'));
         $this->assertTrue((bool) config('lms.profile_card.enable_fm_card'));
 
         // Admin switches to Mode A (PES) only -> Mode D disappears cleanly.

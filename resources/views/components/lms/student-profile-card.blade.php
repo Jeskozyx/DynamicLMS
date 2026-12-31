@@ -1,6 +1,7 @@
 @props([
     'profile',
     'showPracticeCta' => true,
+    'compact' => false,
 ])
 
 @php
@@ -28,12 +29,12 @@
     $tipId = 'radar-hover-panel-pes-'.$profile['student']->id;
 
     $cardModes = $profile['card_modes'] ?? [
-        'enable_pes' => true,
+        'enable_pes' => false,
         'enable_fm' => true,
         'default_mode' => 'fm_scout',
-        'can_switch' => true,
+        'can_switch' => false,
     ];
-    $enablePes = (bool) ($cardModes['enable_pes'] ?? true);
+    $enablePes = (bool) ($cardModes['enable_pes'] ?? false);
     $enableFm = (bool) ($cardModes['enable_fm'] ?? true);
     $defaultMode = (string) ($cardModes['default_mode'] ?? 'fm_scout');
     $canSwitch = (bool) ($cardModes['can_switch'] ?? ($enablePes && $enableFm));
@@ -63,6 +64,7 @@
     x-data="{
         cardMode: @js($defaultMode),
         showTable: false,
+        fmDetailExpanded: false,
         threshold: {{ $threshold }},
         axes: @js($axesClientPayload),
         initialFocusIndex: {{ $initialFocusIdx }},
@@ -87,7 +89,15 @@
         switchCardMode(mode) {
             this.cardMode = mode;
             this.showTable = false;
+            this.fmDetailExpanded = false;
             this.closeTip();
+        },
+        openFmDetail() {
+            this.fmDetailExpanded = true;
+            this.showTable = false;
+        },
+        closeFmDetail() {
+            this.fmDetailExpanded = false;
         },
         showTip(index, source = 'radar') {
             if (this.hideTimer) {
@@ -132,6 +142,7 @@
         },
         toggleView() {
             this.showTable = !this.showTable;
+            this.fmDetailExpanded = false;
             if (this.showTable) {
                 this.closeTip();
             }
@@ -163,6 +174,14 @@
             if (score >= 40) return 'bg-[#c2410c] text-white';
             return 'bg-[#b91c1c] text-white';
         },
+        scoreTextClass(score) {
+            if (score === null || score === undefined) return 'text-slate-600';
+            if (score >= 85) return 'text-[#047857]';
+            if (score >= this.threshold) return 'text-[#4d7c0f]';
+            if (score >= 55) return 'text-[#a16207]';
+            if (score >= 40) return 'text-[#c2410c]';
+            return 'text-[#b91c1c]';
+        },
         scoreBarClass(score) {
             if (score === null || score === undefined) return 'bg-slate-300';
             if (score >= 85) return 'bg-emerald-600';
@@ -177,7 +196,7 @@
             return 'text-muted-foreground bg-muted';
         },
     }"
-    @keydown.escape="if (activeIndex !== null) { $event.preventDefault(); $event.stopPropagation(); closeTip(); }"
+    @keydown.escape="if (fmDetailExpanded) { $event.preventDefault(); $event.stopPropagation(); closeFmDetail(); } else if (activeIndex !== null) { $event.preventDefault(); $event.stopPropagation(); closeTip(); }"
     aria-label="Kartu profil kompetensi {{ $profile['student']->name }}"
     class="min-w-0 space-y-3"
 >
@@ -222,7 +241,7 @@
             x-show="cardMode === 'fm_scout'"
             @if ($defaultMode !== 'fm_scout') style="display: none" @endif
         >
-            <x-lms.profile-card-fm :profile="$profile" :show-practice-cta="$showPracticeCta" />
+            <x-lms.profile-card-fm :profile="$profile" :show-practice-cta="$showPracticeCta" :compact="$compact" />
         </div>
     @endif
 

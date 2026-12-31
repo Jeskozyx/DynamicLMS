@@ -286,7 +286,7 @@
                         >
                             <div class="flex flex-wrap items-center justify-between gap-2">
                                 <p class="text-xs font-extrabold uppercase tracking-wider text-lms-primary-strong">
-                                    Login Cepat (Mode Lokal)
+                                    Login Cepat
                                 </p>
                                 <span class="font-mono text-xs text-muted-foreground">password: password</span>
                             </div>

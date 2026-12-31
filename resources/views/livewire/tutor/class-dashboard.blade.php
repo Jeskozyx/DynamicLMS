@@ -276,7 +276,7 @@
 
         @if ($inspectedProfile)
             <div x-show="!loading" class="flex min-h-0 flex-1 flex-col">
-                <div class="flex items-center justify-between gap-3 border-b border-border px-5 py-4 sm:px-6">
+                <div class="flex items-center justify-between gap-3 border-b border-border px-5 py-3 sm:px-6">
                     <div>
                         <p class="text-xs font-bold uppercase tracking-wider text-lms-primary-strong">
                             Kartu Profil Kompetensi Siswa Binaan
@@ -295,14 +295,8 @@
                     </button>
                 </div>
 
-                <div class="overflow-y-auto bg-lms-canvas p-4 sm:p-6">
-                    <x-lms.student-profile-card :profile="$inspectedProfile" :show-practice-cta="false" />
-                </div>
-
-                <div class="flex justify-end border-t border-border bg-brand-off-white px-5 py-3.5 sm:px-6">
-                    <x-lms.button type="button" variant="surface" size="sm" wire:click="closeStudentProfile">
-                        Tutup
-                    </x-lms.button>
+                <div class="overflow-y-auto bg-lms-canvas p-2.5 sm:p-3">
+                    <x-lms.student-profile-card :profile="$inspectedProfile" :show-practice-cta="false" :compact="true" />
                 </div>
             </div>
         @endif

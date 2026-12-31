@@ -148,7 +148,7 @@
     {{-- Admin Control: Student Profile Card Modes (Mode A PES & Mode D Scout FM) --}}
     <x-lms.card
         title="Tampilan Kartu Profil Siswa (Mode A & Mode D)"
-        subtitle="{{ $hasCustomCardOverrides ? 'Menggunakan kustomisasi Admin (tersimpan di database).' : 'Bawaan sistem: kedua mode aktif dengan Gaya Scout FM sebagai tampilan awal.' }}"
+        subtitle="{{ $hasCustomCardOverrides ? 'Menggunakan kustomisasi Admin (tersimpan di database).' : 'Bawaan sistem: hanya Mode D (Gaya Scout FM) yang aktif; Mode A dapat diaktifkan kapan saja.' }}"
     >
         <form wire:submit="saveProfileCardSettings" class="space-y-4">
             @error('enablePesCard')

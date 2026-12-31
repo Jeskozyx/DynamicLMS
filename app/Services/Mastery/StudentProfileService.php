@@ -62,17 +62,66 @@ class StudentProfileService
             $avgRaw = $topicMasteries->isNotEmpty() ? (float) $topicMasteries->avg('score') : null;
             $score = $avgRaw !== null ? (int) round($avgRaw) : null;
 
-            $deltas = $topicMasteries
-                ->map(static function ($mastery): ?float {
-                    $meta = is_array($mastery->calculation_meta_json) ? $mastery->calculation_meta_json : [];
+            // Compute real topic change: current rounded topic score minus topic score right before its latest session.
+            $latestTopicMastery = $topicMasteries
+                ->sort(static function ($a, $b): int {
+                    $aTime = $a->last_assessed_at?->getTimestamp() ?? 0;
+                    $bTime = $b->last_assessed_at?->getTimestamp() ?? 0;
+                    if ($aTime !== $bTime) {
+                        return $bTime <=> $aTime;
+                    }
 
-                    return isset($meta['score_delta']) ? (float) $meta['score_delta'] : null;
+                    $aMeta = is_array($a->calculation_meta_json) ? $a->calculation_meta_json : [];
+                    $bMeta = is_array($b->calculation_meta_json) ? $b->calculation_meta_json : [];
+                    $aSess = (int) ($aMeta['latest_session_id'] ?? 0);
+                    $bSess = (int) ($bMeta['latest_session_id'] ?? 0);
+                    if ($aSess !== $bSess) {
+                        return $bSess <=> $aSess;
+                    }
+
+                    return $b->id <=> $a->id;
                 })
-                ->filter(static fn (?float $delta): bool => $delta !== null)
-                ->values();
+                ->first();
 
-            $hasDelta = $deltas->isNotEmpty();
-            $delta = $hasDelta ? (int) round((float) $deltas->avg()) : 0;
+            $latestTopicMeta = $latestTopicMastery && is_array($latestTopicMastery->calculation_meta_json)
+                ? $latestTopicMastery->calculation_meta_json
+                : [];
+            $latestTopicSessionId = isset($latestTopicMeta['latest_session_id']) && $latestTopicMeta['latest_session_id'] !== null
+                ? (int) $latestTopicMeta['latest_session_id']
+                : null;
+
+            $preSessionTopicScores = [];
+            foreach ($topicMasteries as $tm) {
+                $tmMeta = is_array($tm->calculation_meta_json) ? $tm->calculation_meta_json : [];
+                $tmSessionId = isset($tmMeta['latest_session_id']) && $tmMeta['latest_session_id'] !== null
+                    ? (int) $tmMeta['latest_session_id']
+                    : null;
+
+                $touchedByLatest = $latestTopicMastery !== null && (
+                    $latestTopicSessionId !== null
+                        ? $tmSessionId === $latestTopicSessionId
+                        : $tm->id === $latestTopicMastery->id
+                );
+
+                if ($touchedByLatest) {
+                    $hasSessionMeta = array_key_exists('session_previous_score', $tmMeta);
+                    $preSkillScore = $hasSessionMeta
+                        ? ($tmMeta['session_previous_score'] !== null ? (float) $tmMeta['session_previous_score'] : null)
+                        : (isset($tmMeta['previous_score']) ? (float) $tmMeta['previous_score'] : null);
+
+                    if ($preSkillScore !== null) {
+                        $preSessionTopicScores[] = $preSkillScore;
+                    }
+                } else {
+                    $preSessionTopicScores[] = (float) $tm->score;
+                }
+            }
+
+            $previousTopicScore = $preSessionTopicScores !== []
+                ? (int) round(array_sum($preSessionTopicScores) / count($preSessionTopicScores))
+                : null;
+            $hasDelta = $score !== null && $previousTopicScore !== null;
+            $delta = $hasDelta ? ($score - $previousTopicScore) : 0;
 
             $skillsBreakdown = [];
             $topicCorrect = 0;
@@ -88,7 +137,10 @@ class StudentProfileService
                 $correctAttempts = (int) ($meta['correct_attempts'] ?? 0);
                 $totalAttempts = (int) $mastery->total_attempts;
                 $rawScore = (float) $mastery->score;
-                $rawDelta = isset($meta['score_delta']) ? (float) $meta['score_delta'] : null;
+                $hasSessionMeta = array_key_exists('session_previous_score', $meta);
+                $rawDelta = $hasSessionMeta
+                    ? (isset($meta['session_score_delta']) ? (float) $meta['session_score_delta'] : null)
+                    : (isset($meta['score_delta']) ? (float) $meta['score_delta'] : null);
                 $roundedDelta = $rawDelta !== null ? (int) round($rawDelta) : null;
 
                 $topicCorrect += $correctAttempts;
@@ -139,19 +191,19 @@ class StudentProfileService
                 if (! $hasDelta) {
                     $changeLabel = 'Baru mulai';
                     $changeDirection = 'new';
-                    $changeDetail = 'Perubahan nilai akan muncul setelah kamu mengerjakan latihan berikutnya.';
+                    $changeDetail = 'Perubahan nilai akan muncul setelah kamu mengerjakan sesi latihan berikutnya.';
                 } elseif ($delta > 0) {
                     $changeLabel = 'Naik '.$delta.' poin';
                     $changeDirection = 'up';
-                    $changeDetail = "Naik {$delta} poin dibanding latihan sebelumnya.";
+                    $changeDetail = "Naik {$delta} poin (dari {$previousTopicScore} ke {$score} setelah sesi terakhir).";
                 } elseif ($delta < 0) {
                     $changeLabel = 'Turun '.abs($delta).' poin';
                     $changeDirection = 'down';
-                    $changeDetail = 'Turun '.abs($delta).' poin dibanding latihan sebelumnya.';
+                    $changeDetail = 'Turun '.abs($delta)." poin (dari {$previousTopicScore} ke {$score} setelah sesi terakhir).";
                 } else {
                     $changeLabel = 'Tetap';
                     $changeDirection = 'flat';
-                    $changeDetail = 'Nilaimu masih sama dibanding latihan sebelumnya.';
+                    $changeDetail = "Nilaimu tetap di {$score} dibanding sebelum sesi terakhir.";
                 }
             }
 
@@ -190,6 +242,9 @@ class StudentProfileService
                 'group_code' => $topic->subject?->code ?? 'TPS',
                 'group_name' => $topic->subject?->name ?? 'Tes Potensi Skolastik',
                 'score' => $score,
+                'previous_score' => $previousTopicScore,
+                'latest_session_id' => $latestTopicSessionId,
+                'latest_mastery_id' => $latestTopicMastery?->id,
                 'delta' => $delta,
                 'has_delta' => $hasDelta,
                 'status' => $statusObj,
@@ -225,15 +280,59 @@ class StudentProfileService
             ? (int) round(array_sum(array_column($scoredAxes, 'score')) / count($scoredAxes))
             : null;
 
-        $skillDeltas = $masteries
-            ->map(static function ($mastery): ?float {
-                $meta = is_array($mastery->calculation_meta_json) ? $mastery->calculation_meta_json : [];
+        // Compute real OVR delta: current OVR minus OVR right before the student's single most recent session.
+        $globalLatestMastery = $masteries
+            ->sort(static function ($a, $b): int {
+                $aTime = $a->last_assessed_at?->getTimestamp() ?? 0;
+                $bTime = $b->last_assessed_at?->getTimestamp() ?? 0;
+                if ($aTime !== $bTime) {
+                    return $bTime <=> $aTime;
+                }
 
-                return isset($meta['score_delta']) ? (float) $meta['score_delta'] : null;
+                $aMeta = is_array($a->calculation_meta_json) ? $a->calculation_meta_json : [];
+                $bMeta = is_array($b->calculation_meta_json) ? $b->calculation_meta_json : [];
+                $aSess = (int) ($aMeta['latest_session_id'] ?? 0);
+                $bSess = (int) ($bMeta['latest_session_id'] ?? 0);
+                if ($aSess !== $bSess) {
+                    return $bSess <=> $aSess;
+                }
+
+                return $b->id <=> $a->id;
             })
-            ->filter(static fn (?float $delta): bool => $delta !== null);
+            ->first();
 
-        $ovrDelta = $skillDeltas->isNotEmpty() ? (int) round((float) $skillDeltas->avg()) : 0;
+        $globalLatestMeta = $globalLatestMastery && is_array($globalLatestMastery->calculation_meta_json)
+            ? $globalLatestMastery->calculation_meta_json
+            : [];
+        $globalLatestSessionId = isset($globalLatestMeta['latest_session_id']) && $globalLatestMeta['latest_session_id'] !== null
+            ? (int) $globalLatestMeta['latest_session_id']
+            : null;
+
+        $preSessionOvrTopicScores = [];
+        foreach ($axes as $axis) {
+            if ($axis['score'] === null) {
+                continue;
+            }
+
+            $axisTouchedByGlobalLatest = $globalLatestMastery !== null && (
+                $globalLatestSessionId !== null
+                    ? $axis['latest_session_id'] === $globalLatestSessionId
+                    : $axis['latest_mastery_id'] === $globalLatestMastery->id
+            );
+
+            if ($axisTouchedByGlobalLatest) {
+                if ($axis['previous_score'] !== null) {
+                    $preSessionOvrTopicScores[] = $axis['previous_score'];
+                }
+            } else {
+                $preSessionOvrTopicScores[] = $axis['score'];
+            }
+        }
+
+        $previousOvr = $preSessionOvrTopicScores !== []
+            ? (int) round(array_sum($preSessionOvrTopicScores) / count($preSessionOvrTopicScores))
+            : null;
+        $ovrDelta = ($ovr !== null && $previousOvr !== null) ? ($ovr - $previousOvr) : 0;
 
         $radarRings = [];
         foreach ([25, 50, $masteredThreshold, 100] as $ringLevel) {
@@ -334,7 +433,7 @@ class StudentProfileService
         $trendStart = $trendPoints !== [] ? $trendPoints[0]['accuracy'] : null;
         $trendEnd = $trendPoints !== [] ? $trendPoints[count($trendPoints) - 1]['accuracy'] : null;
 
-        $enablePes = (bool) config('lms.profile_card.enable_pes_card', true);
+        $enablePes = (bool) config('lms.profile_card.enable_pes_card', false);
         $enableFm = (bool) config('lms.profile_card.enable_fm_card', true);
         if (! $enablePes && ! $enableFm) {
             $enableFm = true;

@@ -25,7 +25,7 @@ return [
     ],
 
     'profile_card' => [
-        'enable_pes_card' => true,
+        'enable_pes_card' => false,
         'enable_fm_card' => true,
         'default_mode' => 'fm_scout',
     ],

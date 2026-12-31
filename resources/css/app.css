@@ -391,7 +391,7 @@
   }
 
   .lms-modal-dialog-wide {
-    width: min(calc(100dvw - 2rem), 64rem);
+    width: min(calc(100dvw - 2rem), 86rem);
   }
 
   .lms-drawer-dialog {

@@ -40,7 +40,7 @@ class SystemOverview extends Component
 
     public int $developingMinScore = 50;
 
-    public bool $enablePesCard = true;
+    public bool $enablePesCard = false;
 
     public bool $enableFmCard = true;
 
@@ -181,7 +181,7 @@ class SystemOverview extends Component
         $this->stopForRemedialWrongCount = (int) config('lms.adaptive.stop_for_remedial_wrong_count', 6);
         $this->masteredMinScore = (int) config('lms.mastery.mastered_min_score', 75);
         $this->developingMinScore = (int) config('lms.mastery.developing_min_score', 50);
-        $this->enablePesCard = (bool) config('lms.profile_card.enable_pes_card', true);
+        $this->enablePesCard = (bool) config('lms.profile_card.enable_pes_card', false);
         $this->enableFmCard = (bool) config('lms.profile_card.enable_fm_card', true);
         $this->defaultCardMode = (string) config('lms.profile_card.default_mode', 'fm_scout');
     }

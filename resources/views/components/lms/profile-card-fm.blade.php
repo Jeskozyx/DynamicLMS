@@ -2,6 +2,7 @@
 @props([
     'profile',
     'showPracticeCta' => true,
+    'compact' => false,
 ])
 
 @php
@@ -59,7 +60,7 @@
 
 <div class="overflow-hidden rounded-[24px] border border-border bg-white shadow-soft">
     {{-- Header Strip bergaya Konstanta (selaras font & identitas Mode A) --}}
-    <div class="lms-pro-card-surface flex flex-wrap items-center justify-between gap-4 border-b-2 border-lms-secondary/70 px-5 py-4 text-white">
+    <div class="lms-pro-card-surface flex flex-wrap items-center justify-between gap-3 border-b-2 border-lms-secondary/70 px-5 {{ $compact ? 'py-3' : 'py-4' }} text-white">
         <div class="flex min-w-0 items-center gap-3.5">
             <div class="flex size-14 shrink-0 items-center justify-center rounded-2xl border-2 border-lms-secondary bg-white text-lg font-black text-brand-navy shadow-sm">
                 {{ $profile['initials'] }}
@@ -103,8 +104,8 @@
     </div>
 
     {{-- Subheader Toolbar: Sync Status & Table View Toggle --}}
-    <div class="flex flex-wrap items-center justify-between gap-3 border-b border-border bg-brand-off-white px-5 py-3">
-        <div class="min-w-0">
+    <div class="flex flex-wrap items-center justify-between gap-2 border-b border-border bg-brand-off-white px-5 {{ $compact ? 'py-1.5' : 'py-3' }}">
+        <div class="min-w-0 {{ $compact ? 'flex flex-wrap items-baseline gap-x-2.5' : '' }}">
             <p class="text-xs font-bold uppercase tracking-wider text-lms-primary-strong">
                 Peta Kompetensi 7 Subtes UTBK-SNBT
             </p>
@@ -130,14 +131,14 @@
         </div>
     </div>
 
-    {{-- Main Body: 2-Zone Scout Matrix + Radar (or Full Accessible Table) --}}
-    <div class="p-4 sm:p-5">
-        <div x-show="!showTable" class="grid min-w-0 gap-5 lg:grid-cols-[minmax(0,1fr)_360px]">
+    {{-- Main Body: 2-Zone Scout Matrix + Radar + Expandable Full Detail Overlay (Desain 2) --}}
+    <div class="relative {{ $compact ? 'p-3.5 sm:p-4' : 'p-4 sm:p-5' }}">
+        <div x-show="!showTable" class="grid min-w-0 {{ $compact ? 'gap-4 lg:grid-cols-[minmax(0,1fr)_340px]' : 'gap-5 lg:grid-cols-[minmax(0,1fr)_360px]' }}">
             {{-- Left Zone: TPS & Literasi Attribute Tables + Live Breakdown + Coaching Note --}}
-            <div class="min-w-0 space-y-4">
-                <div class="grid min-w-0 gap-4 md:grid-cols-2">
+            <div class="min-w-0 {{ $compact ? 'space-y-3' : 'space-y-4' }}">
+                <div class="grid min-w-0 {{ $compact ? 'gap-3' : 'gap-4' }} md:grid-cols-2">
                     {{-- Kelompok TPS --}}
-                    <div class="min-w-0 rounded-2xl border border-border bg-brand-off-white p-3.5 space-y-1">
+                    <div class="min-w-0 rounded-2xl border border-border bg-brand-off-white {{ $compact ? 'p-3' : 'p-3.5' }} space-y-1">
                         <div class="mb-1.5 flex items-center justify-between gap-2 border-b border-border pb-2">
                             <h3 class="text-xs font-extrabold uppercase tracking-wide text-brand-navy">Tes Potensi Skolastik</h3>
                             <span class="text-xs font-bold tabular-nums text-lms-primary-strong">
@@ -181,7 +182,7 @@
                     </div>
 
                     {{-- Kelompok Literasi + Tren 5 Sesi Terakhir --}}
-                    <div class="min-w-0 rounded-2xl border border-border bg-brand-off-white p-3.5 flex flex-col justify-between gap-3">
+                    <div class="min-w-0 rounded-2xl border border-border bg-brand-off-white {{ $compact ? 'p-3 gap-2.5' : 'p-3.5 gap-3' }} flex flex-col justify-between">
                         <div class="space-y-1">
                             <div class="mb-1.5 flex items-center justify-between gap-2 border-b border-border pb-2">
                                 <h3 class="text-xs font-extrabold uppercase tracking-wide text-brand-navy">Tes Literasi &amp; Penalaran</h3>
@@ -225,126 +226,125 @@
                             @endforeach
                         </div>
 
-                        <div class="border-t border-border pt-2.5">
-                            <p class="mb-1.5 text-xs font-bold text-brand-navy">Tren Akurasi Latihan</p>
-                            @if (count($trendPoints) >= 2)
-                                <div class="flex flex-wrap items-center gap-3">
-                                    <svg
-                                        viewBox="0 0 220 52"
-                                        width="176"
-                                        height="44"
-                                        class="h-11 w-44 max-w-full shrink-0"
-                                        role="img"
-                                        aria-label="Grafik tren {{ count($trendPoints) }} sesi latihan terakhir dari {{ $profile['trend_start'] }}% ke {{ $profile['trend_end'] }}%"
-                                    >
-                                        <polyline
-                                            fill="none"
-                                            stroke="{{ $trendStroke }}"
-                                            stroke-width="2.5"
-                                            stroke-linecap="round"
-                                            stroke-linejoin="round"
-                                            points="{{ $profile['trend_polyline'] }}"
-                                        />
-                                        @foreach ($trendPoints as $pt)
-                                            <circle
-                                                cx="{{ $pt['x'] }}"
-                                                cy="{{ $pt['y'] }}"
-                                                r="3.5"
-                                                fill="{{ $trendStroke }}"
-                                                stroke="#ffffff"
-                                                stroke-width="1.5"
-                                            >
-                                                <title>{{ $pt['label'] }}: {{ $pt['accuracy'] }}% ({{ $pt['skill_name'] }})</title>
-                                            </circle>
-                                        @endforeach
-                                    </svg>
-                                    <div class="text-xs">
-                                        <p class="font-extrabold tabular-nums text-brand-navy">
-                                            {{ $profile['trend_start'] }}% &rarr; {{ $profile['trend_end'] }}%
-                                        </p>
-                                        <p class="text-muted-foreground">{{ count($trendPoints) }} sesi terakhir</p>
+                        @if (! $compact)
+                            <div class="border-t border-border pt-2.5">
+                                <p class="mb-1.5 text-xs font-bold text-brand-navy">Tren Akurasi Latihan</p>
+                                @if (count($trendPoints) >= 2)
+                                    <div class="flex flex-wrap items-center gap-3">
+                                        <svg
+                                            viewBox="0 0 220 52"
+                                            width="176"
+                                            height="44"
+                                            class="h-11 w-44 max-w-full shrink-0"
+                                            role="img"
+                                            aria-label="Grafik tren {{ count($trendPoints) }} sesi latihan terakhir dari {{ $profile['trend_start'] }}% ke {{ $profile['trend_end'] }}%"
+                                        >
+                                            <polyline
+                                                fill="none"
+                                                stroke="{{ $trendStroke }}"
+                                                stroke-width="2.5"
+                                                stroke-linecap="round"
+                                                stroke-linejoin="round"
+                                                points="{{ $profile['trend_polyline'] }}"
+                                            />
+                                            @foreach ($trendPoints as $pt)
+                                                <circle
+                                                    cx="{{ $pt['x'] }}"
+                                                    cy="{{ $pt['y'] }}"
+                                                    r="3.5"
+                                                    fill="{{ $trendStroke }}"
+                                                    stroke="#ffffff"
+                                                    stroke-width="1.5"
+                                                >
+                                                    <title>{{ $pt['label'] }}: {{ $pt['accuracy'] }}% ({{ $pt['skill_name'] }})</title>
+                                                </circle>
+                                            @endforeach
+                                        </svg>
+                                        <div class="text-xs">
+                                            <p class="font-extrabold tabular-nums text-brand-navy">
+                                                {{ $profile['trend_start'] }}% &rarr; {{ $profile['trend_end'] }}%
+                                            </p>
+                                            <p class="text-muted-foreground">{{ count($trendPoints) }} sesi terakhir</p>
+                                        </div>
                                     </div>
-                                </div>
-                            @else
-                                <p class="text-xs text-muted-foreground">
-                                    Kerjakan minimal 2 sesi latihan untuk menampilkan grafik tren.
-                                </p>
-                            @endif
-                        </div>
+                                @else
+                                    <p class="text-xs text-muted-foreground">
+                                        Kerjakan minimal 2 sesi latihan untuk menampilkan grafik tren.
+                                    </p>
+                                @endif
+                            </div>
+                        @endif
                     </div>
                 </div>
 
-                {{-- Inline Rincian Asal Nilai (tersinkron dengan hover/klik tabel FM & titik radar) --}}
-                <div class="rounded-2xl border border-lms-primary/30 bg-brand-off-white p-4">
+                {{-- Desain 2: Ringkasan Chip 1-Baris (tinggi tetap, 0px shift) + Tombol Perluas Rincian Penuh --}}
+                <div class="flex {{ $compact ? 'h-[192px] p-3' : 'h-[214px] p-3.5' }} flex-col justify-between rounded-2xl border border-lms-primary/30 bg-brand-off-white">
                     <template x-if="fmActiveAxis">
-                        <div class="space-y-2.5">
-                            <div class="flex flex-wrap items-start justify-between gap-2">
-                                <div class="min-w-0">
-                                    <p class="text-xs font-bold text-lms-primary-strong">
-                                        Rincian Asal Nilai &middot; <span x-text="fmActiveAxis.code"></span>
-                                    </p>
-                                    <p class="text-sm font-extrabold text-brand-navy" x-text="fmActiveAxis.name"></p>
-                                </div>
-                                <div class="flex flex-wrap items-center gap-2 shrink-0">
+                        <div class="flex min-h-0 flex-1 flex-col gap-2">
+                            <div class="flex shrink-0 flex-wrap items-center justify-between gap-2">
+                                <div class="flex min-w-0 flex-1 items-center gap-2">
+                                    <span class="truncate text-sm font-extrabold text-brand-navy" :title="fmActiveAxis.code + ': ' + fmActiveAxis.name" x-text="fmActiveAxis.code + ': ' + fmActiveAxis.name"></span>
                                     <span
-                                        class="rounded-full border px-2.5 py-0.5 text-xs font-bold"
-                                        :class="statusBadgeClass(fmActiveAxis.status_key)"
-                                        x-text="fmActiveAxis.status_label"
-                                    ></span>
-                                    <span
-                                        class="min-w-10 rounded-lg px-2.5 py-1 text-center text-sm font-black tabular-nums"
+                                        class="min-w-9 shrink-0 rounded-md px-2 py-0.5 text-center text-xs font-black tabular-nums"
                                         :class="scoreSolidClass(fmActiveAxis.score)"
                                         x-text="fmActiveAxis.score !== null ? fmActiveAxis.score : '-'"
                                     ></span>
+                                    <template x-if="fmActiveAxis.change_label">
+                                        <span
+                                            class="hidden shrink-0 items-center rounded-full px-2 py-0.5 text-xs font-bold whitespace-nowrap sm:inline-flex"
+                                            :class="changeToneClass(fmActiveAxis.change_direction)"
+                                            x-text="fmActiveAxis.change_label"
+                                        ></span>
+                                    </template>
                                 </div>
+
+                                <button
+                                    type="button"
+                                    x-show="fmActiveAxis.skills.length > 0"
+                                    @click="openFmDetail()"
+                                    :aria-expanded="fmDetailExpanded.toString()"
+                                    class="inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-xl bg-[#006d74] px-3 text-xs font-bold text-white transition-colors duration-150 hover:bg-[#00575d]"
+                                >
+                                    <span x-text="fmActiveAxis.skills.length > 9 ? ('Perluas Semua (' + fmActiveAxis.skills.length + ')') : ('Perluas Detail (' + fmActiveAxis.skills.length + ')')"></span>
+                                </button>
                             </div>
 
-                            <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
-                                <p class="text-brand-navy" x-text="fmActiveAxis.summary_text"></p>
-                                <template x-if="fmActiveAxis.change_label">
-                                    <span
-                                        class="inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-bold"
-                                        :class="changeToneClass(fmActiveAxis.change_direction)"
-                                        x-text="fmActiveAxis.change_label"
-                                    ></span>
+                            <div class="min-h-0 flex-1 overflow-hidden">
+                                <template x-if="fmActiveAxis.skills.length > 0">
+                                    <ul class="grid gap-1.5 sm:grid-cols-2 xl:grid-cols-3">
+                                        <template x-for="sub in fmActiveAxis.skills.slice(0, 9)" :key="sub.code">
+                                            <li class="flex items-center justify-between gap-2 rounded-lg border border-border bg-white px-2.5 py-1.5 text-xs">
+                                                <span class="flex min-w-0 items-center gap-1.5">
+                                                    <span class="size-2.5 shrink-0 rounded-full" :class="scoreBarClass(sub.score)" aria-hidden="true"></span>
+                                                    <span class="truncate font-semibold text-brand-navy" :title="sub.name" x-text="sub.name"></span>
+                                                </span>
+                                                <span class="shrink-0 font-black tabular-nums" :class="scoreTextClass(sub.score)" x-text="sub.score + '%'"></span>
+                                            </li>
+                                        </template>
+                                    </ul>
+                                </template>
+
+                                <template x-if="fmActiveAxis.skills.length === 0">
+                                    <div class="flex h-full items-center justify-center rounded-xl border border-dashed border-border bg-white/75 px-4 text-center text-xs text-muted-foreground">
+                                        Belum ada submateri yang dikerjakan pada subtes ini.
+                                    </div>
                                 </template>
                             </div>
 
-                            <template x-if="fmActiveAxis.skills.length > 0">
-                                <ul class="grid gap-2 sm:grid-cols-2">
-                                    <template x-for="sub in fmActiveAxis.skills" :key="sub.code">
-                                        <li class="rounded-xl border border-border bg-white px-3 py-2 text-xs">
-                                            <div class="flex items-center justify-between gap-2">
-                                                <span class="truncate font-bold text-brand-navy" :title="sub.name" x-text="sub.name"></span>
-                                                <span class="shrink-0 font-black tabular-nums text-brand-navy" x-text="sub.score + '%'"></span>
-                                            </div>
-                                            <div class="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-slate-200">
-                                                <div
-                                                    class="h-full rounded-full transition-all duration-300 ease-out"
-                                                    :class="scoreBarClass(sub.score)"
-                                                    :style="'width: ' + Math.min(100, Math.max(0, sub.score)) + '%'"
-                                                ></div>
-                                            </div>
-                                            <div class="mt-1 flex items-center justify-between gap-2 text-xs text-muted-foreground">
-                                                <span x-text="sub.correct_attempts + '/' + sub.total_attempts + ' benar'"></span>
-                                                <span
-                                                    class="font-semibold"
-                                                    :class="sub.change_direction === 'up' ? 'text-[#047857]' : (sub.change_direction === 'down' ? 'text-[#b91c1c]' : 'text-muted-foreground')"
-                                                    x-text="sub.change_label"
-                                                ></span>
-                                            </div>
-                                        </li>
-                                    </template>
-                                </ul>
-                            </template>
-
-                            <p class="border-t border-border/80 pt-2 text-xs text-muted-foreground" x-text="fmActiveAxis.untested_note"></p>
+                            <div class="flex shrink-0 items-center justify-between gap-2 border-t border-border/80 pt-1.5 text-xs text-muted-foreground">
+                                <p
+                                    class="min-w-0 truncate"
+                                    :title="fmActiveAxis.skills.length > 9 ? ('Menampilkan 9 dari ' + fmActiveAxis.skills.length + ' submateri. Klik Perluas Semua untuk melihat seluruh rincian.') : fmActiveAxis.untested_note"
+                                    x-text="fmActiveAxis.skills.length > 9 ? ('Menampilkan 9 dari ' + fmActiveAxis.skills.length + ' submateri teruji. Klik Perluas Semua untuk detail lengkap.') : fmActiveAxis.untested_note"
+                                ></p>
+                                <span class="shrink-0 font-semibold tabular-nums text-brand-navy" x-text="fmActiveAxis.assessed_count + '/' + fmActiveAxis.skill_count + ' diuji'"></span>
+                            </div>
                         </div>
                     </template>
                 </div>
 
                 {{-- Catatan Pembinaan + Optional Practice CTA --}}
-                <div class="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-amber-300/80 bg-amber-50/90 px-4 py-3 text-xs text-[#78350f]">
+                <div class="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-amber-300/80 bg-amber-50/90 px-4 {{ $compact ? 'py-2.5' : 'py-3' }} text-xs text-[#78350f]">
                     <div class="min-w-0 flex-1 leading-relaxed">
                         <strong class="font-extrabold">Catatan Pembinaan:</strong>
                         @if ($weakest)
@@ -372,11 +372,12 @@
                 </div>
             </div>
 
-            {{-- Right Zone: Enlarged 7-Subtest Radar Chart --}}
-            <div class="flex min-w-0 flex-col items-center justify-center rounded-2xl border border-border bg-brand-off-white p-4">
-                <p class="mb-1 text-xs font-extrabold text-brand-navy">Jaring Atribut 7 Subtes</p>
+            {{-- Right Zone: Enlarged 7-Subtest Radar Chart (+ Trend Sparkline in compact modal) --}}
+            <div class="flex min-w-0 flex-col items-center justify-between rounded-2xl border border-border bg-brand-off-white {{ $compact ? 'p-3' : 'p-4' }}">
+                <div class="flex w-full flex-col items-center">
+                    <p class="mb-1 text-xs font-extrabold text-brand-navy">Jaring Atribut 7 Subtes</p>
 
-                <div class="relative mx-auto aspect-square w-full max-w-[344px]">
+                    <div class="relative mx-auto aspect-square w-full {{ $compact ? 'max-w-[292px]' : 'max-w-[344px]' }}">
                     <svg
                         viewBox="0 0 360 360"
                         width="360"
@@ -531,7 +532,160 @@
                 <p class="mt-1.5 text-center text-xs text-muted-foreground">
                     Arahkan kursor atau klik subtes untuk melihat rincian asal nilai.
                 </p>
+                </div>
+
+                @if ($compact)
+                    <div class="mt-2.5 w-full border-t border-border pt-2.5">
+                        <div class="mb-1 flex items-center justify-between gap-2 text-xs">
+                            <span class="font-bold text-brand-navy">Tren Akurasi Latihan</span>
+                            @if (count($trendPoints) >= 2)
+                                <span class="font-extrabold tabular-nums text-brand-navy">
+                                    {{ $profile['trend_start'] }}% &rarr; {{ $profile['trend_end'] }}%
+                                    <span class="font-normal text-muted-foreground">({{ count($trendPoints) }} sesi)</span>
+                                </span>
+                            @endif
+                        </div>
+                        @if (count($trendPoints) >= 2)
+                            <svg
+                                viewBox="0 0 220 52"
+                                width="220"
+                                height="40"
+                                class="h-10 w-full"
+                                role="img"
+                                aria-label="Grafik tren {{ count($trendPoints) }} sesi latihan terakhir dari {{ $profile['trend_start'] }}% ke {{ $profile['trend_end'] }}%"
+                            >
+                                <polyline
+                                    fill="none"
+                                    stroke="{{ $trendStroke }}"
+                                    stroke-width="2.5"
+                                    stroke-linecap="round"
+                                    stroke-linejoin="round"
+                                    points="{{ $profile['trend_polyline'] }}"
+                                />
+                                @foreach ($trendPoints as $pt)
+                                    <circle
+                                        cx="{{ $pt['x'] }}"
+                                        cy="{{ $pt['y'] }}"
+                                        r="3.5"
+                                        fill="{{ $trendStroke }}"
+                                        stroke="#ffffff"
+                                        stroke-width="1.5"
+                                    >
+                                        <title>{{ $pt['label'] }}: {{ $pt['accuracy'] }}% ({{ $pt['skill_name'] }})</title>
+                                    </circle>
+                                @endforeach
+                            </svg>
+                        @else
+                            <p class="text-xs text-muted-foreground">
+                                Kerjakan minimal 2 sesi latihan untuk menampilkan grafik tren.
+                            </p>
+                        @endif
+                    </div>
+                @endif
             </div>
+        </div>
+
+        {{-- Desain 2: Overlay Rincian Lengkap Submateri (membentang penuh di atas area kartu tanpa scroll sempit) --}}
+        <div
+            x-show="fmDetailExpanded && !showTable"
+            x-transition:enter="transition duration-150 ease-out"
+            x-transition:enter-start="opacity-0"
+            x-transition:enter-end="opacity-100"
+            x-transition:leave="transition duration-120 ease-in"
+            x-transition:leave-start="opacity-100"
+            x-transition:leave-end="opacity-0"
+            style="display: none"
+            role="region"
+            aria-label="Rincian lengkap submateri"
+            class="absolute inset-0 z-30 flex flex-col bg-white p-4 sm:p-5"
+        >
+            <template x-if="fmActiveAxis">
+                <div class="flex min-h-0 flex-1 flex-col gap-3">
+                    <div class="flex shrink-0 flex-wrap items-center justify-between gap-3 border-b border-border pb-3">
+                        <div class="flex min-w-0 items-center gap-3">
+                            <button
+                                type="button"
+                                @click="closeFmDetail()"
+                                class="inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-xl border border-border bg-brand-off-white px-3.5 text-xs font-extrabold text-brand-navy transition-colors hover:border-lms-primary hover:text-lms-primary-strong"
+                            >
+                                <span aria-hidden="true">&larr;</span>
+                                <span>Kembali ke Ringkasan</span>
+                            </button>
+                            <div class="min-w-0">
+                                <p class="text-xs font-bold text-lms-primary-strong">
+                                    Rincian Lengkap Submateri &middot; <span x-text="fmActiveAxis.code"></span>
+                                </p>
+                                <h3 class="truncate text-sm font-extrabold text-brand-navy sm:text-base" x-text="fmActiveAxis.name"></h3>
+                            </div>
+                        </div>
+
+                        <div class="flex shrink-0 flex-wrap items-center gap-2">
+                            <span
+                                class="rounded-full border px-2.5 py-1 text-xs font-bold"
+                                :class="statusBadgeClass(fmActiveAxis.status_key)"
+                                x-text="fmActiveAxis.status_label"
+                            ></span>
+                            <template x-if="fmActiveAxis.change_label">
+                                <span
+                                    class="inline-flex items-center rounded-full px-2.5 py-1 text-xs font-bold"
+                                    :class="changeToneClass(fmActiveAxis.change_direction)"
+                                    :title="fmActiveAxis.change_detail"
+                                    x-text="fmActiveAxis.change_label"
+                                ></span>
+                            </template>
+                            <span
+                                class="min-w-10 rounded-lg px-3 py-1 text-center text-base font-black tabular-nums"
+                                :class="scoreSolidClass(fmActiveAxis.score)"
+                                x-text="fmActiveAxis.score !== null ? fmActiveAxis.score : '-'"
+                            ></span>
+                        </div>
+                    </div>
+
+                    <p class="shrink-0 text-xs text-brand-navy" x-text="fmActiveAxis.summary_text"></p>
+
+                    <div class="min-h-0 flex-1 overflow-y-auto pr-0.5">
+                        <template x-if="fmActiveAxis.skills.length > 0">
+                            <ul class="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
+                                <template x-for="sub in fmActiveAxis.skills" :key="sub.code">
+                                    <li class="rounded-xl border border-border bg-brand-off-white px-3 py-2.5 text-xs">
+                                        <div class="flex items-center justify-between gap-2">
+                                            <span class="truncate font-bold text-brand-navy" :title="sub.name" x-text="sub.name"></span>
+                                            <span
+                                                class="shrink-0 rounded-md px-2 py-0.5 text-xs font-black tabular-nums"
+                                                :class="scoreSolidClass(sub.score)"
+                                                x-text="sub.score + '%'"
+                                            ></span>
+                                        </div>
+                                        <div class="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-slate-200">
+                                            <div
+                                                class="h-full rounded-full transition-all duration-300 ease-out"
+                                                :class="scoreBarClass(sub.score)"
+                                                :style="'width: ' + Math.min(100, Math.max(0, sub.score)) + '%'"
+                                            ></div>
+                                        </div>
+                                        <div class="mt-1.5 flex items-center justify-between gap-2 text-xs text-muted-foreground">
+                                            <span class="shrink-0 tabular-nums" x-text="sub.correct_attempts + '/' + sub.total_attempts + ' benar'"></span>
+                                            <span
+                                                class="truncate font-semibold"
+                                                :class="sub.change_direction === 'up' ? 'text-[#047857]' : (sub.change_direction === 'down' ? 'text-[#b91c1c]' : 'text-muted-foreground')"
+                                                x-text="sub.change_label"
+                                            ></span>
+                                        </div>
+                                    </li>
+                                </template>
+                            </ul>
+                        </template>
+
+                        <template x-if="fmActiveAxis.skills.length === 0">
+                            <div class="flex h-44 items-center justify-center rounded-xl border border-dashed border-border bg-brand-off-white px-4 text-xs text-muted-foreground">
+                                Belum ada submateri yang dikerjakan pada subtes ini.
+                            </div>
+                        </template>
+                    </div>
+
+                    <p class="shrink-0 border-t border-border pt-2.5 text-xs text-muted-foreground" x-text="fmActiveAxis.untested_note"></p>
+                </div>
+            </template>
         </div>
 
         {{-- Accessible Table Fallback --}}

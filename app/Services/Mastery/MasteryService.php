@@ -19,6 +19,7 @@ class MasteryService
                 $query->where('skills.id', $skill->id);
             })
             ->orderBy('answered_at')
+            ->orderBy('id')
             ->get();
 
         $result = $this->calculator->calculate($attempts);
@@ -29,12 +30,29 @@ class MasteryService
             ->where('skill_id', $skill->id)
             ->first();
 
+        // Live per-attempt delta kept for in-session feedback (AdaptivePracticePlayer).
         $previousScore = $existing !== null ? (float) $existing->score : null;
         $scoreDelta = $previousScore !== null ? round($result['score'] - $previousScore, 2) : null;
+
+        // Per-session delta compares mastery right before the latest session started vs current score.
+        $latestSessionId = $lastAttempt?->session_id !== null ? (int) $lastAttempt->session_id : null;
+        $priorSessionAttempts = $latestSessionId !== null
+            ? $attempts->where('session_id', '!=', $latestSessionId)->values()
+            : collect();
+
+        $sessionPreviousScore = $priorSessionAttempts->isNotEmpty()
+            ? (float) $this->calculator->calculate($priorSessionAttempts)['score']
+            : null;
+        $sessionScoreDelta = $sessionPreviousScore !== null
+            ? round($result['score'] - $sessionPreviousScore, 2)
+            : null;
 
         $meta = array_merge($result['meta'], [
             'previous_score' => $previousScore,
             'score_delta' => $scoreDelta,
+            'latest_session_id' => $latestSessionId,
+            'session_previous_score' => $sessionPreviousScore,
+            'session_score_delta' => $sessionScoreDelta,
         ]);
 
         return StudentSkillMastery::query()->updateOrCreate(
