@@ -6,6 +6,7 @@ use App\Enums\UserRole;
 use App\Models\Classroom;
 use App\Models\User;
 use App\Services\Mastery\StudentProfileService;
+use App\Services\Realtime\LiveSyncService;
 use Illuminate\Contracts\View\View;
 use Livewire\Attributes\Title;
 use Livewire\Component;
@@ -19,6 +20,25 @@ class ClassroomDirectory extends Component
 
     public ?int $inspectedStudentId = null;
 
+    public string $syncSignature = '';
+
+    public function mount(LiveSyncService $syncService): void
+    {
+        $this->syncSignature = $syncService->forAdmin($this->inspectedStudentId);
+    }
+
+    public function syncLive(LiveSyncService $syncService): void
+    {
+        $latest = $syncService->forAdmin($this->inspectedStudentId);
+        if ($latest === $this->syncSignature) {
+            $this->skipRender();
+
+            return;
+        }
+
+        $this->syncSignature = $latest;
+    }
+
     public function resetFilters(): void
     {
         $this->search = '';
@@ -31,6 +51,7 @@ class ClassroomDirectory extends Component
         User::role(UserRole::Student->value)->findOrFail($studentId);
 
         $this->inspectedStudentId = $studentId;
+        $this->syncSignature = app(LiveSyncService::class)->forAdmin($studentId);
     }
 
     public function closeStudentProfile(): void

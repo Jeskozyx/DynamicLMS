@@ -60,7 +60,7 @@
 @endphp
 
 <section
-    wire:key="student-profile-card-{{ $profile['student']->id }}-{{ $defaultMode }}-{{ $enablePes ? '1' : '0' }}-{{ $enableFm ? '1' : '0' }}"
+    wire:key="student-profile-card-{{ $profile['student']->id }}-{{ $profile['profile_revision'] ?? 'v0' }}"
     x-data="{
         cardMode: @js($defaultMode),
         showTable: false,
@@ -276,9 +276,23 @@
                     </div>
 
                     <div class="flex shrink-0 flex-col items-end gap-1.5">
-                        <div class="flex size-14 items-center justify-center rounded-2xl border-2 border-lms-secondary bg-white text-lg font-black text-brand-navy shadow-sm">
-                            {{ $profile['initials'] }}
-                        </div>
+                        @php $pesAvatar = $profile['avatar'] ?? ['has_photo' => false, 'url' => null, 'pos_y' => 20]; @endphp
+                        @if (($pesAvatar['has_photo'] ?? false) && ! empty($pesAvatar['url']))
+                            <div class="size-14 overflow-hidden rounded-2xl border-2 border-lms-secondary shadow-sm" style="background-color:#06242b;">
+                                <img
+                                    src="{{ $pesAvatar['url'] }}"
+                                    alt="Foto profil {{ $profile['student']->name }}"
+                                    width="56"
+                                    height="56"
+                                    class="h-full w-full object-cover"
+                                    style="object-position: 50% {{ (int) ($pesAvatar['pos_y'] ?? 20) }}%;"
+                                >
+                            </div>
+                        @else
+                            <div class="flex size-14 items-center justify-center rounded-2xl border-2 border-lms-secondary bg-white text-lg font-black text-brand-navy shadow-sm">
+                                {{ $profile['initials'] }}
+                            </div>
+                        @endif
                         <span class="rounded-md bg-white/15 px-2 py-0.5 text-xs font-bold text-white">
                             {{ $profile['classroom_label'] }}
                         </span>
@@ -313,12 +327,6 @@
                     </div>
 
                     <div class="flex flex-wrap items-center gap-2">
-                        @if ($profile['sync_enabled'])
-                            <span class="inline-flex items-center gap-1 rounded-full border border-lms-primary/30 bg-lms-primary-soft px-2.5 py-1 text-xs font-bold text-lms-primary-strong">
-                                <x-lms.icon name="trending-up" class="size-3.5" />
-                                <span>Sinkron Adaptif Aktif</span>
-                            </span>
-                        @endif
                         <button
                             type="button"
                             @click="toggleView()"

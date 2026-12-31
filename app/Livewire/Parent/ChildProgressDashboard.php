@@ -9,6 +9,7 @@ use App\Models\PracticeSession;
 use App\Models\RemedialRecommendation;
 use App\Models\Topic;
 use App\Services\Mastery\StudentProfileService;
+use App\Services\Realtime\LiveSyncService;
 use Illuminate\Contracts\View\View;
 use Livewire\Attributes\Title;
 use Livewire\Component;
@@ -22,7 +23,36 @@ class ChildProgressDashboard extends Component
 
     public string $selectedTopicCode = 'all';
 
-    public function selectChild(int $childId): void
+    public string $syncSignature = '';
+
+    public function mount(LiveSyncService $syncService): void
+    {
+        $parent = auth()->user();
+        if ($parent !== null) {
+            $this->syncSignature = $syncService->forParent($parent, $this->selectedChildId);
+        }
+    }
+
+    public function syncLive(LiveSyncService $syncService): void
+    {
+        $parent = auth()->user();
+        if ($parent === null) {
+            $this->skipRender();
+
+            return;
+        }
+
+        $latest = $syncService->forParent($parent, $this->selectedChildId);
+        if ($latest === $this->syncSignature) {
+            $this->skipRender();
+
+            return;
+        }
+
+        $this->syncSignature = $latest;
+    }
+
+    public function selectChild(int $childId, LiveSyncService $syncService): void
     {
         $parent = auth()->user();
         abort_if($parent === null, 403);
@@ -32,6 +62,7 @@ class ChildProgressDashboard extends Component
 
         $this->selectedChildId = $childId;
         $this->selectedTopicCode = 'all';
+        $this->syncSignature = $syncService->forParent($parent, $childId);
     }
 
     public function toggleTrendView(): void

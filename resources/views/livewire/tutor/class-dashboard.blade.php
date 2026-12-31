@@ -1,9 +1,9 @@
-<div class="space-y-6">
+<div class="space-y-6" wire:poll.visible.4s="syncLive">
     <div class="flex flex-wrap items-end justify-between gap-4">
         <div>
             <h1 class="lms-page-title">Pantauan Kelas ELC</h1>
             <p class="mt-1 text-sm text-muted-foreground">
-                Matriks penguasaan siswa per submateri Q-Matrix, inspeksi Kartu Profil Kompetensi individu, dan kendali sinkronisasi adaptif A2.
+                Pantau nilai siswa per submateri, buka Kartu Profil Kompetensi individu, dan atur sinkronisasi level adaptif.
             </p>
         </div>
         <div class="flex flex-wrap items-center gap-2">
@@ -74,7 +74,7 @@
         {{-- Weakest skill overview for selected class --}}
         <x-lms.card
             title="Rata-Rata Penguasaan per Keterampilan ({{ $activeClassroom->name }})"
-            subtitle="Ambang tuntas kelas ditetapkan pada skor minimal {{ $masteredThreshold }}%."
+            subtitle="Target tuntas kelas: skor minimal {{ $masteredThreshold }}%."
         >
             <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
                 @foreach ($skillAverages as $item)

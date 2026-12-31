@@ -1,9 +1,9 @@
-<div class="space-y-6">
+<div class="space-y-6" wire:poll.visible.4s="syncLive">
     <div class="flex flex-wrap items-end justify-between gap-4">
         <div>
             <h1 class="lms-page-title">Ringkasan Perkembangan Belajar Anak</h1>
             <p class="mt-1 text-sm text-muted-foreground">
-                Pantauan profil kompetensi 7 subtes UTBK-SNBT dan perkembangan belajar kelas ELC dalam bahasa yang mudah dipahami (akses baca saja).
+                Pantau nilai 7 subtes UTBK-SNBT, tren latihan, dan catatan tutor anak Anda di kelas ELC. Halaman ini khusus pemantauan.
             </p>
         </div>
 
@@ -23,7 +23,7 @@
         @endif
     </div>
 
-    <p wire:loading class="text-xs font-semibold text-lms-primary-strong" aria-live="polite">
+    <p wire:loading wire:target="selectChild,toggleTrendView,selectedTopicCode" role="status" class="text-xs font-semibold text-lms-primary-strong" aria-live="polite">
         Memuat ringkasan perkembangan anak...
     </p>
 
@@ -34,9 +34,9 @@
             icon="users"
         />
     @else
-        {{-- Konstanta Pro Card + 7-Subtest Radar (Read-only mode for Parents) --}}
+        {{-- Kartu Profil Statistik 3D PES Broadcast Stage (khusus pemantauan Orang Tua) --}}
         @if ($childProfile)
-            <x-lms.student-profile-card :profile="$childProfile" :show-practice-cta="false" />
+            <x-lms.profile-card-pes-3d :profile="$childProfile" />
         @endif
 
         {{-- 3-Status Plain-Language Summary Strip --}}
@@ -81,7 +81,7 @@
             @if ($trendPoints->isEmpty())
                 <x-lms.empty-state
                     title="Belum ada riwayat sesi latihan untuk grafik tren"
-                    description="Grafik perkembangan nilai akan tampil otomatis setelah anak menyelesaikan minimal satu sesi latihan."
+                    description="Grafik muncul setelah anak menyelesaikan minimal satu sesi latihan."
                     icon="chart-line"
                 />
             @elseif ($showTrendTable)
@@ -128,7 +128,7 @@
                         @foreach ([0, 25, 50, 75, 100] as $tick)
                             @php $ty = round(180 - ($tick * 1.56), 1); @endphp
                             <line x1="48" y1="{{ $ty }}" x2="572" y2="{{ $ty }}" stroke="#D7ECEA" stroke-width="1" />
-                            <text x="40" y="{{ $ty + 4 }}" text-anchor="end" fill="#5F7282" font-size="11" font-family="Arial, sans-serif">{{ $tick }}%</text>
+                            <text x="40" y="{{ $ty + 4 }}" text-anchor="end" fill="#5F7282" font-size="12" font-family="Arial, sans-serif">{{ $tick }}%</text>
                         @endforeach
 
                         {{-- Target mastery threshold dashed line (75%) --}}

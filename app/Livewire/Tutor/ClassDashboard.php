@@ -9,6 +9,7 @@ use App\Models\Skill;
 use App\Models\Subject;
 use App\Models\User;
 use App\Services\Mastery\StudentProfileService;
+use App\Services\Realtime\LiveSyncService;
 use App\Services\Settings\LmsSettingsService;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Facades\Gate;
@@ -29,6 +30,35 @@ class ClassDashboard extends Component
     public ?int $inspectedStudentId = null;
 
     public ?string $statusBanner = null;
+
+    public string $syncSignature = '';
+
+    public function mount(LiveSyncService $syncService): void
+    {
+        $user = auth()->user();
+        if ($user !== null) {
+            $this->syncSignature = $syncService->forTutor($user, $this->inspectedStudentId);
+        }
+    }
+
+    public function syncLive(LiveSyncService $syncService): void
+    {
+        $user = auth()->user();
+        if ($user === null) {
+            $this->skipRender();
+
+            return;
+        }
+
+        $latest = $syncService->forTutor($user, $this->inspectedStudentId);
+        if ($latest === $this->syncSignature) {
+            $this->skipRender();
+
+            return;
+        }
+
+        $this->syncSignature = $latest;
+    }
 
     public function selectClassroom(int $classroomId): void
     {
@@ -61,6 +91,7 @@ class ClassDashboard extends Component
         }
 
         $this->inspectedStudentId = $studentId;
+        $this->syncSignature = app(LiveSyncService::class)->forTutor($viewer, $studentId);
     }
 
     public function closeStudentProfile(): void

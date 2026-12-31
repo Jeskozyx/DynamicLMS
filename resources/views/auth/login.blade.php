@@ -150,7 +150,7 @@
                     </h1>
 
                     <p class="mt-2 text-sm font-medium leading-relaxed text-[#334E68]">
-                        Masukkan email dan password akun terdaftar Anda.
+                        Masukkan email dan password akun Konstanta Anda.
                     </p>
 
                     @if (session('status'))

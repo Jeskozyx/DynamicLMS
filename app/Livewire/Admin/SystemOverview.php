@@ -8,6 +8,7 @@ use App\Models\Question;
 use App\Models\Skill;
 use App\Models\Subject;
 use App\Models\User;
+use App\Services\Realtime\LiveSyncService;
 use App\Services\Settings\LmsSettingsService;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Facades\DB;
@@ -50,8 +51,30 @@ class SystemOverview extends Component
 
     public string $statusTitle = 'Pengaturan Diperbarui';
 
-    public function mount(): void
+    public string $syncSignature = '';
+
+    public function mount(LiveSyncService $syncService): void
     {
+        $this->hydrateFromConfig();
+        $this->syncSignature = $syncService->forAdmin();
+    }
+
+    public function syncLive(LiveSyncService $syncService): void
+    {
+        if ($this->showRuleEditor) {
+            $this->skipRender();
+
+            return;
+        }
+
+        $latest = $syncService->forAdmin();
+        if ($latest === $this->syncSignature) {
+            $this->skipRender();
+
+            return;
+        }
+
+        $this->syncSignature = $latest;
         $this->hydrateFromConfig();
     }
 

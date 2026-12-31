@@ -12,6 +12,7 @@ use App\Models\LearningMaterial;
 use App\Models\RemedialRecommendation;
 use App\Models\StudentSkillMastery;
 use App\Models\User;
+use App\Services\Realtime\LiveSyncService;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Gate;
@@ -32,6 +33,35 @@ class RemedialQueue extends Component
     public string $tutorNote = '';
 
     public ?string $feedbackBanner = null;
+
+    public string $syncSignature = '';
+
+    public function mount(LiveSyncService $syncService): void
+    {
+        $user = auth()->user();
+        if ($user !== null) {
+            $this->syncSignature = $syncService->forTutor($user);
+        }
+    }
+
+    public function syncLive(LiveSyncService $syncService): void
+    {
+        $user = auth()->user();
+        if ($user === null || $this->activeDecisionId !== null) {
+            $this->skipRender();
+
+            return;
+        }
+
+        $latest = $syncService->forTutor($user);
+        if ($latest === $this->syncSignature) {
+            $this->skipRender();
+
+            return;
+        }
+
+        $this->syncSignature = $latest;
+    }
 
     public function setStatusTab(string $tab): void
     {

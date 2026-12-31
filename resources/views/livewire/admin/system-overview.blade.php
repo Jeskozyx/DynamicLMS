@@ -7,7 +7,7 @@
     $isDirectDemote = ($adaptiveConfig['demote_mode'] ?? 'stepwise') === 'direct_to_easy';
 @endphp
 
-<div class="space-y-6">
+<div class="space-y-6" @if (! $showRuleEditor) wire:poll.visible.5s="syncLive" @endif>
     <div class="flex flex-wrap items-end justify-between gap-4">
         <div>
             <h1 class="lms-page-title">Ringkasan Operasional ELC</h1>

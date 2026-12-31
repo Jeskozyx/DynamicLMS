@@ -1,4 +1,4 @@
-<div class="space-y-6">
+<div class="space-y-6" wire:poll.visible.4s="syncLive">
     <div class="flex flex-wrap items-end justify-between gap-4">
         <div>
             <h1 class="lms-page-title">Kelas ELC dan Relasi Akun</h1>
@@ -36,7 +36,7 @@
                 </select>
             </div>
         </div>
-        <p wire:loading class="mt-2 text-xs font-semibold text-lms-primary-strong" aria-live="polite">
+        <p wire:loading wire:target="search,levelFilter,resetFilters" class="mt-2 text-xs font-semibold text-lms-primary-strong" aria-live="polite">
             Memperbarui daftar kelas ELC...
         </p>
     </x-lms.card>

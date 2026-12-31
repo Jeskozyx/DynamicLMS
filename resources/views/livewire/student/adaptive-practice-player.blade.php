@@ -5,7 +5,7 @@
             <div class="min-w-0">
                 <a
                     href="{{ route('student.dashboard') }}"
-                    class="inline-flex min-h-9 items-center gap-1 text-xs font-bold text-lms-primary-strong hover:underline"
+                    class="inline-flex min-h-11 items-center gap-1 text-xs font-bold text-lms-primary-strong hover:underline"
                 >
                     <x-lms.icon name="chevron-left" class="size-4" />
                     <span>Kembali ke Skill Map</span>
@@ -56,7 +56,10 @@
                     aria-live="off"
                 >
                     <x-lms.icon name="clock" class="size-4 shrink-0" />
-                    <span>Sisa Waktu: <span x-text="format(remaining)"></span></span>
+                    <span>
+                        Sisa Waktu: <span x-text="format(remaining)"></span>
+                        <span x-show="remaining <= 15" x-cloak class="ml-1 font-extrabold">(Segera habis)</span>
+                    </span>
                 </div>
             @elseif ($currentQuestion && ! $showingSummary && $lastFeedback !== null)
                 <div class="flex items-center gap-2 rounded-xl border border-border bg-muted px-3.5 py-2 font-mono text-xs font-bold text-muted-foreground">
@@ -140,15 +143,15 @@
             <div class="space-y-4 p-6">
                 @if ($isNeedsRemedial)
                     <x-lms.alert variant="priority" title="Saran Remedial Dikirim ke Tutor">
-                        Sesi dihentikan otomatis karena batas kesalahan tercapai. Draf rekomendasi remedial sudah masuk ke antrean Tutor untuk ditinjau dan disetujui sebelum dikirim ke beranda Anda.
+                        Batas kesalahan sesi tercapai, jadi sistem menghentikan latihan. Tutor akan meninjau hasil Anda lalu mengirim rekomendasi materi remedial ke beranda.
                     </x-lms.alert>
                 @elseif ($isMastered)
                     <x-lms.alert variant="success" title="Target Level Sulit Tercapai">
-                        Anda berhasil menuntaskan rangkaian soal pada level Sulit secara beruntun. Profil penguasaan keterampilan telah diperbarui otomatis.
+                        Anda menuntaskan rangkaian soal level Sulit secara beruntun. Nilai keterampilan di profil Anda sudah diperbarui.
                     </x-lms.alert>
                 @else
                     <x-lms.alert variant="info" title="Seluruh Soal pada Sesi Ini Sudah Dikerjakan">
-                        Hasil pengerjaan telah disimpan ke riwayat evaluasi dan memperbarui skor penguasaan Anda.
+                        Semua jawaban tersimpan dan nilai keterampilan Anda sudah diperbarui.
                     </x-lms.alert>
                 @endif
 

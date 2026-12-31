@@ -1,4 +1,4 @@
-<div class="space-y-6">
+<div class="space-y-6" wire:poll.visible.6s="syncLive">
     {{-- Dark Konstanta catalog header & live search --}}
     <section class="rounded-panel bg-linear-to-br from-[#062E36] via-[#094750] to-[#0D6E68] px-5 py-7 text-white shadow-soft sm:px-7 sm:py-9">
         <div class="max-w-3xl space-y-3">
@@ -79,7 +79,7 @@
                     <span class="flex size-8 items-center justify-center rounded-xl bg-[#082E36] text-xs font-extrabold text-brand-yellow">2</span>
                     <h2 class="text-sm font-bold text-brand-navy">Pilih Tingkat Kesulitan</h2>
                 </div>
-                <p wire:loading class="text-xs font-semibold text-lms-primary-strong" aria-live="polite">
+                <p wire:loading wire:target="search,selectedTopic,selectedDifficulty,resetFilters,gotoPage,nextPage,previousPage" class="text-xs font-semibold text-lms-primary-strong" aria-live="polite">
                     Memuat daftar soal...
                 </p>
             </div>

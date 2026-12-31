@@ -7,6 +7,7 @@ use App\Models\PracticeSession;
 use App\Models\Skill;
 use App\Models\Topic;
 use App\Models\User;
+use App\Services\Users\StudentAvatarService;
 
 class StudentProfileService
 {
@@ -464,9 +465,44 @@ class StudentProfileService
             ->map(static fn (string $part): string => strtoupper(substr($part, 0, 1)))
             ->implode('') ?: 'EL';
 
+        $avatar = app(StudentAvatarService::class)->forUser($student);
+
+        if ($ovr === null) {
+            $playstyleLabel = 'Belum Ada Riwayat Latihan';
+        } elseif ($remedialAxesCount >= 3) {
+            $playstyleLabel = 'Mode Remedial Aktif';
+        } elseif ($tuntasAxesCount >= 5) {
+            $playstyleLabel = 'Stabil di TPS dan Literasi';
+        } elseif ($tpsAvg !== null && $litAvg !== null && $tpsAvg >= $litAvg + 8) {
+            $playstyleLabel = 'Unggul di TPS, Fokus Literasi';
+        } elseif ($tpsAvg !== null && $litAvg !== null && $litAvg >= $tpsAvg + 8) {
+            $playstyleLabel = 'Unggul di Literasi, Fokus TPS';
+        } else {
+            $playstyleLabel = 'Progres Berimbang';
+        }
+
+        $profileRevision = substr(md5((string) json_encode([
+            'ovr' => $ovr,
+            'ovr_delta' => $ovrDelta,
+            'assessed' => $masteries->count(),
+            'mastered' => $masteries->where('status', MasteryStatus::Mastered)->count(),
+            'attempts' => (int) $masteries->sum('total_attempts'),
+            'sync' => (bool) config('lms.adaptive.sync_start_level_from_profile', false),
+            'modes' => [$enablePes, $enableFm, $defaultMode],
+            'avatar' => $avatar,
+            'trend' => [$trendStart, $trendEnd, $trendCount],
+            'axes' => array_map(
+                static fn (array $a): array => [$a['code'], $a['score'], $a['delta'], $a['assessed_count']],
+                $axes
+            ),
+        ])), 0, 12);
+
         return [
             'student' => $student,
             'initials' => $initials,
+            'avatar' => $avatar,
+            'profile_revision' => $profileRevision,
+            'playstyle_label' => $playstyleLabel,
             'classroom_label' => $student->classrooms->pluck('name')->join(', ') ?: 'Siswa ELC',
             'ovr' => $ovr,
             'ovr_delta' => $ovrDelta,

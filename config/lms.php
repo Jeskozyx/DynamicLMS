@@ -29,4 +29,11 @@ return [
         'enable_fm_card' => true,
         'default_mode' => 'fm_scout',
     ],
+
+    'avatar' => [
+        'rembg_enabled' => env('LMS_REMBG_ENABLED', true),
+        'python_binary' => env('LMS_PYTHON_BINARY', 'python'),
+        'rembg_model' => env('LMS_REMBG_MODEL', 'u2net_human_seg'),
+        'rembg_timeout' => (int) env('LMS_REMBG_TIMEOUT', 90),
+    ],
 ];

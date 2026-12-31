@@ -1,6 +1,8 @@
 <?php
 
 use App\Http\Controllers\DevQuickLoginController;
+use App\Http\Controllers\Media\UserAvatarController;
+use App\Http\Controllers\Student\StudentPhotoController;
 use App\Http\Controllers\Tutor\QuestionTemplateController;
 use App\Livewire\Admin\ClassroomDirectory;
 use App\Livewire\Admin\SkillMapDirectory;
@@ -31,11 +33,17 @@ Route::get('/', function (): RedirectResponse {
 
 Route::post('/dev/quick-login/{user}', DevQuickLoginController::class)->name('dev.quick-login');
 
+Route::get('/media/avatar/{user}', UserAvatarController::class)
+    ->middleware(['auth'])
+    ->name('media.avatar');
+
 Route::prefix('siswa')
     ->middleware(['auth', 'role:student'])
     ->name('student.')
     ->group(function (): void {
         Route::get('/', SkillMapOverview::class)->name('dashboard');
+        Route::post('/foto', [StudentPhotoController::class, 'store'])->name('photo.store');
+        Route::delete('/foto', [StudentPhotoController::class, 'destroy'])->name('photo.destroy');
         Route::get('/latihan/{skill}', AdaptivePracticePlayer::class)->name('practice');
         Route::get('/katalog-soal', QuizCatalog::class)->name('catalog');
     });

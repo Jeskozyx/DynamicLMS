@@ -1,4 +1,4 @@
-<div class="space-y-6">
+<div class="space-y-6" @if ($activeDecisionId === null) wire:poll.visible.4s="syncLive" @endif>
     <div class="flex flex-wrap items-end justify-between gap-4">
         <div>
             <h1 class="lms-page-title">Antrean Keputusan Remedial</h1>
@@ -57,7 +57,7 @@
             </div>
         </div>
 
-        <p wire:loading class="text-xs font-semibold text-lms-primary-strong" aria-live="polite">
+        <p wire:loading wire:target="setStatusTab,startDecision,cancelDecision,submitDecision" class="text-xs font-semibold text-lms-primary-strong" aria-live="polite">
             Memproses data antrean remedial...
         </p>
 

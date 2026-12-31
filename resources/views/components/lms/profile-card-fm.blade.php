@@ -62,9 +62,23 @@
     {{-- Header Strip bergaya Konstanta (selaras font & identitas Mode A) --}}
     <div class="lms-pro-card-surface flex flex-wrap items-center justify-between gap-3 border-b-2 border-lms-secondary/70 px-5 {{ $compact ? 'py-3' : 'py-4' }} text-white">
         <div class="flex min-w-0 items-center gap-3.5">
-            <div class="flex size-14 shrink-0 items-center justify-center rounded-2xl border-2 border-lms-secondary bg-white text-lg font-black text-brand-navy shadow-sm">
-                {{ $profile['initials'] }}
-            </div>
+            @php $fmAvatar = $profile['avatar'] ?? ['has_photo' => false, 'url' => null, 'pos_y' => 20]; @endphp
+            @if (($fmAvatar['has_photo'] ?? false) && ! empty($fmAvatar['url']))
+                <div class="size-14 shrink-0 overflow-hidden rounded-2xl border-2 border-lms-secondary shadow-sm" style="background-color:#06242b;">
+                    <img
+                        src="{{ $fmAvatar['url'] }}"
+                        alt="Foto profil {{ $profile['student']->name }}"
+                        width="56"
+                        height="56"
+                        class="h-full w-full object-cover"
+                        style="object-position: 50% {{ (int) ($fmAvatar['pos_y'] ?? 20) }}%;"
+                    >
+                </div>
+            @else
+                <div class="flex size-14 shrink-0 items-center justify-center rounded-2xl border-2 border-lms-secondary bg-white text-lg font-black text-brand-navy shadow-sm">
+                    {{ $profile['initials'] }}
+                </div>
+            @endif
             <div class="min-w-0">
                 <div class="flex flex-wrap items-center gap-2">
                     <h2 class="truncate text-lg font-extrabold leading-tight text-white">
@@ -115,12 +129,6 @@
         </div>
 
         <div class="flex flex-wrap items-center gap-2">
-            @if ($profile['sync_enabled'])
-                <span class="inline-flex items-center gap-1 rounded-full border border-lms-primary/30 bg-lms-primary-soft px-2.5 py-1 text-xs font-bold text-lms-primary-strong">
-                    <x-lms.icon name="trending-up" class="size-3.5" />
-                    <span>Sinkron Adaptif Aktif</span>
-                </span>
-            @endif
             <button
                 type="button"
                 @click="toggleView()"

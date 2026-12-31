@@ -5,6 +5,7 @@ namespace App\Livewire\Student;
 use App\Enums\DifficultyLevel;
 use App\Models\Question;
 use App\Models\Topic;
+use App\Services\Realtime\LiveSyncService;
 use Illuminate\Contracts\View\View;
 use Livewire\Attributes\Title;
 use Livewire\Attributes\Url;
@@ -26,6 +27,31 @@ class QuizCatalog extends Component
     public ?int $previewQuestionId = null;
 
     public bool $showExplanation = false;
+
+    public string $syncSignature = '';
+
+    public function mount(LiveSyncService $syncService): void
+    {
+        $this->syncSignature = $syncService->forQuestions();
+    }
+
+    public function syncLive(LiveSyncService $syncService): void
+    {
+        if ($this->previewQuestionId !== null) {
+            $this->skipRender();
+
+            return;
+        }
+
+        $latest = $syncService->forQuestions();
+        if ($latest === $this->syncSignature) {
+            $this->skipRender();
+
+            return;
+        }
+
+        $this->syncSignature = $latest;
+    }
 
     public function updatedSearch(): void
     {

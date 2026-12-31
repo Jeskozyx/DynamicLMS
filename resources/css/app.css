@@ -609,6 +609,17 @@
       animation-play-state: paused;
     }
   }
+
+  /* 3D PES Broadcast Stage (Parent Portal profile card) */
+  .lms-pes3d-stage-wrap {
+    perspective: 1100px;
+  }
+
+  .lms-pes3d-stage-card {
+    transform-style: preserve-3d;
+    transition: transform 260ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 260ms ease;
+    will-change: transform;
+  }
 }
 
 @keyframes ptn-3d-spin {
