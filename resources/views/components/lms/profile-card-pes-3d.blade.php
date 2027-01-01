@@ -103,6 +103,126 @@
         outline: 2px solid #ffd147;
         outline-offset: 2px;
     }
+    .lms-pes3d-root button {
+        cursor: pointer;
+    }
+    .lms-pes3d-mobile-only {
+        display: block;
+    }
+    .lms-pes3d-mobile-flex {
+        display: flex;
+    }
+    @media (max-width: 1023.98px) {
+        .lms-pes3d-desktop-only,
+        .lms-pes3d-mobile-hidden {
+            display: none !important;
+        }
+    }
+    @media (min-width: 1024px) {
+        .lms-pes3d-mobile-only,
+        .lms-pes3d-mobile-flex {
+            display: none !important;
+        }
+        .lms-pes3d-desktop-only {
+            display: flex;
+        }
+    }
+    .lms-pes3d-mini-hero-grid {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 118px;
+        gap: 0.75rem;
+        align-items: stretch;
+    }
+    @media (min-width: 640px) {
+        .lms-pes3d-mini-hero-grid {
+            grid-template-columns: minmax(0, 1fr) 172px;
+            gap: 1.25rem;
+        }
+    }
+    .lms-pes3d-mini-stage {
+        position: relative;
+        perspective: 720px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: flex-end;
+        min-height: 146px;
+        border-radius: 16px;
+        border: 1px solid rgba(255, 209, 71, 0.48);
+        padding: 0.5rem 0.375rem 0.375rem;
+        overflow: hidden;
+        background: radial-gradient(circle at 50% 24%, rgba(0, 180, 190, 0.3), rgba(6, 36, 43, 0.92) 72%);
+        transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .lms-pes3d-mini-stage:active {
+        transform: scale(0.985);
+    }
+    @media (min-width: 640px) {
+        .lms-pes3d-mini-stage {
+            min-height: 176px;
+            padding: 0.625rem 0.625rem 0.5rem;
+        }
+    }
+    .lms-pes3d-mini-pedestal {
+        position: absolute;
+        bottom: 6px;
+        left: 50%;
+        width: 92px;
+        max-width: 84%;
+        height: 36px;
+        border-radius: 9999px;
+        transform: translateX(-50%) rotateX(74deg);
+        border: 2px solid rgba(255, 209, 71, 0.64);
+        box-shadow: 0 0 18px rgba(0, 180, 190, 0.38), inset 0 0 12px rgba(255, 209, 71, 0.22);
+        pointer-events: none;
+    }
+    @media (min-width: 640px) {
+        .lms-pes3d-mini-pedestal {
+            width: 132px;
+            height: 48px;
+        }
+    }
+    .lms-pes3d-mini-cutout {
+        height: 126px;
+        width: auto;
+        max-width: 100%;
+        object-fit: contain;
+        filter: drop-shadow(0 10px 14px rgba(2, 16, 22, 0.72));
+    }
+    @media (min-width: 640px) {
+        .lms-pes3d-mini-cutout {
+            height: 156px;
+        }
+    }
+    .lms-pes3d-mini-plate {
+        position: relative;
+        width: 94px;
+        height: 122px;
+        border-radius: 12px;
+        overflow: hidden;
+        background-color: #06242b;
+        box-shadow: 0 12px 20px -8px rgba(2, 16, 22, 0.68), 0 0 0 1.5px rgba(255, 209, 71, 0.52);
+    }
+    @media (min-width: 640px) {
+        .lms-pes3d-mini-plate {
+            width: 122px;
+            height: 152px;
+        }
+    }
+    .lms-pes3d-tabbar {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 0.375rem;
+        border-radius: 14px;
+        border: 1px solid rgba(255, 255, 255, 0.16);
+        background-color: #06242b;
+        padding: 0.25rem;
+    }
+    @media (min-width: 1024px) {
+        .lms-pes3d-tabbar {
+            display: none !important;
+        }
+    }
     .lms-pes3d-grid {
         display: grid;
         grid-template-columns: minmax(0, 1fr);
@@ -121,7 +241,7 @@
         gap: 1.25rem;
         align-items: start;
     }
-    @media (min-width: 768px) {
+    @media (min-width: 1024px) {
         .lms-pes3d-left-inner {
             grid-template-columns: minmax(0, 5.2fr) minmax(0, 6.8fr);
             align-items: center;
@@ -264,18 +384,46 @@
         color: #ffffff;
     }
     .lms-pes3d-overlay {
-        position: absolute;
+        position: fixed;
         inset: 0;
-        z-index: 30;
+        z-index: 60;
         display: flex;
         flex-direction: column;
-        border-radius: 23px;
+        justify-content: flex-end;
+        background-color: rgba(6, 36, 43, 0.64);
+    }
+    .lms-pes3d-sheet-inner {
+        display: flex;
+        max-height: 84dvh;
+        width: 100%;
+        flex-direction: column;
+        gap: 0.75rem;
+        border-radius: 22px 22px 0 0;
         background-color: #ffffff;
         color: #0f2438;
-        padding: 1.25rem;
+        padding: 0.75rem 1rem 1.25rem;
+        box-shadow: 0 -16px 38px rgba(6, 36, 43, 0.38);
+    }
+    @media (min-width: 1024px) {
+        .lms-pes3d-overlay {
+            position: absolute;
+            inset: 0;
+            z-index: 30;
+            justify-content: flex-start;
+            border-radius: 23px;
+            background-color: #ffffff;
+        }
+        .lms-pes3d-sheet-inner {
+            max-height: none;
+            height: 100%;
+            border-radius: 23px;
+            padding: 1.25rem;
+            box-shadow: none;
+        }
     }
     @media (prefers-reduced-motion: reduce) {
         .lms-pes3d-stage-card,
+        .lms-pes3d-mini-stage,
         .lms-pes3d-z1,
         .lms-pes3d-z2,
         .lms-pes3d-z3 {
@@ -294,6 +442,7 @@
     x-data="{
         showTable: false,
         detailExpanded: false,
+        mobileTab: 'subtes',
         threshold: {{ $threshold }},
         axes: @js($axesClientPayload),
         initialFocusIndex: {{ $initialFocusIdx }},
@@ -336,6 +485,18 @@
                 this.pinnedIndex = index;
                 this.hoveredIndex = index;
             }
+        },
+        handleAxisClick(index) {
+            if (window.innerWidth < 1024) {
+                this.pinnedIndex = index;
+                this.hoveredIndex = index;
+                this.openDetail();
+                return;
+            }
+            this.togglePin(index);
+        },
+        setMobileTab(tab) {
+            this.mobileTab = tab;
         },
         toggleTable() {
             this.showTable = !this.showTable;
@@ -382,22 +543,179 @@
             return '#b91c1c';
         },
     }"
-    @keydown.escape="if (detailExpanded) { $event.preventDefault(); $event.stopPropagation(); closeDetail(); }"
+    @keydown.escape.window="if (detailExpanded) { $event.preventDefault(); $event.stopPropagation(); closeDetail(); }"
     aria-label="Kartu profil kompetensi 3D {{ $student->name }}"
     class="lms-pes3d-root min-w-0"
 >
-    <div class="p-4 sm:p-6 space-y-5">
+    <div class="p-3.5 sm:p-5 lg:p-6 space-y-4 lg:space-y-5">
         {{-- Main Broadcast Split (Hidden when viewing accessible table) --}}
-        <div x-show="!showTable" class="space-y-5">
+        <div x-show="!showTable" class="space-y-3.5 lg:space-y-5">
+            {{-- Mobile & Tablet (< 1024px): Compact 3D Hero Above the Fold + 3-Metric Strip + Segmented Tabs --}}
+            <div class="lms-pes3d-mobile-only space-y-3">
+                {{-- Top Bar: Class Badge + Code + Table Toggle (1 clean row, never breaks) --}}
+                <div class="flex items-center justify-between gap-2">
+                    <div class="flex min-w-0 items-center gap-2">
+                        <span
+                            class="shrink-0 whitespace-nowrap rounded-md px-2 py-0.5 text-xs font-black"
+                            style="background-color:#ffd147;color:#06242b;"
+                        >
+                            {{ $profile['classroom_label'] }}
+                        </span>
+                        <span class="truncate text-xs font-semibold" style="color:#d4eceb;">
+                            {{ $student->student_code ?? 'ELC' }}
+                        </span>
+                    </div>
+                    <button
+                        type="button"
+                        @click="toggleTable()"
+                        :aria-pressed="showTable.toString()"
+                        class="inline-flex min-h-11 shrink-0 items-center rounded-xl border px-3 text-xs font-bold transition-colors"
+                        style="border-color:rgba(255,209,71,0.55);background-color:rgba(6,36,43,0.88);color:#ffd147;"
+                    >
+                        <span>Tabel</span>
+                    </button>
+                </div>
+
+                {{-- Split Hero: Full Student Name + OVR (Left) paired with Compact 3D Stage (Right) --}}
+                <div class="lms-pes3d-mini-hero-grid">
+                    <div class="flex min-w-0 flex-col justify-between gap-2.5">
+                        <div class="min-w-0">
+                            <h2 class="text-xl font-black leading-tight tracking-tight text-white break-words sm:text-2xl">
+                                {{ $student->name }}
+                            </h2>
+                            <p class="mt-0.5 text-xs font-semibold" style="color:#d4eceb;">
+                                {{ filled($profile['playstyle_label'] ?? null) ? $profile['playstyle_label'] : $tierLabel }}
+                            </p>
+                        </div>
+
+                        <div class="flex items-center justify-between gap-2 rounded-2xl border px-3 py-2" style="border-color:rgba(255,209,71,0.55);background-color:rgba(6,36,43,0.88);">
+                            <div class="min-w-0">
+                                <p class="text-xs font-black uppercase tracking-wide" style="color:#ffd147;">OVR</p>
+                                <p class="truncate text-xs font-semibold" style="color:#d4eceb;">{{ $deltaText }}</p>
+                            </div>
+                            <span
+                                class="flex min-w-11 shrink-0 items-center justify-center rounded-xl px-2.5 py-1 text-2xl font-black leading-none tabular-nums"
+                                style="{{ $ovrPlaqueStyle }}"
+                            >
+                                {{ $ovr !== null ? $ovr : '-' }}
+                            </span>
+                        </div>
+                    </div>
+
+                    <div class="lms-pes3d-mini-stage">
+                        <div class="lms-pes3d-mini-pedestal" aria-hidden="true"></div>
+                        <div class="relative z-10 flex w-full items-end justify-center">
+                            @if ($hasPhoto)
+                                @if ($isCutout)
+                                    <img
+                                        src="{{ $avatar['url'] }}"
+                                        alt="Foto profil {{ $student->name }}"
+                                        width="112"
+                                        height="126"
+                                        fetchpriority="high"
+                                        class="lms-pes3d-mini-cutout"
+                                        style="transform: scale({{ $avatarScaleCss }}); object-position: 50% {{ $avatarPosY }}%;"
+                                    >
+                                @else
+                                    <div class="lms-pes3d-mini-plate">
+                                        <img
+                                            src="{{ $avatar['url'] }}"
+                                            alt="Foto profil {{ $student->name }}"
+                                            width="94"
+                                            height="122"
+                                            fetchpriority="high"
+                                            class="h-full w-full object-cover"
+                                            style="transform: scale({{ $avatarScaleCss }}); object-position: 50% {{ $avatarPosY }}%;"
+                                        >
+                                    </div>
+                                @endif
+                            @else
+                                <svg
+                                    viewBox="0 0 220 260"
+                                    width="106"
+                                    height="126"
+                                    class="lms-pes3d-mini-cutout"
+                                    role="img"
+                                    aria-label="Siluet studio siswa {{ $student->name }}"
+                                >
+                                    <defs>
+                                        <linearGradient id="pes3dSilMobBody-{{ $student->id }}" x1="0" y1="0" x2="0.8" y2="1">
+                                            <stop offset="0%" stop-color="#1c7a84" />
+                                            <stop offset="55%" stop-color="#0d4a54" />
+                                            <stop offset="100%" stop-color="#06242b" />
+                                        </linearGradient>
+                                        <linearGradient id="pes3dSilMobRim-{{ $student->id }}" x1="0" y1="0" x2="1" y2="1">
+                                            <stop offset="0%" stop-color="#ffd147" stop-opacity="0.95" />
+                                            <stop offset="100%" stop-color="#6ee7b7" stop-opacity="0.32" />
+                                        </linearGradient>
+                                    </defs>
+                                    <circle cx="110" cy="76" r="42" fill="url(#pes3dSilMobBody-{{ $student->id }})" stroke="url(#pes3dSilMobRim-{{ $student->id }})" stroke-width="2.5" />
+                                    <path d="M32 252 C34 184, 62 146, 110 146 C158 146, 186 184, 188 252 Z" fill="url(#pes3dSilMobBody-{{ $student->id }})" stroke="url(#pes3dSilMobRim-{{ $student->id }})" stroke-width="2.5" />
+                                    <path d="M84 150 L110 182 L136 150" fill="none" stroke="#ffd147" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+                                    <rect x="76" y="194" width="68" height="30" rx="8" fill="#06242b" stroke="#ffd147" stroke-width="1.5" />
+                                    <text x="110" y="214" text-anchor="middle" fill="#ffd147" font-size="14" font-weight="800" font-family="Arial, sans-serif">{{ $profile['initials'] }}</text>
+                                </svg>
+                            @endif
+                        </div>
+                    </div>
+                </div>
+
+                {{-- Compact 3-Metric Strip --}}
+                <div class="grid grid-cols-3 gap-1.5 rounded-xl border p-2 text-center" style="border-color:rgba(255,255,255,0.16);background-color:rgba(6,36,43,0.74);">
+                    <div>
+                        <p class="text-xs" style="color:#d4eceb;">Tuntas</p>
+                        <p class="text-sm font-black tabular-nums" style="color:#bef264;">
+                            {{ $profile['tuntas_axes_count'] }}/{{ count($profile['axes']) }}
+                        </p>
+                    </div>
+                    <div>
+                        <p class="text-xs" style="color:#d4eceb;">Penguatan</p>
+                        <p class="text-sm font-black tabular-nums" style="color:#fca5a5;">
+                            {{ $profile['remedial_axes_count'] }}/{{ count($profile['axes']) }}
+                        </p>
+                    </div>
+                    <div>
+                        <p class="text-xs" style="color:#d4eceb;">Submateri</p>
+                        <p class="text-sm font-black tabular-nums text-white">
+                            {{ $profile['assessed_skills'] }}/{{ $profile['total_skills'] }}
+                        </p>
+                    </div>
+                </div>
+
+                {{-- Segmented Tab Bar: Skor 7 Subtes vs Jaring & Tren --}}
+                <div class="lms-pes3d-tabbar" role="tablist" aria-label="Pilih tampilan rincian nilai">
+                    <button
+                        type="button"
+                        role="tab"
+                        :aria-selected="(mobileTab === 'subtes').toString()"
+                        @click="setMobileTab('subtes')"
+                        class="min-h-11 rounded-lg px-3 text-xs font-black"
+                        :style="mobileTab === 'subtes' ? 'background-color:#ffd147;color:#06242b;' : 'background-color:transparent;color:#d4eceb;'"
+                    >
+                        Skor 7 Subtes
+                    </button>
+                    <button
+                        type="button"
+                        role="tab"
+                        :aria-selected="(mobileTab === 'radar').toString()"
+                        @click="setMobileTab('radar')"
+                        class="min-h-11 rounded-lg px-3 text-xs font-black"
+                        :style="mobileTab === 'radar' ? 'background-color:#ffd147;color:#06242b;' : 'background-color:transparent;color:#d4eceb;'"
+                    >
+                        Jaring &amp; Tren
+                    </button>
+                </div>
+            </div>
+
             <div class="lms-pes3d-grid">
-                {{-- Left 7 cols: Student Identity + 7-Axis Radar + Tren 5 Sesi Graph + 7 Subtest Rows --}}
+                {{-- Left 7 cols: Desktop Header + 7-Axis Radar + Tren 5 Sesi Graph + 7 Subtest Rows --}}
                 <div class="flex min-w-0 flex-col justify-between gap-4">
-                    {{-- Header Strip: Nama Siswa + Overall Rating (kembali di awal sesuai pilihan) --}}
-                    <div class="flex flex-wrap items-center justify-between gap-3 border-b border-white/15 pb-3.5">
-                        <div class="min-w-0 flex-1 space-y-1">
+                    {{-- Desktop Header Strip (>= 1024px): Nama Siswa + Overall Rating --}}
+                    <div class="lms-pes3d-desktop-only flex-wrap items-center justify-between gap-3 border-b border-white/15 pb-3.5">
+                        <div class="min-w-[14rem] flex-1 space-y-1">
                             <div class="flex flex-wrap items-center gap-2">
                                 <span
-                                    class="inline-flex items-center rounded-md px-2 py-0.5 text-xs font-black"
+                                    class="inline-flex shrink-0 whitespace-nowrap items-center rounded-md px-2 py-0.5 text-xs font-black"
                                     style="background-color:#ffd147;color:#06242b;"
                                 >
                                     {{ $profile['classroom_label'] }}
@@ -430,7 +748,10 @@
                     {{-- Radar + Grafik Tren 5 Sesi (left) paired with 7 Subtest Rows (right) --}}
                     <div class="lms-pes3d-left-inner">
                         {{-- Sub-col A: Jaring Atribut 7 Subtes + Grafik Tren 5 Sesi tepat di bawah jaring --}}
-                        <div class="flex min-w-0 flex-col items-center">
+                        <div
+                            :class="{ 'lms-pes3d-mobile-hidden': mobileTab !== 'radar' }"
+                            class="flex min-w-0 flex-col items-center"
+                        >
                             <p class="mb-1 text-xs font-extrabold uppercase tracking-wide" style="color:#d4eceb;">
                                 Jaring Atribut 7 Subtes
                             </p>
@@ -493,7 +814,7 @@
                                                 class="cursor-pointer"
                                                 @pointerenter="showTip({{ $axisIndex }})"
                                                 @pointerleave="scheduleHide()"
-                                                @click="togglePin({{ $axisIndex }})"
+                                                @click="handleAxisClick({{ $axisIndex }})"
                                             >
                                                 <circle cx="{{ $axis['x'] }}" cy="{{ $axis['y'] }}" r="16" fill="transparent" />
                                                 <circle
@@ -547,7 +868,7 @@
                                         @pointerleave="scheduleHide()"
                                         @focus="showTip({{ $axisIndex }})"
                                         @blur="scheduleHide()"
-                                        @click="togglePin({{ $axisIndex }})"
+                                        @click="handleAxisClick({{ $axisIndex }})"
                                         :style="activeIndex === {{ $axisIndex }} ? 'left: {{ $axis['label_x_pct'] }}%; top: {{ $axis['label_y_pct'] }}%; box-shadow: 0 0 0 2px #ffd147; background-color: rgba(255,209,71,0.14);' : 'left: {{ $axis['label_x_pct'] }}%; top: {{ $axis['label_y_pct'] }}%;'"
                                         class="absolute size-11 -translate-x-1/2 -translate-y-1/2 rounded-xl bg-transparent transition-all duration-150"
                                     ></button>
@@ -606,15 +927,31 @@
                                     </p>
                                 @endif
                             </div>
+
+                            {{-- Mobile Quick Button under Radar & Tren to open Bottom Sheet for active axis --}}
+                            <template x-if="activeAxis">
+                                <button
+                                    type="button"
+                                    @click="openDetail()"
+                                    class="lms-pes3d-mobile-flex mt-3 min-h-11 w-full items-center justify-between gap-2 rounded-xl border px-3.5 text-xs font-extrabold transition-colors"
+                                    style="border-color:rgba(255,209,71,0.65);background-color:#0b4c57;color:#ffd147;"
+                                >
+                                    <span class="truncate" x-text="'Buka Rincian ' + activeAxis.code + ' (' + activeAxis.skills.length + ' submateri)'"></span>
+                                    <span aria-hidden="true">&rsaquo;</span>
+                                </button>
+                            </template>
                         </div>
 
                         {{-- Sub-col B: 7 Subtes UTBK-SNBT (TPS & Literasi) --}}
-                        <div class="min-w-0 space-y-2">
+                        <div
+                            :class="{ 'lms-pes3d-mobile-hidden': mobileTab !== 'subtes' }"
+                            class="min-w-0 space-y-2"
+                        >
                             <div class="flex flex-wrap items-center justify-between gap-1 px-1 text-xs">
                                 <span class="font-extrabold text-white">
                                     TPS (Rata {{ $profile['tps_avg'] !== null ? $profile['tps_avg'] : '-' }}) &amp; Literasi (Rata {{ $profile['lit_avg'] !== null ? $profile['lit_avg'] : '-' }})
                                 </span>
-                                <span style="color:#d4eceb;">Klik subtes</span>
+                                <span class="font-bold" style="color:#ffd147;">Ketuk detail</span>
                             </div>
 
                             <div class="space-y-1.5">
@@ -630,7 +967,7 @@
                                         @pointerleave="scheduleHide()"
                                         @focus="showTip({{ $idx }})"
                                         @blur="scheduleHide()"
-                                        @click="togglePin({{ $idx }})"
+                                        @click="handleAxisClick({{ $idx }})"
                                         aria-label="Rincian nilai {{ $axis['name'] }} ({{ $axis['code'] }}): {{ $scoreText }}"
                                         :aria-pressed="(activeIndex === {{ $idx }}).toString()"
                                         :class="activeIndex === {{ $idx }} ? 'lms-pes3d-axis-btn is-selected' : 'lms-pes3d-axis-btn'"
@@ -665,8 +1002,8 @@
                     </div>
                 </div>
 
-                {{-- Right 5 cols: True Preserve-3D Broadcast Portrait Stage --}}
-                <div class="lms-pes3d-stage-wrap">
+                {{-- Right 5 cols: True Preserve-3D Broadcast Portrait Stage (Desktop >= 1024px) --}}
+                <div class="lms-pes3d-stage-wrap lms-pes3d-desktop-only">
                     <div
                         class="lms-pes3d-stage-card"
                         :class="{ 'is-active-3d': stageActive }"
@@ -791,8 +1128,8 @@
                 </div>
             </div>
 
-            {{-- Desain 2: Ringkasan Chip 1-Baris (tinggi tetap, 0px shift) + Perluas Detail Overlay --}}
-            <div class="lms-pes3d-tray">
+            {{-- Desain 2: Ringkasan Chip 1-Baris (Desktop >= 1024px, tinggi tetap 0px shift) --}}
+            <div class="lms-pes3d-tray lms-pes3d-desktop-only">
                 <template x-if="activeAxis">
                     <div class="flex min-h-0 flex-1 flex-col justify-between gap-2.5">
                         <div class="flex flex-wrap items-center justify-between gap-2">
@@ -857,7 +1194,37 @@
                 </button>
             </div>
 
-            <div class="overflow-x-auto rounded-2xl bg-white p-4 text-brand-navy">
+            {{-- Mobile Stacked Cards for Table View (< 640px, zero horizontal scroll) --}}
+            <div class="space-y-2 sm:hidden">
+                @foreach ($profile['axes'] as $axis)
+                    @php
+                        $d = (int) $axis['delta'];
+                        $breakdownSummary = $axis['assessed_count'] > 0
+                            ? collect($axis['skills_breakdown'])->map(static fn (array $s): string => $s['name'].' ('.$s['score'].'%)')->join(', ')
+                            : 'Belum ada submateri dikerjakan';
+                    @endphp
+                    <div class="rounded-xl bg-white p-3 text-xs text-brand-navy space-y-1">
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="font-extrabold">{{ $axis['code'] }} &middot; {{ $axis['name'] }}</span>
+                            <span
+                                class="shrink-0 rounded-md px-2 py-0.5 text-xs font-black tabular-nums"
+                                style="{{ $scoreBoxStyle($axis['score']) }}"
+                            >
+                                {{ $axis['score'] !== null ? $axis['score'] : '-' }}
+                            </span>
+                        </div>
+                        <div class="flex items-center justify-between gap-2 text-muted-foreground">
+                            <span>{{ $axis['assessed_count'] }}/{{ $axis['skill_count'] }} submateri diuji</span>
+                            <span class="font-bold" style="color:{{ $d > 0 ? '#047857' : ($d < 0 ? '#b91c1c' : '#5f7282') }};">
+                                {{ $axis['change_label'] ?? '-' }}
+                            </span>
+                        </div>
+                        <p class="text-muted-foreground leading-relaxed">{{ $breakdownSummary }}</p>
+                    </div>
+                @endforeach
+            </div>
+
+            <div class="hidden overflow-x-auto rounded-2xl bg-white p-4 text-brand-navy sm:block">
                 <table class="w-full min-w-[34rem] border-collapse text-left text-xs">
                     <thead>
                         <tr class="border-b border-border text-muted-foreground">
@@ -896,7 +1263,7 @@
         </div>
     </div>
 
-    {{-- Desain 2: Full Inline Detail Overlay (Escape or button closes cleanly) --}}
+    {{-- Responsive Detail View: Mobile Fixed Bottom Sheet (< 1024px) & Desktop Inline Overlay (>= 1024px) --}}
     <div
         x-show="detailExpanded && !showTable"
         x-transition:enter="transition duration-150 ease-out"
@@ -906,18 +1273,24 @@
         x-transition:leave-start="opacity-100"
         x-transition:leave-end="opacity-0"
         style="display: none"
-        role="region"
+        @click.self="closeDetail()"
+        role="dialog"
+        aria-modal="true"
         aria-label="Rincian lengkap submateri"
         class="lms-pes3d-overlay"
     >
         <template x-if="activeAxis">
-            <div class="flex min-h-0 flex-1 flex-col gap-3">
-                <div class="flex shrink-0 flex-wrap items-center justify-between gap-3 border-b border-border pb-3">
-                    <div class="min-w-0">
+            <div class="lms-pes3d-sheet-inner">
+                <div class="lms-pes3d-mobile-flex justify-center pb-0.5">
+                    <span class="h-1 w-10 rounded-full bg-slate-300" aria-hidden="true"></span>
+                </div>
+
+                <div class="flex shrink-0 flex-wrap items-center justify-between gap-2.5 border-b border-border pb-3">
+                    <div class="min-w-0 flex-1">
                         <p class="text-xs font-extrabold" style="color:#005f66;">
-                            Rincian Lengkap Submateri &middot; <span x-text="activeAxis.code"></span>
+                            Rincian Asal Nilai &middot; <span x-text="activeAxis.code"></span>
                         </p>
-                        <h3 class="truncate text-base font-extrabold text-brand-navy" x-text="activeAxis.name + ' (Skor ' + (activeAxis.score !== null ? activeAxis.score : '-') + ')'"></h3>
+                        <h3 class="text-sm font-extrabold text-brand-navy sm:text-base" x-text="activeAxis.name + ' (Skor ' + (activeAxis.score !== null ? activeAxis.score : '-') + ')'"></h3>
                     </div>
 
                     <button
@@ -926,41 +1299,50 @@
                         class="inline-flex min-h-11 shrink-0 items-center rounded-xl px-4 text-xs font-bold text-white transition-colors"
                         style="background-color:#005f66;"
                     >
-                        Kembali ke Ringkasan (Esc)
+                        <span class="sm:hidden">Tutup</span>
+                        <span class="hidden sm:inline">Kembali ke Ringkasan (Esc)</span>
                     </button>
                 </div>
 
                 <p class="shrink-0 text-xs text-muted-foreground" x-text="activeAxis.summary_text"></p>
 
                 <div class="min-h-0 flex-1 overflow-y-auto pr-1">
-                    <ul class="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
-                        <template x-for="sub in activeAxis.skills" :key="sub.code">
-                            <li class="rounded-xl border border-border bg-brand-off-white p-3 text-xs">
-                                <div class="flex items-center justify-between gap-2">
-                                    <span class="truncate font-bold text-brand-navy" :title="sub.name" x-text="sub.name"></span>
-                                    <span
-                                        class="shrink-0 rounded-md px-2 py-0.5 text-xs font-black tabular-nums"
-                                        :style="scoreBadgeStyle(sub.score)"
-                                        x-text="sub.score + '%'"
-                                    ></span>
-                                </div>
-                                <div class="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-slate-200">
-                                    <div
-                                        class="h-full rounded-full"
-                                        :style="'width:' + Math.min(100, Math.max(0, sub.score)) + '%;background-color:' + scoreBarColor(sub.score) + ';'"
-                                    ></div>
-                                </div>
-                                <div class="mt-1.5 flex items-center justify-between gap-2 text-xs text-muted-foreground">
-                                    <span class="tabular-nums" x-text="sub.correct_attempts + '/' + sub.total_attempts + ' benar'"></span>
-                                    <span
-                                        class="font-bold"
-                                        :style="'color:' + (sub.change_direction === 'up' ? '#047857' : (sub.change_direction === 'down' ? '#b91c1c' : '#5f7282')) + ';'"
-                                        x-text="sub.change_label"
-                                    ></span>
-                                </div>
-                            </li>
-                        </template>
-                    </ul>
+                    <template x-if="activeAxis.skills.length > 0">
+                        <ul class="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
+                            <template x-for="sub in activeAxis.skills" :key="sub.code">
+                                <li class="rounded-xl border border-border bg-brand-off-white p-3 text-xs">
+                                    <div class="flex items-center justify-between gap-2">
+                                        <span class="truncate font-bold text-brand-navy" :title="sub.name" x-text="sub.name"></span>
+                                        <span
+                                            class="shrink-0 rounded-md px-2 py-0.5 text-xs font-black tabular-nums"
+                                            :style="scoreBadgeStyle(sub.score)"
+                                            x-text="sub.score + '%'"
+                                        ></span>
+                                    </div>
+                                    <div class="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-slate-200">
+                                        <div
+                                            class="h-full rounded-full"
+                                            :style="'width:' + Math.min(100, Math.max(0, sub.score)) + '%;background-color:' + scoreBarColor(sub.score) + ';'"
+                                        ></div>
+                                    </div>
+                                    <div class="mt-1.5 flex items-center justify-between gap-2 text-xs text-muted-foreground">
+                                        <span class="tabular-nums" x-text="sub.correct_attempts + '/' + sub.total_attempts + ' benar'"></span>
+                                        <span
+                                            class="font-bold"
+                                            :style="'color:' + (sub.change_direction === 'up' ? '#047857' : (sub.change_direction === 'down' ? '#b91c1c' : '#5f7282')) + ';'"
+                                            x-text="sub.change_label"
+                                        ></span>
+                                    </div>
+                                </li>
+                            </template>
+                        </ul>
+                    </template>
+
+                    <template x-if="activeAxis.skills.length === 0">
+                        <p class="rounded-xl border border-dashed border-border p-4 text-center text-xs text-muted-foreground">
+                            Belum ada submateri yang dikerjakan pada subtes ini.
+                        </p>
+                    </template>
                 </div>
 
                 <p class="shrink-0 border-t border-border pt-2.5 text-xs text-muted-foreground" x-text="activeAxis.untested_note"></p>

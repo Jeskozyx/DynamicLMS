@@ -468,17 +468,17 @@ class StudentProfileService
         $avatar = app(StudentAvatarService::class)->forUser($student);
 
         if ($ovr === null) {
-            $playstyleLabel = 'Belum Ada Riwayat Latihan';
+            $playstyleLabel = '';
         } elseif ($remedialAxesCount >= 3) {
-            $playstyleLabel = 'Mode Remedial Aktif';
+            $playstyleLabel = '';
         } elseif ($tuntasAxesCount >= 5) {
-            $playstyleLabel = 'Stabil di TPS dan Literasi';
+            $playstyleLabel = '';
         } elseif ($tpsAvg !== null && $litAvg !== null && $tpsAvg >= $litAvg + 8) {
-            $playstyleLabel = 'Unggul di TPS, Fokus Literasi';
+            $playstyleLabel = '';
         } elseif ($tpsAvg !== null && $litAvg !== null && $litAvg >= $tpsAvg + 8) {
-            $playstyleLabel = 'Unggul di Literasi, Fokus TPS';
+            $playstyleLabel = '';
         } else {
-            $playstyleLabel = 'Progres Berimbang';
+            $playstyleLabel = '';
         }
 
         $profileRevision = substr(md5((string) json_encode([
